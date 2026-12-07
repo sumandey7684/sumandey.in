@@ -10,8 +10,8 @@ import {
 } from "react";
 import dynamic from "next/dynamic";
 import { SiteSticker } from "@/components/shared/site-sticker";
-import { X } from "@/components/shared/site-icons";
 import { footerClientConfig as footerConfig } from "@/config/site-client";
+import X from "@/public/x-icon";
 import styles from "./footer-scene.module.css";
 
 const footerSocialLinks = [
@@ -75,7 +75,7 @@ function FooterSocialLinks() {
           ) : link.icon === "linkedin" ? (
             <LinkedInIcon className="size-4" />
           ) : (
-            <X className="size-4" />
+            <X size={16} color="currentColor" className="size-4" />
           )}
           <span className="sr-only"> (opens in a new tab)</span>
         </a>
