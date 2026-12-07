@@ -50,9 +50,9 @@ export const trazoColophonConfig: TrazoColophonConfig = trazoColophon;
 export const siteConfig: PortfolioConfig = {
   meta: {
     url: siteUrl,
-    title: "Aditya Ojha — Building SaaS in Public",
-    titleTemplate: "%s | Aditya Ojha",
-    shortTitle: "Aditya Ojha",
+    title: "Suman Dey — Building SaaS in Public",
+    titleTemplate: "%s | Suman Dey",
+    shortTitle: "Suman Dey",
     description:
       "Aditya builds SaaS products end to end and shares the product decisions, technical tradeoffs, mistakes, and lessons in public.",
     keywords: [
@@ -66,7 +66,7 @@ export const siteConfig: PortfolioConfig = {
       "Product Development",
       "India",
       "Aditya",
-      "Aditya Ojha",
+      "Suman Dey",
       "sumandey7684",
       "SaaS",
     ],
@@ -80,14 +80,14 @@ export const siteConfig: PortfolioConfig = {
       url: "/opengraph-image?v=3",
       width: 1200,
       height: 630,
-      alt: "Aditya Ojha in white serif type over blue dithered clouds, with a blue A mark in the top-right corner",
+      alt: "Suman Dey in white serif type over blue dithered clouds, with a blue A mark in the top-right corner",
     },
     twitterCreator: "@AdiKodez",
     icon: "/favicon.svg",
     appleIcon: "/apple-touch-icon.png",
     googleVerification: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION ?? "",
     manifest: {
-      name: "Aditya Ojha — Building SaaS in Public",
+      name: "Suman Dey — Building SaaS in Public",
       short_name: "Aditya",
       description: "Aditya builds SaaS products and shares the process in public.",
       start_url: "/",

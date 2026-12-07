@@ -8,7 +8,7 @@ import type {
 export const siteUrl = "https://sumandey.in";
 
 export const personalClientConfig: PersonalInfo = {
-  fullName: "Aditya Ojha",
+  fullName: "Suman Dey",
   firstName: "Aditya",
   avatar: {
     src: "/images/profile-mascot-sticker.webp",

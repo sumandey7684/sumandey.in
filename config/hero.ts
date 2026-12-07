@@ -2,7 +2,7 @@ import { PeaceHandSticker } from "@/components/shared/site-sticker";
 import type { HeroConfig } from "@/config/types";
 
 export const heroConfig: HeroConfig = {
-  greeting: "Aditya Ojha",
+  greeting: "Suman Dey",
   waveEmoji: PeaceHandSticker,
   headlineBefore: "I build",
   highlightedPhrases: ["software", "public"],
