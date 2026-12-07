@@ -9,14 +9,14 @@ export const siteUrl = "https://sumandey.in";
 
 export const personalClientConfig: PersonalInfo = {
   fullName: "Suman Dey",
-  firstName: "Aditya",
+  firstName: "Suman",
   avatar: {
     src: "/images/profile-mascot-sticker.webp",
-    alt: "Paper-cut sticker of Aditya's spiky-haired avatar",
-    fallback: "AK",
+    alt: "Paper-cut sticker of Suman's spiky-haired avatar",
+    fallback: "SD",
   },
   location: {
-    label: "New Delhi, India",
+    label: "Bhubaneswar, Odisha, India",
     timeZone: "Asia/Kolkata",
   },
   githubUsername: "sumandey7684",
