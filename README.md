@@ -1,43 +1,36 @@
-# hey, i'm aditya
+# Suman Dey
 
-this is my portfolio and a record of how i think about shipping products.
+Portfolio of Suman Dey, AI/ML engineer and full-stack developer.
 
-i help early-stage founders launch scoped saas mvps. my sweet spot is auth, billing, dashboards, admin tools, and the first core workflow that needs to get into users' hands quickly.
+## Stack
 
-the site is open source because i want the work to be inspectable, reusable, and easy to learn from.
+- Frontend: Next.js, React, TypeScript, Tailwind CSS, shadcn/ui
+- Backend: Node.js, Express.js, FastAPI, REST APIs
+- Data: PostgreSQL, MongoDB
+- AI: LLMs, RAG, Embeddings, LangChain, LangGraph
 
-## the stack
-
-built with the tools i use for actual product work
-
-- **next.js 16** (app router)
-- **tailwind css v4** + **shadcn ui**
-- **typescript**
-- **motion** for animations
-
-## run it locally
-
-clone the repo and install dependencies
+## Getting started
 
 ```bash
-git clone https://github.com/AdityaKodez/adityaojha.git
-cd adityaojha
-npm install
-npm run dev
+git clone https://github.com/sumandey7684/sumandey.in.git
+cd sumandey.in
+pnpm install
+cp .env.example .env.local
+pnpm run dev
 ```
 
-go to [http://localhost:3000](http://localhost:3000) and check it out.
+Open http://localhost:3000.
 
-## contact
+## Environment
 
-if you have a product idea, a clear user, and a realistic deadline, reach out.
-dm me on [twitter](https://x.com/AdiKodez) or [email me](mailto:adityakodez@gmail.com).
+Variables are listed in `.env.example`. Set real values only in `.env.local`. Never commit `.env.local`.
 
-if you found this useful maybe [buy me a coffee](https://buymeacoffee.com/adiKodez)
+## Scripts
 
-cheers
-aditya
+- `pnpm run dev`: start the development server
+- `pnpm run build`: create a production build
+- `pnpm start`: serve the production build
 
-## license
+## License
 
-this project is licensed under the [MIT License](./LICENSE).
+See [LICENSE](LICENSE).
