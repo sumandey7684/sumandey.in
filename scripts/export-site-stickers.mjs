@@ -20,7 +20,6 @@ import {
   toSvgString,
 } from "trazo-stickers/svg";
 import {
-  AppBadgeSticker,
   CoffeeSticker,
   PeaceHandSticker,
 } from "stick-it-up";
@@ -46,7 +45,6 @@ const TRAZO_STICKERS = [
 const STICK_IT_UP_STICKERS = [
   { id: "peace-hand", Component: PeaceHandSticker, width: 289, height: 301 },
   { id: "coffee", Component: CoffeeSticker, width: 464, height: 464 },
-  { id: "app-badge", Component: AppBadgeSticker, width: 505, height: 246 },
 ];
 
 function cleanTrazoSvg(def) {

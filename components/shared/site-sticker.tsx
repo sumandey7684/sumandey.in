@@ -19,7 +19,6 @@ const STICKER_DIMENSIONS = {
   "crt-monitor": { width: 256, height: 256 },
   "peace-hand": { width: 289, height: 301 },
   coffee: { width: 464, height: 464 },
-  "app-badge": { width: 505, height: 246 },
 } as const;
 
 export type SiteStickerName = keyof typeof STICKER_DIMENSIONS;
