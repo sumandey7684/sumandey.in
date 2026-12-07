@@ -8,9 +8,8 @@ export const size = OG_SIZE;
 export const contentType = OG_CONTENT_TYPE;
 
 export function generateStaticParams() {
-  return projectsConfig
-    .filter((project) => project.enabled !== false)
-    .map((project) => ({ id: project.id }));
+  // Projects are home-only; do not prerender detail OG images.
+  return [];
 }
 
 export default async function Image({

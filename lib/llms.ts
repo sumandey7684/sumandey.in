@@ -7,8 +7,6 @@
  */
 
 import { experience } from "@/config/experience";
-import { projectsConfig } from "@/config/projects";
-import type { Project } from "@/config/types";
 import { siteUrl } from "@/config/site-client";
 import { skillsConfig, skillsSectionConfig } from "@/config/skills";
 import { siteConfig } from "@/config/site";
@@ -22,16 +20,6 @@ function dedash(input: string): string {
 /** Collapse to a single line for use inside a link list. */
 function oneLine(input: string): string {
   return dedash(input).replace(/\s+/g, " ").trim();
-}
-
-function projectUrl(project: Project): string {
-  return `${siteUrl}/project/${project.id}`;
-}
-
-function enabledProjects(): Project[] {
-  return [...projectsConfig]
-    .filter((p) => p.enabled !== false)
-    .sort((a, b) => a.order - b.order);
 }
 
 function stackLines(): string[] {
@@ -58,15 +46,10 @@ function contactLines(): string[] {
     });
 }
 
-function projectIndexLines(): string[] {
-  return enabledProjects().map(
-    (p) => `- [${oneLine(p.title)}](${projectUrl(p)}): ${oneLine(p.description)}`,
-  );
-}
-
 /**
  * `llms.txt`: a short, link-dense index. Follows the llmstxt.org shape, an H1,
  * a blockquote summary, then `##` sections of `- [name](url): description`.
+ * Projects stay on the home Work section only and are not listed here.
  */
 export function buildLlmsTxt(): string {
   const { meta, personal, about } = siteConfig;
@@ -81,10 +64,6 @@ export function buildLlmsTxt(): string {
     "## About",
     "",
     oneLine(about.body),
-    "",
-    "## Projects",
-    "",
-    ...projectIndexLines(),
     "",
     "## Stack",
     "",
@@ -103,7 +82,7 @@ export function buildLlmsTxt(): string {
     "",
     "## Optional",
     "",
-    `- [Full plain-text version of this site](${siteUrl}/llms-full.txt): about and every project case study in one file`,
+    `- [Full plain-text version of this site](${siteUrl}/llms-full.txt): about and site copy in one file`,
     `- [Sitemap](${siteUrl}/sitemap.xml)`,
     `- [Source code](${siteConfig.banner.openSourceUrl}): this site is open source`,
   ];
@@ -142,29 +121,6 @@ export async function buildLlmsFullTxt(): Promise<string> {
       `### ${oneLine(item.role)}, ${oneLine(item.company)} (${oneLine(item.duration)})`,
       "",
       ...(item.highlights ?? []).map((h) => `- ${dedash(h)}`),
-      "",
-    );
-  }
-
-  sections.push("## Projects", "");
-
-  for (const project of enabledProjects()) {
-    const links = [
-      project.liveUrl ? `- Live: ${project.liveUrl}` : null,
-      project.githubUrl ? `- Source: ${project.githubUrl}` : null,
-      `- Case study: ${projectUrl(project)}`,
-    ].filter((l): l is string => l !== null);
-
-    sections.push(
-      `### ${oneLine(project.title)}`,
-      "",
-      `${oneLine(project.description)}`,
-      "",
-      `Year: ${project.year} | Status: ${project.status} | Category: ${project.category} | Tags: ${project.tags.join(", ")}`,
-      "",
-      ...links,
-      "",
-      dedash(project.content ?? ""),
       "",
     );
   }

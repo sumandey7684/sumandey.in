@@ -10,56 +10,18 @@ import {
   Sun,
 } from "@/components/shared/site-icons";
 import { FaGithub } from "react-icons/fa6";
-import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 
 import {
   CommandPalette,
   type CommandPaletteGroup,
-  type CommandPaletteItem,
   type CommandPalettePage,
 } from "@/components/ui/command-palette";
 import { bookshelfConfig } from "@/config/books";
-import projectFavicons from "@/config/project-favicons.generated.json";
-import { projectsConfig } from "@/config/projects";
 import { bannerClientConfig, siteUrl } from "@/config/site-client";
-import type { Project } from "@/config/types";
 import { playCopySound } from "@/lib/copy-sound";
-import { cn } from "@/lib/utils";
-
-const faviconByProject = new Map(Object.entries(projectFavicons));
-
-function ProjectIcon({
-  src,
-  tone,
-}: {
-  src?: string;
-  tone?: Project["faviconTone"];
-}) {
-  const [failed, setFailed] = useState(false);
-
-  if (!src || failed) {
-    return <FolderOpen aria-hidden className="size-4" />;
-  }
-
-  return (
-    <Image
-      src={src}
-      alt=""
-      width={16}
-      height={16}
-      className={cn(
-        "size-4 rounded-sm object-contain",
-        tone === "dark" && "dark:invert",
-        tone === "light" && "invert dark:invert-0",
-      )}
-      unoptimized
-      onError={() => setFailed(true)}
-    />
-  );
-}
 
 /**
  * The site-wide command palette, mounted once in the header.
@@ -76,19 +38,6 @@ export function SiteCommandPalette({
 
   const groups = useMemo<CommandPaletteGroup[]>(() => {
     const go = (href: string) => () => router.push(href);
-
-    const projectItems: CommandPaletteItem[] = projectsConfig.map((project) => ({
-      id: `project-${project.id}`,
-      label: project.title,
-      icon: (
-        <ProjectIcon
-          src={faviconByProject.get(project.id)}
-          tone={project.faviconTone}
-        />
-      ),
-      keywords: ["project", "case study", project.category, project.id],
-      onSelect: go(`/project/${project.id}`),
-    }));
 
     return [
       {
@@ -110,7 +59,6 @@ export function SiteCommandPalette({
           },
         ],
       },
-      { label: "Projects", items: projectItems },
       {
         label: "Actions",
         items: [

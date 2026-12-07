@@ -13,9 +13,8 @@ import { ProjectContent } from "./project-content";
 export const revalidate = 3600;
 
 export async function generateStaticParams() {
-  return projectsConfig.map((project) => ({
-    id: project.id,
-  }));
+  // Projects are home-only; do not prerender detail routes.
+  return [];
 }
 
 export async function generateMetadata({
