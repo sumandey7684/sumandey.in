@@ -1,0 +1,70 @@
+import type { SocialLink } from "@/config/types";
+
+export const socialSectionConfig = {
+  title: "Socials",
+};
+
+export const socialsConfig: SocialLink[] = [
+  {
+    id: "github",
+    platform: "GitHub",
+    handle: "@sumandey7684",
+    href: "https://github.com/sumandey7684",
+    icon: "github",
+    action: "external",
+    order: 1,
+    enabled: true,
+  },
+  {
+    id: "x",
+    platform: "X (Twitter)",
+    handle: "@sumxnnn",
+    href: "https://x.com/sumxnnn",
+    icon: "x",
+    action: "external",
+    tooltipDefault: "Message on X",
+    order: 2,
+    enabled: true,
+  },
+  {
+    id: "linkedin",
+    platform: "LinkedIn",
+    handle: "@sumandey7684",
+    href: "https://linkedin.com/in/sumandey7684",
+    icon: "linkedin",
+    action: "external",
+    order: 3,
+    enabled: true,
+  },
+  {
+    id: "instagram",
+    platform: "Instagram",
+    handle: "@sumxn.ai",
+    href: "https://instagram.com/sumxn.ai",
+    icon: "instagram",
+    action: "external",
+    order: 4,
+    enabled: true,
+  },
+  {
+    id: "email",
+    platform: "Email",
+    handle: "sumandey7684@gmail.com",
+    href: "mailto:sumandey7684@gmail.com",
+    icon: "gmail",
+    action: "mailto",
+    tooltipDefault: "Send email",
+    order: 5,
+    enabled: true,
+  },
+  {
+    id: "leetcode",
+    platform: "LeetCode",
+    handle: "@suman_dey",
+    href: "https://leetcode.com/u/suman_dey/",
+    icon: "leetcode",
+    action: "external",
+    order: 6,
+    enabled: true,
+  },
+];
