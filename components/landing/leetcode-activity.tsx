@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { Heatmap } from "@/components/shared/heatmap";
+import { SideNote } from "@/components/shared/side-note";
 import { getLeetcodeActivity } from "@/lib/leetcode-activity";
 
 function Stat({ label, value }: { label: string; value: number }) {
@@ -48,10 +49,13 @@ async function LeetcodeActivityContent() {
           <Stat label="Longest streak" value={activity.longestStreak} />
         </div>
       </div>
-      <Heatmap
-        days={activity.days}
-        label="LeetCode submissions, last 365 days"
-      />
+      <div className="relative bg-background scroll-mt-20">
+        <SideNote side="right">Problems I solve to stay sharp</SideNote>
+        <Heatmap
+          days={activity.days}
+          label="LeetCode submissions, last 365 days"
+        />
+      </div>
     </div>
   );
 }

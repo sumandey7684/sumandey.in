@@ -136,7 +136,7 @@ async function fetchLeetcodeGraphql<T>(
     },
     body: JSON.stringify({ query, variables }),
     next: { revalidate: 3600 },
-    signal: AbortSignal.timeout(5000),
+    signal: AbortSignal.timeout(15000),
   });
 
   if (!response.ok) {

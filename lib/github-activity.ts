@@ -121,7 +121,7 @@ export async function getGithubActivity(): Promise<GithubActivity | null> {
         variables: { login: username },
       }),
       next: { revalidate: 3600 },
-      signal: AbortSignal.timeout(5000),
+      signal: AbortSignal.timeout(15000),
     });
 
     if (!response.ok) {

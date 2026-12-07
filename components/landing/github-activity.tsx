@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { Heatmap } from "@/components/shared/heatmap";
+import { SideNote } from "@/components/shared/side-note";
 import { getGithubActivity } from "@/lib/github-activity";
 
 function Stat({ label, value }: { label: string; value: number }) {
@@ -45,10 +46,15 @@ async function GithubActivityContent() {
           <Stat label="Stars" value={activity.totalStars} />
         </div>
       </div>
-      <Heatmap
-        days={activity.days}
-        label="GitHub contributions, last 365 days"
-      />
+      <div className="relative bg-background scroll-mt-20">
+        <SideNote side="right">
+          Commits and streaks, shipped in public
+        </SideNote>
+        <Heatmap
+          days={activity.days}
+          label="GitHub contributions, last 365 days"
+        />
+      </div>
     </div>
   );
 }
