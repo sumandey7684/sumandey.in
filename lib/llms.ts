@@ -6,7 +6,7 @@
  * prerendered at build time.
  */
 
-import { experienceConfig } from "@/config/experience";
+import { experience } from "@/config/experience";
 import { projectsConfig } from "@/config/projects";
 import type { Project } from "@/config/types";
 import { siteUrl } from "@/config/site-client";
@@ -92,13 +92,10 @@ export function buildLlmsTxt(): string {
     "",
     "## Experience",
     "",
-    ...experienceConfig
-      .filter((e) => e.enabled !== false)
-      .sort((a, b) => a.order - b.order)
-      .map(
-        (e) =>
-          `- ${oneLine(e.role)}, ${oneLine(e.company)} (${oneLine(e.period)}): ${oneLine(e.summary)}`,
-      ),
+    ...experience.map(
+      (e) =>
+        `- ${oneLine(e.role)}, ${oneLine(e.company)} (${oneLine(e.duration)}): ${oneLine(e.highlights[0] ?? "")}`,
+    ),
     "",
     "## Contact",
     "",
@@ -140,13 +137,9 @@ export async function buildLlmsFullTxt(): Promise<string> {
     "",
   ];
 
-  for (const item of experienceConfig
-    .filter((e) => e.enabled !== false)
-    .sort((a, b) => a.order - b.order)) {
+  for (const item of experience) {
     sections.push(
-      `### ${oneLine(item.role)}, ${oneLine(item.company)} (${oneLine(item.period)})`,
-      "",
-      dedash(item.summary),
+      `### ${oneLine(item.role)}, ${oneLine(item.company)} (${oneLine(item.duration)})`,
       "",
       ...(item.highlights ?? []).map((h) => `- ${dedash(h)}`),
       "",

@@ -1,23 +1,17 @@
-import type { ExperienceItem } from "@/config/types";
-
-export const experienceSectionConfig = {
-  title: "Experience",
-};
-
-
-export const experienceConfig: ExperienceItem[] = [
+export const experience = [
   {
-    id: "indie-builder",
-    role: "Independent Full-Stack Developer",
-    company: "Self-employed",
-    period: "2023 — Present",
-    summary:
-      "Building and shipping products end-to-end with rapid iteration and strong product feedback loops.",
+    company: "MindBrain Innovation Pvt. Ltd.",
+    companyUrl: "https://mindbrain.co.in",
+    logo: "/experience/mindbrain.png",
+    role: "AI/ML Intern",
+    duration: "June 2026 – July 2026",
+    location: "Bhubaneswar, Odisha",
+    workType: "Onsite",
     highlights: [
-      "Designed auth and data architecture for multiple SaaS projects",
-      "Shipped MVPs in weeks with production deployments",
+      "Developed a Python-based multi-agent system using LangGraph, with Research, Code, and Document agents and FAISS-based retrieval for contextual information processing.",
+      "Built a Python MCP server using the MCP SDK and STDIO transport, exposing tools for integration with Claude Desktop and LangChain applications.",
+      "Developed an automated news-to-podcast pipeline integrating Gemini, Edge TTS, and FFmpeg for dialogue generation, speech synthesis, and audio processing.",
     ],
-    order: 1,
-    enabled: true,
+    stack: ["LangGraph", "FAISS", "Python", "MCP SDK", "Claude Desktop", "LangChain", "Gemini", "Edge TTS", "FFmpeg"],
   },
 ];

@@ -5,6 +5,7 @@ import { Certifications } from "@/components/landing/certifications";
 import { Footer } from "@/components/landing/footer";
 import { Hero } from "@/components/landing/hero";
 import { Activity } from "@/components/landing/activity";
+import { Experience } from "@/components/landing/experience";
 import { ProfileBanner } from "@/components/landing/profile-banner";
 import { Skills } from "@/components/landing/skills";
 import { PixelDissolve } from "@/components/ui/pixel-dissolve";
@@ -48,14 +49,14 @@ const explorerProjects: ProjectExplorerItem[] = projectsConfig.map(
   }),
 );
 
-// Disabled sections (experience, services, workflow, github, contact) are
-// intentionally omitted here so Turbopack does not include their client
-// chunks in `/` while their sectionFlags remain false. Re-add a factory here
-// when enabling one.
+// Disabled sections (services, workflow, github, contact) are intentionally
+// omitted here so Turbopack does not include their client chunks in `/` while
+// their sectionFlags remain false. Re-add a factory here when enabling one.
 const staticSections: Partial<Record<SectionId, () => ReactElement>> = {
   socials: () => <Social />,
   skills: () => <Skills />,
   about: () => <About />,
+  experience: () => <Experience />,
   projects: () => (
     <HomeProjectExplorer
       projects={explorerProjects}

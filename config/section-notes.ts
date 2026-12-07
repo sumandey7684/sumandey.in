@@ -1,10 +1,15 @@
 import type { SectionId, SectionNoteConfig } from "@/config/types";
 
 export const sectionNotes: Partial<Record<SectionId, SectionNoteConfig>> = {
+  experience: {
+    text: "Where I shipped\nreal code at work",
+    side: "right",
+  },
   projects: {
     text: "Things I built\nbrick by brick",
     side: "right",
   },
+
   skills: {
     text: "The tools I reach for\nevery day",
     side: "right",
