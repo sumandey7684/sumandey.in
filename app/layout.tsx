@@ -145,8 +145,10 @@ const jsonLd = {
 
 export default function RootLayout({
   children,
+  modal,
 }: Readonly<{
   children: React.ReactNode;
+  modal?: React.ReactNode;
 }>) {
   return (
     <html
@@ -187,6 +189,7 @@ export default function RootLayout({
                   <BackToTop />
                 </div>
               </div>
+              {modal}
             </PostHogProvider>
           </TooltipProvider>
         </ThemeProvider>

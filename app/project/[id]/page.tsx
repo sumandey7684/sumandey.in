@@ -1,20 +1,19 @@
-import "@/app/prose.css";
-import { MotionProvider } from "@/components/shared/motion-provider";
+import { ProjectCaseStudyPageShell } from "@/components/projects/project-case-study-shell";
 import { projectsConfig } from "@/config/projects";
 import { siteConfig } from "@/config/site";
-import { markdownComponents } from "@/lib/markdown/markdown-components";
-import { getNpmWeeklyDownloads } from "@/lib/npm";
+import {
+  getEnabledProjects,
+  getProjectCaseStudyNavigation,
+} from "@/lib/projects/case-study";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { MarkdownAsync } from "react-markdown";
-import remarkGfm from "remark-gfm";
-import { ProjectContent } from "./project-content";
 
 export const revalidate = 3600;
 
 export async function generateStaticParams() {
-  // Projects are home-only; do not prerender detail routes.
-  return [];
+  return getEnabledProjects().map((project) => ({
+    id: project.id,
+  }));
 }
 
 export async function generateMetadata({
@@ -22,8 +21,10 @@ export async function generateMetadata({
 }: {
   params: Promise<{ id: string }>;
 }): Promise<Metadata> {
-  const resolvedParams = await params;
-  const project = projectsConfig.find((p) => p.id === resolvedParams.id);
+  const { id } = await params;
+  const project = projectsConfig.find(
+    (item) => item.id === id && item.enabled !== false,
+  );
 
   if (!project) {
     return {
@@ -67,35 +68,12 @@ export default async function ProjectPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  const resolvedParams = await params;
-  const project = projectsConfig.find(
-    (p) => p.id === resolvedParams.id && p.enabled !== false,
-  );
+  const { id } = await params;
+  const navigation = getProjectCaseStudyNavigation(id);
 
-  if (!project) {
+  if (!navigation) {
     notFound();
   }
 
-  const [weeklyDownloads, renderedContent] = await Promise.all([
-    project.npmPackage
-      ? getNpmWeeklyDownloads(project.npmPackage)
-      : Promise.resolve(null),
-    project.content
-      ? MarkdownAsync({
-          remarkPlugins: [remarkGfm],
-          components: markdownComponents,
-          children: project.content,
-        })
-      : Promise.resolve(null),
-  ]);
-
-  return (
-    <MotionProvider>
-      <ProjectContent
-        project={project}
-        weeklyDownloads={weeklyDownloads}
-        renderedContent={renderedContent}
-      />
-    </MotionProvider>
-  );
+  return <ProjectCaseStudyPageShell navigation={navigation} />;
 }

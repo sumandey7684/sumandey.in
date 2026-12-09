@@ -40,7 +40,7 @@ const explorerProjects: ProjectExplorerItem[] = projectsConfig.map(
     year: project.year,
     description: project.description,
     category: project.category,
-    href: project.liveUrl ?? project.githubUrl,
+    href: `/project/${project.id}`,
     liveUrl: project.liveUrl,
     githubUrl: project.githubUrl,
     image: project.image || undefined,
