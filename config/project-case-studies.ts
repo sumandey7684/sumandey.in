@@ -69,6 +69,13 @@ export const projectCaseStudiesConfig: ProjectCaseStudiesMap = {
       lastUpdated: "2026-12-08",
       deploymentStatus: "not-deployed",
     },
+    heroVisual: {
+      kind: "architecture",
+      src: "/images/projects/meshpay/system-architecture.png",
+      alt: "MeshPay system architecture diagram",
+      caption:
+        "Offline payment mesh architecture with hybrid encryption and deferred bridge settlement.",
+    },
     techStack: ["Java 17", "Spring Boot", "H2 Database", "HTML", "JUnit"],
     features: [
       {
@@ -111,6 +118,13 @@ export const projectCaseStudiesConfig: ProjectCaseStudiesMap = {
       lastUpdated: "2026-10-15",
       deploymentStatus: "not-deployed",
       completionStatus: "in-progress",
+    },
+    heroVisual: {
+      kind: "architecture",
+      src: "/images/projects/deeptrace/system-architecture.png",
+      alt: "DeepTrace system architecture diagram",
+      caption:
+        "System architecture spanning the C++17 DPI engine, FastAPI backend, and Phase 3 React dashboard shell.",
     },
     techStack: [
       "C++17",
@@ -205,6 +219,12 @@ export const projectCaseStudiesConfig: ProjectCaseStudiesMap = {
       projectType: "web-app",
       createdYear: 2026,
       lastUpdated: "2026-08-16",
+    },
+    heroVisual: {
+      kind: "screenshot",
+      src: "/images/projects/railgaadi/home.png",
+      alt: "RailGaadi homepage screenshot",
+      caption: "RailGaadi homepage and train search interface.",
     },
     techStack: [
       "Next.js 14",
