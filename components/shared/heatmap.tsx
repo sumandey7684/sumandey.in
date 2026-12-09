@@ -138,11 +138,13 @@ export function Heatmap({
   weeks = 53,
   label,
   showCounts = true,
+  layout = "continuous",
 }: {
   days: HeatmapDay[];
   weeks?: number;
   label: string;
   showCounts?: boolean;
+  layout?: "continuous" | "monthly";
 }) {
   const weekCount = Number.isFinite(weeks)
     ? Math.max(1, Math.floor(weeks))
@@ -173,6 +175,110 @@ export function Heatmap({
   const q1 = quartile(nonZero, 0.25);
   const q2 = quartile(nonZero, 0.5);
   const q3 = quartile(nonZero, 0.75);
+
+  if (layout === "monthly") {
+    const endYear = end.getUTCFullYear();
+    const endMonth = end.getUTCMonth();
+
+    const monthGroups = Array.from({ length: 12 }, (_, offset) => {
+      const monthStart = new Date(
+        Date.UTC(endYear, endMonth - (11 - offset), 1),
+      );
+      const year = monthStart.getUTCFullYear();
+      const month = monthStart.getUTCMonth();
+      const firstWeekday = monthStart.getUTCDay();
+      const daysInMonth = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+      const monthWeeks = Math.ceil((firstWeekday + daysInMonth) / 7);
+      const monthKey = `${year}-${String(month + 1).padStart(2, "0")}`;
+
+      const monthCells = Array.from({ length: daysInMonth }, (_, dayIndex) => {
+        const date = formatUtc(new Date(Date.UTC(year, month, dayIndex + 1)));
+        const afterEnd = date > endKey;
+        const value = afterEnd ? 0 : (valuesByDate.get(date) ?? 0);
+        const level = afterEnd ? null : levelForValue(value, q1, q2, q3);
+        return { date, value, level };
+      });
+
+      return {
+        key: monthKey,
+        label: MONTH_LABEL.format(monthStart),
+        firstWeekday,
+        daysInMonth,
+        monthWeeks,
+        cells: monthCells,
+      };
+    });
+
+    return (
+      <TooltipProvider delayDuration={150}>
+        <div className="flex w-full min-w-0 flex-col gap-2">
+          <div
+            role="img"
+            aria-label={label}
+            className="min-w-0 overflow-x-auto"
+          >
+            <div
+              className="inline-flex items-end"
+              style={{ columnGap: "3px" }}
+            >
+              {monthGroups.map((group) => (
+                <div
+                  key={group.key}
+                  data-month={group.key}
+                  data-days={group.daysInMonth}
+                  className="flex shrink-0 flex-col gap-1"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="h-4 text-center font-mono text-[11px] leading-4 text-muted-foreground"
+                  >
+                    {group.label}
+                  </span>
+                  <div
+                    className="grid grid-flow-col grid-rows-7 gap-[2px]"
+                    style={{
+                      gridTemplateColumns: `repeat(${group.monthWeeks}, 16px)`,
+                    }}
+                  >
+                    {Array.from({ length: group.firstWeekday }, (_, idx) => (
+                      <span
+                        key={`pad-${group.key}-${idx}`}
+                        aria-hidden="true"
+                        className="size-[16px]"
+                      />
+                    ))}
+                    {group.cells.map((cell) => (
+                      <HeatmapCell
+                        key={cell.date}
+                        date={cell.date}
+                        value={cell.value}
+                        level={cell.level}
+                        showCounts={showCounts}
+                      />
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div
+            className="flex items-center justify-end gap-1.5 font-mono text-[10px] text-muted-foreground"
+            aria-hidden="true"
+          >
+            <span>Less</span>
+            {LEVEL_CLASS.map((className, level) => (
+              <span
+                key={level}
+                className={cn("size-2.5 rounded-full", className)}
+              />
+            ))}
+            <span>More</span>
+          </div>
+        </div>
+      </TooltipProvider>
+    );
+  }
 
   const cells = Array.from({ length: weekCount * 7 }, (_, index) => {
     const date = formatUtc(addUtcDays(gridStart, index));

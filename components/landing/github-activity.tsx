@@ -54,6 +54,7 @@ async function GithubActivityContent() {
         <Heatmap
           days={activity.days}
           label="GitHub contributions, last 365 days"
+          layout="monthly"
         />
       </div>
     </div>
