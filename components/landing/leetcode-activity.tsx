@@ -1,4 +1,6 @@
-import { Suspense } from "react";
+import { Suspense, type ReactNode } from "react";
+import Image from "next/image";
+import { SiLeetcode } from "react-icons/si";
 import { Heatmap } from "@/components/shared/heatmap";
 import { SideNote } from "@/components/shared/side-note";
 import { mergeActivityDays } from "@/lib/activity-utils";
@@ -18,19 +20,47 @@ function Stat({ label, value }: { label: string; value: number }) {
   );
 }
 
+function TufLogo() {
+  return (
+    <>
+      <Image
+        src="/images/tuf-logo-light.png"
+        alt=""
+        width={18}
+        height={12}
+        className="h-3.5 w-auto shrink-0 dark:hidden"
+        aria-hidden="true"
+        unoptimized
+      />
+      <Image
+        src="/images/tuf-logo-dark.png"
+        alt=""
+        width={16}
+        height={16}
+        className="hidden size-4 shrink-0 dark:inline-block"
+        aria-hidden="true"
+        unoptimized
+      />
+    </>
+  );
+}
+
 function StatCard({
   title,
+  icon,
   stats,
   unavailableMessage,
 }: {
   title: string;
+  icon: ReactNode;
   stats: Array<{ label: string; value: number }> | null;
   unavailableMessage: string;
 }) {
   return (
     <div className="flex min-w-0 flex-col gap-2">
-      <h3 className="text-sm font-medium tracking-tight text-foreground">
-        {title}
+      <h3 className="flex items-center gap-1.5 text-sm font-medium tracking-tight text-foreground">
+        {icon}
+        <span>{title}</span>
       </h3>
       {stats ? (
         <div className="grid grid-cols-2 gap-px overflow-hidden rounded-lg bg-border sm:grid-cols-3">
@@ -95,11 +125,13 @@ async function LeetcodeActivityContent() {
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <StatCard
           title="LeetCode"
+          icon={<SiLeetcode className="size-4 shrink-0" aria-hidden="true" />}
           stats={leetcodeStats}
           unavailableMessage="LeetCode data is unavailable right now."
         />
         <StatCard
           title="TakeUForward"
+          icon={<TufLogo />}
           stats={tufStats}
           unavailableMessage="TakeUForward data is unavailable right now."
         />

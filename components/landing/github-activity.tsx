@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { FaGithub } from "react-icons/fa6";
 import { Heatmap } from "@/components/shared/heatmap";
 import { SideNote } from "@/components/shared/side-note";
 import { getGithubActivity } from "@/lib/github-activity";
@@ -64,9 +65,10 @@ export function GithubActivity() {
     <div aria-labelledby="github-activity-heading" className="pt-4">
       <h3
         id="github-activity-heading"
-        className="px-6 pb-2 text-sm font-medium tracking-tight text-foreground"
+        className="flex items-center gap-1.5 px-6 pb-2 text-sm font-medium tracking-tight text-foreground"
       >
-        GitHub
+        <FaGithub className="size-4 shrink-0" aria-hidden="true" />
+        <span>GitHub</span>
       </h3>
       <Suspense
         fallback={
