@@ -28,7 +28,8 @@ const projectEntries = [
     id: "meshpay",
     title: "MeshPay",
     tagline: "Offline mesh-based payment simulation",
-    description: "Offline mesh-based payment simulation.",
+    description:
+      "Single-JVM Spring Boot 3.3.5 payment mesh simulation with RSA-OAEP and AES-256-GCM relay encryption, ciphertext-hash idempotency, and atomic H2 settlement.",
     image: "",
     imageAlt: "MeshPay",
     imageTone: "light",
@@ -44,7 +45,8 @@ const projectEntries = [
     id: "deeptrace",
     title: "DeepTrace",
     tagline: "Deep packet inspection dashboard",
-    description: "Deep packet inspection dashboard.",
+    description:
+      "Multi-threaded C++17 deep packet inspection engine and FastAPI runner for passive TLS SNI and HTTP Host flow classification on offline PCAP files, paired with a Phase 3 React UI shell.",
     image: "",
     imageAlt: "DeepTrace",
     imageTone: "light",
@@ -60,7 +62,8 @@ const projectEntries = [
     id: "podcast-buddy",
     title: "Podcast Buddy",
     tagline: "AI-powered news-to-podcast generator",
-    description: "AI-powered news-to-podcast generator.",
+    description:
+      "Next.js and FastAPI platform that fetches breaking news via GNews, summarizes stories with Gemini, scripts two-host dialogue, and assembles playable MP3 episodes with Edge TTS and FFmpeg.",
     image: "",
     imageAlt: "Podcast Buddy",
     imageTone: "light",
@@ -76,7 +79,8 @@ const projectEntries = [
     id: "railgaadi",
     title: "RailGaadi",
     tagline: "Real-time train tracking platform",
-    description: "Real-time train tracking platform.",
+    description:
+      "Next.js 14 Indian Railways tracker combining MapLibre GL maps, halt timelines, weather and terrain context, optional Upstash Redis quota caching, and explicit dataSource provenance on every payload.",
     image: "",
     imageAlt: "RailGaadi",
     imageTone: "light",
@@ -93,7 +97,8 @@ const projectEntries = [
     id: "pdfly",
     title: "PDFly",
     tagline: "Browser-based PDF processing toolkit",
-    description: "Browser-based PDF processing toolkit.",
+    description:
+      "Statically exported Next.js 16 PDF suite offering 11 browser-executed tools including merge, split, compress, watermark, encrypt, decrypt, and HTML-to-PDF with zero file uploads.",
     image: "",
     imageAlt: "PDFly",
     imageTone: "light",
@@ -110,7 +115,8 @@ const projectEntries = [
     id: "readme-hub",
     title: "ReadmeHub",
     tagline: "Customizable GitHub README generator",
-    description: "Customizable GitHub README generator.",
+    description:
+      "Client-only React and Vite README builder supporting both repository and GitHub profile READMEs across 15 distinct themes with localStorage draft persistence and instant Markdown export.",
     image: "",
     imageAlt: "ReadmeHub",
     imageTone: "light",
@@ -126,7 +132,8 @@ const projectEntries = [
     id: "chatwrapped",
     title: "ChatWrapped",
     tagline: "WhatsApp chat analytics dashboard",
-    description: "WhatsApp chat analytics dashboard.",
+    description:
+      "Privacy-first React 18 and Vite analyzer that parses exported WhatsApp .txt and .zip logs locally in the browser to render leaderboards, hourly heatmaps, response-delay metrics, and shareable cards.",
     image: "",
     imageAlt: "ChatWrapped",
     imageTone: "light",
@@ -143,7 +150,8 @@ const projectEntries = [
     id: "tale",
     title: "Tale",
     tagline: "Mental wellness web application",
-    description: "Mental wellness web application.",
+    description:
+      "Calm, statically prerendered React 19 and Vite 7 landing experience for anxiety and panic recovery flows using Framer Motion choreography, idle-deferred sections, and responsive AVIF/WebP imagery.",
     image: "",
     imageAlt: "Tale",
     imageTone: "light",
