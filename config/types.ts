@@ -212,6 +212,123 @@ export type SocialIcon =
 
 export type ProjectStatus = "building" | "new" | "shipped";
 
+export type ProjectDeploymentStatus = "deployed" | "not-deployed";
+
+export type ProjectCompletionStatus = "in-progress" | "completed" | "archived";
+
+export type ProjectType =
+  | "web-app"
+  | "systems"
+  | "ai-application"
+  | "developer-tool"
+  | "simulation"
+  | "cli"
+  | "library"
+  | "other";
+
+export type ProjectVisualTone = "light" | "dark";
+
+export interface ProjectScreenshotVisual {
+  kind: "screenshot";
+  src: string;
+  alt: string;
+  caption?: string;
+  tone?: ProjectVisualTone;
+}
+
+export interface ProjectArchitectureVisual {
+  kind: "architecture";
+  src: string;
+  alt: string;
+  caption?: string;
+  tone?: ProjectVisualTone;
+}
+
+export type ProjectHeroVisual =
+  | ProjectScreenshotVisual
+  | ProjectArchitectureVisual;
+
+export interface ProjectArchitectureDiagram {
+  src: string;
+  alt: string;
+  caption?: string;
+  tone?: ProjectVisualTone;
+}
+
+export interface ProjectTechStackGroup {
+  category: string;
+  items: string[];
+}
+
+export interface ProjectFeature {
+  title: string;
+  description?: string;
+}
+
+export interface ProjectProblemSolution {
+  problem: string;
+  solution: string;
+}
+
+export type ProjectLighthouseDevice = "mobile" | "desktop";
+
+export interface ProjectLighthouseScores {
+  performance: number;
+  accessibility: number;
+  bestPractices: number;
+  seo: number;
+}
+
+export interface ProjectLighthouseAudit {
+  scores: ProjectLighthouseScores;
+  device: ProjectLighthouseDevice;
+  auditedAt: string;
+  reportUrl?: string;
+  auditedUrl?: string;
+}
+
+export interface ProjectChallenge {
+  title: string;
+  description: string;
+  resolution?: string;
+}
+
+export interface ProjectTechnicalDecision {
+  title: string;
+  decision: string;
+  rationale: string;
+  tradeoff?: string;
+}
+
+export interface ProjectLinks {
+  githubUrl?: string;
+  liveUrl?: string;
+}
+
+export interface ProjectCaseStudyMetadata {
+  category?: string;
+  projectType?: ProjectType;
+  createdYear?: number;
+  lastUpdated?: string;
+  deploymentStatus?: ProjectDeploymentStatus;
+  completionStatus?: ProjectCompletionStatus;
+}
+
+export interface ProjectCaseStudy {
+  metadata?: ProjectCaseStudyMetadata;
+  heroVisual?: ProjectHeroVisual;
+  architectureDiagram?: ProjectArchitectureDiagram;
+  techStack?: string[];
+  techStackGroups?: ProjectTechStackGroup[];
+  features?: ProjectFeature[];
+  problemSolution?: ProjectProblemSolution;
+  lighthouse?: ProjectLighthouseAudit;
+  challenges?: ProjectChallenge[];
+  decisions?: ProjectTechnicalDecision[];
+  learnings?: string[];
+  links?: ProjectLinks;
+}
+
 export interface Project {
   id: string;
   title: string;
@@ -221,8 +338,8 @@ export interface Project {
   content?: string;
   image: string;
   imageAlt: string;
-  imageTone: "light" | "dark";
-  faviconTone?: "light" | "dark";
+  imageTone: ProjectVisualTone;
+  faviconTone?: ProjectVisualTone;
   liveUrl?: string;
   githubUrl?: string;
   npmPackage?: string;
@@ -231,9 +348,10 @@ export interface Project {
   status: ProjectStatus;
   category: string;
 
-  tags: string[];
+  tags: readonly string[];
   order: number;
   enabled?: boolean;
+  caseStudy?: ProjectCaseStudy;
 }
 
 export interface ExperienceItem {

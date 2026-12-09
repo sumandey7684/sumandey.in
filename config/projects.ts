@@ -6,7 +6,7 @@ export const projectsSectionConfig = {
   sourceButtonLabel: "Source code",
 };
 
-export const projectsConfig: Project[] = [
+const projectEntries = [
   {
     id: "astradb",
     title: "AstraDB",
@@ -155,4 +155,8 @@ export const projectsConfig: Project[] = [
     order: 9,
     enabled: true,
   },
-];
+] as const satisfies readonly Project[];
+
+export type ProjectId = (typeof projectEntries)[number]["id"];
+
+export const projectsConfig: readonly Project[] = projectEntries;
