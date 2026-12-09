@@ -180,6 +180,7 @@ export function Heatmap({
     const CELL_SIZE = 16;
     const CELL_GAP = 2;
     const MONTH_GAP = 3;
+    const MONTH_PAD_X = 4;
     const endYear = end.getUTCFullYear();
     const endMonth = end.getUTCMonth();
 
@@ -193,8 +194,9 @@ export function Heatmap({
       const daysInMonth = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
       const monthWeeks = Math.ceil((firstWeekday + daysInMonth) / 7);
       const trailingSpacers = monthWeeks * 7 - (firstWeekday + daysInMonth);
-      const monthWidth =
+      const gridWidth =
         monthWeeks * CELL_SIZE + Math.max(0, monthWeeks - 1) * CELL_GAP;
+      const monthWidth = gridWidth + MONTH_PAD_X * 2;
       const monthKey = `${year}-${String(month + 1).padStart(2, "0")}`;
 
       const monthCells = Array.from({ length: daysInMonth }, (_, dayIndex) => {
@@ -212,6 +214,7 @@ export function Heatmap({
         daysInMonth,
         monthWeeks,
         trailingSpacers,
+        gridWidth,
         monthWidth,
         cells: monthCells,
       };
@@ -223,7 +226,7 @@ export function Heatmap({
           <div
             role="img"
             aria-label={label}
-            className="min-w-0 overflow-x-auto"
+            className="min-w-0 overflow-x-auto pb-1"
           >
             <div
               className="inline-flex items-start"
@@ -236,7 +239,10 @@ export function Heatmap({
                   data-days={group.daysInMonth}
                   data-weeks={group.monthWeeks}
                   className="flex shrink-0 flex-col gap-1"
-                  style={{ width: `${group.monthWidth}px` }}
+                  style={{
+                    width: `${group.monthWidth}px`,
+                    paddingInline: `${MONTH_PAD_X}px`,
+                  }}
                 >
                   <span
                     aria-hidden="true"
@@ -247,6 +253,7 @@ export function Heatmap({
                   <div
                     className="grid grid-flow-col"
                     style={{
+                      width: `${group.gridWidth}px`,
                       gridTemplateColumns: `repeat(${group.monthWeeks}, ${CELL_SIZE}px)`,
                       gridTemplateRows: `repeat(7, ${CELL_SIZE}px)`,
                       gap: `${CELL_GAP}px`,
