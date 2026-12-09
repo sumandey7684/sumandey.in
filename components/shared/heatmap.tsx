@@ -177,6 +177,9 @@ export function Heatmap({
   const q3 = quartile(nonZero, 0.75);
 
   if (layout === "monthly") {
+    const CELL_SIZE = 16;
+    const CELL_GAP = 2;
+    const MONTH_GAP = 3;
     const endYear = end.getUTCFullYear();
     const endMonth = end.getUTCMonth();
 
@@ -189,6 +192,9 @@ export function Heatmap({
       const firstWeekday = monthStart.getUTCDay();
       const daysInMonth = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
       const monthWeeks = Math.ceil((firstWeekday + daysInMonth) / 7);
+      const trailingSpacers = monthWeeks * 7 - (firstWeekday + daysInMonth);
+      const monthWidth =
+        monthWeeks * CELL_SIZE + Math.max(0, monthWeeks - 1) * CELL_GAP;
       const monthKey = `${year}-${String(month + 1).padStart(2, "0")}`;
 
       const monthCells = Array.from({ length: daysInMonth }, (_, dayIndex) => {
@@ -205,6 +211,8 @@ export function Heatmap({
         firstWeekday,
         daysInMonth,
         monthWeeks,
+        trailingSpacers,
+        monthWidth,
         cells: monthCells,
       };
     });
@@ -218,33 +226,38 @@ export function Heatmap({
             className="min-w-0 overflow-x-auto"
           >
             <div
-              className="inline-flex items-end"
-              style={{ columnGap: "3px" }}
+              className="inline-flex items-start"
+              style={{ columnGap: `${MONTH_GAP}px` }}
             >
               {monthGroups.map((group) => (
                 <div
                   key={group.key}
                   data-month={group.key}
                   data-days={group.daysInMonth}
+                  data-weeks={group.monthWeeks}
                   className="flex shrink-0 flex-col gap-1"
+                  style={{ width: `${group.monthWidth}px` }}
                 >
                   <span
                     aria-hidden="true"
-                    className="h-4 text-center font-mono text-[11px] leading-4 text-muted-foreground"
+                    className="h-4 w-full text-center font-mono text-[11px] leading-4 text-muted-foreground"
                   >
                     {group.label}
                   </span>
                   <div
-                    className="grid grid-flow-col grid-rows-7 gap-[2px]"
+                    className="grid grid-flow-col"
                     style={{
-                      gridTemplateColumns: `repeat(${group.monthWeeks}, 16px)`,
+                      gridTemplateColumns: `repeat(${group.monthWeeks}, ${CELL_SIZE}px)`,
+                      gridTemplateRows: `repeat(7, ${CELL_SIZE}px)`,
+                      gap: `${CELL_GAP}px`,
                     }}
                   >
                     {Array.from({ length: group.firstWeekday }, (_, idx) => (
                       <span
-                        key={`pad-${group.key}-${idx}`}
+                        key={`lead-${group.key}-${idx}`}
                         aria-hidden="true"
-                        className="size-[16px]"
+                        data-spacer="leading"
+                        className="pointer-events-none size-[16px]"
                       />
                     ))}
                     {group.cells.map((cell) => (
@@ -254,6 +267,14 @@ export function Heatmap({
                         value={cell.value}
                         level={cell.level}
                         showCounts={showCounts}
+                      />
+                    ))}
+                    {Array.from({ length: group.trailingSpacers }, (_, idx) => (
+                      <span
+                        key={`trail-${group.key}-${idx}`}
+                        aria-hidden="true"
+                        data-spacer="trailing"
+                        className="pointer-events-none size-[16px]"
                       />
                     ))}
                   </div>
