@@ -312,12 +312,7 @@ export const projectCaseStudiesConfig: ProjectCaseStudiesMap = {
       deploymentStatus: "deployed",
     },
     heroVisual: {
-      kind: "screenshot",
-      src: "/images/projects/railgaadi/home.jpg",
-      alt: "RailGaadi homepage screenshot",
-      caption: "RailGaadi homepage and train search interface.",
-    },
-    architectureDiagram: {
+      kind: "architecture",
       src: "/images/projects/railgaadi/architecture.png",
       alt: "RailGaadi verified system architecture diagram",
       caption:
@@ -385,7 +380,8 @@ export const projectCaseStudiesConfig: ProjectCaseStudiesMap = {
       projectType: "developer-tool",
       lastUpdated: "2026-02-10",
     },
-    architectureDiagram: {
+    heroVisual: {
+      kind: "architecture",
       src: "/images/projects/pdfly/architecture.png",
       alt: "PDFly verified client-side architecture diagram",
       caption:
@@ -436,7 +432,8 @@ export const projectCaseStudiesConfig: ProjectCaseStudiesMap = {
       projectType: "developer-tool",
       lastUpdated: "2026-05-14",
     },
-    architectureDiagram: {
+    heroVisual: {
+      kind: "architecture",
       src: "/images/projects/readme-hub/architecture.png",
       alt: "ReadmeHub verified client-side architecture diagram",
       caption:
@@ -480,7 +477,8 @@ export const projectCaseStudiesConfig: ProjectCaseStudiesMap = {
       createdYear: 2025,
       lastUpdated: "2025-12-25",
     },
-    architectureDiagram: {
+    heroVisual: {
+      kind: "architecture",
       src: "/images/projects/chatwrapped/architecture.png",
       alt: "ChatWrapped verified client-side architecture diagram",
       caption:
@@ -531,7 +529,8 @@ export const projectCaseStudiesConfig: ProjectCaseStudiesMap = {
       projectType: "web-app",
       lastUpdated: "2026-04-02",
     },
-    architectureDiagram: {
+    heroVisual: {
+      kind: "architecture",
       src: "/images/projects/tale/architecture.png",
       alt: "Tale verified static prerendered architecture diagram",
       caption:

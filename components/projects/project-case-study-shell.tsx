@@ -23,7 +23,6 @@ export function ProjectCaseStudyBody({
     <div className="space-y-6">
       <ProjectHeroVisualFrame
         heroVisual={caseStudy?.heroVisual}
-        deploymentStatus={caseStudy?.metadata?.deploymentStatus}
         projectTitle={project.title}
       />
 
@@ -41,10 +40,7 @@ export function ProjectCaseStudyBody({
       <ProjectFeatures features={caseStudy?.features} />
 
       <ProjectArchitectureOverview
-        deploymentStatus={caseStudy?.metadata?.deploymentStatus}
-        architectureDiagram={caseStudy?.architectureDiagram}
         architectureExplanation={caseStudy?.architectureExplanation}
-        projectTitle={project.title}
       />
     </div>
   );
