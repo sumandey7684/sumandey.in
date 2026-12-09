@@ -31,6 +31,12 @@ export function ProjectCaseStudyBody({
 
       <ProjectOverviewMeta project={project} caseStudy={caseStudy} />
 
+      {!caseStudy ? (
+        <p className="border-t border-dashed border-border pt-6 text-sm text-muted-foreground">
+          Detailed case study notes are not available for this project yet.
+        </p>
+      ) : null}
+
       <ProjectTechStack
         techStack={caseStudy?.techStack}
         techStackGroups={caseStudy?.techStackGroups}
@@ -81,7 +87,7 @@ export function ProjectCaseStudyNavFooter({
           href={`/project/${previous.id}`}
           replace={replaceHistory}
           scroll={false}
-          className="micro-transition group inline-flex min-h-10 min-w-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          className="micro-transition group inline-flex min-h-11 min-w-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:min-h-10"
         >
           <ChevronLeft aria-hidden className="size-4 shrink-0" />
           <span className="truncate">
@@ -92,7 +98,7 @@ export function ProjectCaseStudyNavFooter({
       ) : (
         <span
           aria-disabled="true"
-          className="inline-flex min-h-10 items-center gap-1.5 px-2.5 py-1.5 text-xs text-muted-foreground/40"
+          className="inline-flex min-h-11 items-center gap-1.5 px-2.5 py-1.5 text-xs text-muted-foreground/40 sm:min-h-10"
         >
           <ChevronLeft aria-hidden className="size-4 shrink-0" />
           <span>Previous</span>
@@ -108,7 +114,7 @@ export function ProjectCaseStudyNavFooter({
           href={`/project/${next.id}`}
           replace={replaceHistory}
           scroll={false}
-          className="micro-transition group inline-flex min-h-10 min-w-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          className="micro-transition group inline-flex min-h-11 min-w-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:min-h-10"
         >
           <span className="truncate">
             <span className="sr-only">Next project: </span>
@@ -119,7 +125,7 @@ export function ProjectCaseStudyNavFooter({
       ) : (
         <span
           aria-disabled="true"
-          className="inline-flex min-h-10 items-center gap-1.5 px-2.5 py-1.5 text-xs text-muted-foreground/40"
+          className="inline-flex min-h-11 items-center gap-1.5 px-2.5 py-1.5 text-xs text-muted-foreground/40 sm:min-h-10"
         >
           <span>Next</span>
           <ChevronRight aria-hidden className="size-4 shrink-0" />
@@ -147,7 +153,7 @@ export function ProjectCaseStudyPageShell({
         <div className="mb-4">
           <Link
             href="/#projects"
-            className="micro-transition inline-flex min-h-10 items-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            className="micro-transition inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:min-h-10"
           >
             <ArrowLeft aria-hidden className="size-3.5" />
             Back to {projectsSectionConfig.title}

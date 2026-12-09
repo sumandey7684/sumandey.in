@@ -8,7 +8,7 @@ export const size = OG_SIZE;
 export const contentType = OG_CONTENT_TYPE;
 
 export function generateStaticParams() {
-  // Projects are home-only; do not prerender detail OG images.
+  // Generate project OG cards on demand rather than prerendering at build time.
   return [];
 }
 

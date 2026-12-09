@@ -61,7 +61,7 @@ export interface ProjectExplorerItem {
 const defaultSampleProjects: ProjectExplorerItem[] = [
   {
     id: "astradb",
-    title: "AstraDB — Single-file B+Tree storage engine",
+    title: "AstraDB — C++17 vector search engine and local RAG pipeline",
     year: 2026,
     status: "shipped",
     category: "Project",
@@ -273,6 +273,8 @@ function WorkRow({
 
   const githubUrl = project.githubUrl?.trim() || null;
   const liveUrl = project.liveUrl?.trim() || null;
+  const hasPreviewImage = Boolean(project.image && project.showImage !== false);
+  const canPreviewRow = showHoverPreview && hasPreviewImage;
 
   return (
     <li className="relative">
@@ -284,14 +286,14 @@ function WorkRow({
             ? { target: "_blank", rel: "noopener noreferrer" }
             : {})}
           onMouseEnter={
-            showHoverPreview
+            canPreviewRow
               ? (event) =>
                   onPreviewStart(project, { x: event.clientX, y: event.clientY })
               : undefined
           }
-          onMouseLeave={showHoverPreview ? onPreviewEnd : undefined}
+          onMouseLeave={canPreviewRow ? onPreviewEnd : undefined}
           onFocus={
-            showHoverPreview
+            canPreviewRow
               ? (event) =>
                   onPreviewStart(
                     project,
@@ -300,7 +302,7 @@ function WorkRow({
                   )
               : undefined
           }
-          onBlur={showHoverPreview ? onPreviewEnd : undefined}
+          onBlur={canPreviewRow ? onPreviewEnd : undefined}
           className="group flex min-w-0 flex-1 items-center gap-2 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground/20"
         >
           <span className="min-w-0 flex-1 truncate text-sm font-medium transition-colors group-hover:text-primary group-focus-visible:text-primary">
@@ -334,6 +336,7 @@ function WorkRow({
               href={githubUrl}
               target="_blank"
               rel="noopener noreferrer"
+              aria-label={`Open ${name} on GitHub (opens in a new tab)`}
               className={workPillClassName}
             >
               <GitHubIcon className="size-3.5" />
@@ -345,6 +348,7 @@ function WorkRow({
               href={liveUrl}
               target="_blank"
               rel="noopener noreferrer"
+              aria-label={`Open ${name} live site (opens in a new tab)`}
               className={workPillClassName}
             >
               <Globe className="size-3.5" aria-hidden />
@@ -629,10 +633,13 @@ export function ProjectExplorer({
   );
 
   const allowPreview = showHoverPreview && canHover && !prefersReducedMotion;
-  const previewItem = allowPreview ? renderedProject : null;
-  const hasImage = Boolean(
-    previewItem?.image && previewItem?.showImage !== false,
-  );
+  const previewItem =
+    allowPreview &&
+    renderedProject?.image &&
+    renderedProject?.showImage !== false
+      ? renderedProject
+      : null;
+  const hasImage = Boolean(previewItem?.image);
 
   return (
     <section

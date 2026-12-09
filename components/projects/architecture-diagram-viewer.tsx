@@ -2,7 +2,6 @@
 
 import { cn } from "@/lib/utils";
 import {
-  Maximize2,
   RotateCcw,
   X,
   ZoomIn,
@@ -452,7 +451,7 @@ function ArchitectureDiagramViewerBody({
     Math.abs(offset.y) < 1;
 
   const controlButtonClass =
-    "micro-transition inline-flex h-9 min-w-9 items-center justify-center gap-1.5 rounded-md px-2 text-xs font-medium text-foreground hover:bg-muted active:scale-[0.98] disabled:pointer-events-none disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:h-8 sm:min-w-8";
+    "micro-transition inline-flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-md px-2 text-xs font-medium text-foreground hover:bg-muted active:scale-[0.98] disabled:pointer-events-none disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:h-8 sm:min-w-8";
 
   const zoomControls = (
     <>
@@ -490,21 +489,10 @@ function ArchitectureDiagramViewerBody({
 
       <button
         type="button"
-        onClick={handleFitToViewport}
-        aria-label="Fit diagram to viewport"
-        title="Fit to viewport (F)"
-        className={controlButtonClass}
-      >
-        <Maximize2 aria-hidden className="size-3.5 stroke-[1.5]" />
-        <span className="hidden md:inline">Fit</span>
-      </button>
-
-      <button
-        type="button"
         onClick={handleResetZoom}
         disabled={isDefaultView}
-        aria-label="Reset zoom to default"
-        title="Reset zoom (0)"
+        aria-label="Reset view to fit viewport"
+        title="Reset view (0 or F)"
         className={controlButtonClass}
       >
         <RotateCcw aria-hidden className="size-3.5 stroke-[1.5]" />
@@ -538,9 +526,16 @@ function ArchitectureDiagramViewerBody({
           event.stopPropagation();
         }}
         onKeyDown={handleKeyDown}
-        aria-describedby={caption ? "architecture-viewer-caption" : undefined}
+        aria-describedby="architecture-viewer-caption"
         className="case-study-typography fixed inset-0 z-[60] flex flex-col bg-background text-foreground outline-none data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 motion-reduce:animate-none"
       >
+        <DialogPrimitive.Description
+          id="architecture-viewer-caption"
+          className="sr-only"
+        >
+          {caption ??
+            `Interactive zoomable view of the ${title} architecture diagram`}
+        </DialogPrimitive.Description>
         <header className="flex shrink-0 items-center justify-between gap-3 border-b border-dashed border-border bg-background px-4 py-2.5 sm:px-5">
           <div className="min-w-0 flex items-baseline gap-2">
             <DialogPrimitive.Title className="truncate text-sm font-medium text-foreground">
@@ -598,7 +593,7 @@ function ArchitectureDiagramViewerBody({
                 transformOrigin: "center center",
               }}
               className={cn(
-                "relative shrink-0 overflow-hidden rounded-lg bg-white p-2 shadow-sm ring-1 ring-inset ring-border will-change-transform sm:p-3",
+                "relative shrink-0 overflow-hidden rounded-lg bg-white p-2 shadow-sm ring-1 ring-inset ring-border will-change-transform dark:bg-neutral-100 sm:p-3",
                 animateTransform
                   ? "transition-transform duration-150 ease-out motion-reduce:transition-none"
                   : "transition-none",
@@ -638,16 +633,11 @@ function ArchitectureDiagramViewerBody({
 
         <footer className="hidden shrink-0 items-center justify-between gap-4 border-t border-dashed border-border bg-background px-5 py-2 sm:flex">
           {caption ? (
-            <DialogPrimitive.Description
-              id="architecture-viewer-caption"
-              className="truncate text-xs text-muted-foreground"
-            >
+            <p aria-hidden="true" className="truncate text-xs text-muted-foreground">
               {caption}
-            </DialogPrimitive.Description>
+            </p>
           ) : (
-            <DialogPrimitive.Description className="sr-only">
-              Interactive zoomable view of the {title} architecture diagram.
-            </DialogPrimitive.Description>
+            <span />
           )}
           <p className="shrink-0 font-mono text-[11px] text-muted-foreground">
             Scroll to zoom, drag to pan, double-click to toggle

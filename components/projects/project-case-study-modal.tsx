@@ -62,6 +62,7 @@ export function ProjectCaseStudyModal({
         </div>
 
         <div
+          role="region"
           tabIndex={0}
           aria-label={`${project.title} case study content`}
           className="min-h-0 flex-1 overflow-y-auto px-5 py-5 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring sm:px-6"

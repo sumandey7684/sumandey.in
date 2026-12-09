@@ -85,13 +85,13 @@ export function ProjectHeroVisualFrame({
           aria-label={`Open interactive architecture viewer for ${projectTitle}`}
           aria-haspopup="dialog"
           aria-expanded={viewerOpen}
-          className="micro-transition group relative block aspect-[16/10] w-full cursor-zoom-in overflow-hidden rounded-lg bg-white p-2 text-left ring-1 ring-inset ring-border hover:ring-foreground/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:p-3"
+          className="micro-transition group relative block aspect-[16/10] w-full cursor-zoom-in overflow-hidden rounded-lg bg-white p-2 text-left ring-1 ring-inset ring-border hover:ring-foreground/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring dark:bg-neutral-100 sm:p-3"
         >
           <Image
             src={heroVisual.src}
             alt={heroVisual.alt}
             fill
-            sizes="(min-width: 768px) 640px, 100vw"
+            sizes="(min-width: 768px) 1280px, 100vw"
             onError={() => setFailedSrc(heroVisual.src)}
             className="object-contain p-1 sm:p-2"
             priority

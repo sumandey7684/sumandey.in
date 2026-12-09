@@ -131,10 +131,11 @@ export function ProjectOverviewMeta({
               href={links.liveUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="micro-transition inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-foreground px-3.5 py-1.5 text-xs font-medium text-background hover:bg-foreground/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              className="micro-transition inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-foreground px-3.5 py-1.5 text-xs font-medium text-background hover:bg-foreground/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:min-h-9"
             >
               <Globe aria-hidden className="size-3.5" />
               Live preview
+              <span className="sr-only"> (opens in a new tab)</span>
               <ArrowUpRight aria-hidden className="size-3.5" />
             </a>
           ) : null}
@@ -143,10 +144,11 @@ export function ProjectOverviewMeta({
               href={links.githubUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="micro-transition inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-secondary px-3.5 py-1.5 text-xs font-medium text-secondary-foreground ring-1 ring-inset ring-border hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              className="micro-transition inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-secondary px-3.5 py-1.5 text-xs font-medium text-secondary-foreground ring-1 ring-inset ring-border hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:min-h-9"
             >
               <GitHubMark className="size-3.5" />
               GitHub repository
+              <span className="sr-only"> (opens in a new tab)</span>
               <ArrowUpRight aria-hidden className="size-3.5" />
             </a>
           ) : null}
