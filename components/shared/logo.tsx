@@ -10,10 +10,31 @@ export interface LogoProps extends SVGProps<SVGSVGElement> {
 const DITHER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 const PALETTE = ["deep", "ocean", "light", "cloud"] as const;
 
+// Crisp 16x16 S silhouette sampled onto the 40x40 dither grid.
+const S_GLYPH = [
+  "................",
+  "....########....",
+  "...##########...",
+  "..###......###..",
+  "..###...........",
+  "..####..........",
+  "...########.....",
+  ".....########...",
+  "..........####..",
+  "...........###..",
+  "...........###..",
+  "..###......###..",
+  "...##########...",
+  "....########....",
+  "................",
+  "................",
+];
+
 function insideMark(x: number, y: number) {
-  const distance = Math.abs(x - 19);
-  return y >= 5 && y < 33 && distance <= 1.5 + (y - 5) * 0.46 &&
-    (y < 18 || distance >= (y - 18) * 0.47);
+  const gx = Math.floor(((x - 4) / 32) * 16);
+  const gy = Math.floor(((y - 4) / 32) * 16);
+  if (gx < 0 || gx >= 16 || gy < 0 || gy >= 16) return false;
+  return S_GLYPH[gy][gx] === "#";
 }
 
 const pixelPaths = PALETTE.map(() => "");

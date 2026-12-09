@@ -50,7 +50,7 @@ export const trazoColophonConfig: TrazoColophonConfig = trazoColophon;
 export const siteConfig: PortfolioConfig = {
   meta: {
     url: siteUrl,
-    title: "Suman Dey — Building SaaS in Public",
+    title: "Suman Dey | Portfolio",
     titleTemplate: "%s | Suman Dey",
     shortTitle: "Suman Dey",
     description:
@@ -77,36 +77,36 @@ export const siteConfig: PortfolioConfig = {
     category: "technology",
     locale: "en_US",
     ogImage: {
-      url: "/opengraph-image?v=3",
+      url: "/opengraph-image?v=4",
       width: 1200,
       height: 630,
-      alt: "Suman Dey in white serif type over blue dithered clouds, with a blue A mark in the top-right corner",
+      alt: "Suman Dey in white serif type over blue dithered clouds, with a blue S mark in the top-right corner",
     },
     twitterCreator: "@AdiKodez",
-    icon: "/favicon.svg",
-    appleIcon: "/apple-touch-icon.png",
+    icon: "/favicon.svg?v=2",
+    appleIcon: "/apple-touch-icon.png?v=2",
     googleVerification: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION ?? "",
     manifest: {
-      name: "Suman Dey — Building SaaS in Public",
-      short_name: "Aditya",
-      description: "Aditya builds SaaS products and shares the process in public.",
+      name: "Suman Dey | Portfolio",
+      short_name: "Suman Dey",
+      description: "Suman Dey's software engineering portfolio and project case studies.",
       start_url: "/",
       display: "standalone",
       background_color: "#fafafa",
       theme_color: "#18181b",
       icons: [
         {
-          src: "/favicon.ico",
+          src: "/favicon.ico?v=2",
           sizes: "any",
           type: "image/x-icon",
         },
         {
-          src: "/android-chrome-192x192.png",
+          src: "/android-chrome-192x192.png?v=2",
           sizes: "192x192",
           type: "image/png",
         },
         {
-          src: "/android-chrome-512x512.png",
+          src: "/android-chrome-512x512.png?v=2",
           sizes: "512x512",
           type: "image/png",
         },

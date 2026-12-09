@@ -97,8 +97,11 @@ export const metadata: Metadata = {
     creator: siteConfig.meta.twitterCreator,
   },
   icons: {
-    icon: siteConfig.meta.icon,
-    shortcut: siteConfig.meta.icon,
+    icon: [
+      { url: siteConfig.meta.icon, type: "image/svg+xml" },
+      { url: "/favicon.ico?v=2", sizes: "any" },
+    ],
+    shortcut: "/favicon.ico?v=2",
     apple: siteConfig.meta.appleIcon,
   },
   robots: {
