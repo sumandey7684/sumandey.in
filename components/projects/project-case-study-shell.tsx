@@ -1,6 +1,9 @@
 import { ProjectArchitectureOverview } from "@/components/projects/project-architecture-overview";
+import { ProjectChallenges } from "@/components/projects/project-challenges";
+import { ProjectDecisions } from "@/components/projects/project-decisions";
 import { ProjectFeatures } from "@/components/projects/project-features";
 import { ProjectHeroVisualFrame } from "@/components/projects/project-hero-visual";
+import { ProjectLearnings } from "@/components/projects/project-learnings";
 import { ProjectOverviewMeta } from "@/components/projects/project-overview-meta";
 import { ProjectProblemSolutionSection } from "@/components/projects/project-problem-solution";
 import { ProjectTechStack } from "@/components/projects/project-tech-stack";
@@ -43,6 +46,12 @@ export function ProjectCaseStudyBody({
         architectureOverview={caseStudy?.architectureOverview}
         architectureExplanation={caseStudy?.architectureExplanation}
       />
+
+      <ProjectChallenges challenges={caseStudy?.challenges} />
+
+      <ProjectDecisions decisions={caseStudy?.decisions} />
+
+      <ProjectLearnings learnings={caseStudy?.learnings} />
     </div>
   );
 }
