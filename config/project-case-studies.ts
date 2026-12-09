@@ -15,18 +15,368 @@ export type ProjectCaseStudiesMap = Record<
 /**
  * Case study configuration keyed by project ID from `config/projects.ts`.
  * Dates (`metadata.lastUpdated` and `lighthouse.auditedAt`) use ISO `YYYY-MM-DD`.
- * Entries stay empty until verified content and assets are added.
+ * Only verified Phase 2A evidence is populated; visuals, Lighthouse audits,
+ * personal challenges, and learnings remain unset until supplied.
  */
 export const projectCaseStudiesConfig: ProjectCaseStudiesMap = {
-  astradb: {},
-  meshpay: {},
-  deeptrace: {},
-  "podcast-buddy": {},
-  railgaadi: {},
-  pdfly: {},
-  "readme-hub": {},
-  chatwrapped: {},
-  tale: {},
+  astradb: {
+    metadata: {
+      category: "Vector database and AI retrieval",
+      projectType: "systems",
+      createdYear: 2026,
+      lastUpdated: "2026-05-23",
+      deploymentStatus: "not-deployed",
+    },
+    techStack: ["C++17", "cpp-httplib", "Ollama", "HTML"],
+    features: [
+      {
+        title: "Multiple ANN indexing engines",
+        description:
+          "Implements HNSW multilayer graph indexing, KD-Tree spatial partitioning, and exact brute-force search from scratch in C++17.",
+      },
+      {
+        title: "Local RAG pipeline and REST API",
+        description:
+          "Integrates Ollama embeddings and generation behind an HTTP REST server built with cpp-httplib.",
+      },
+      {
+        title: "PCA vector visualization",
+        description:
+          "Includes PCA dimensionality reduction and a web UI for inspecting high-dimensional vector spaces.",
+      },
+    ],
+    problemSolution: {
+      problem:
+        "Modern AI retrieval stacks often hide how embedding indexing, approximate nearest-neighbor traversal, and RAG orchestration work under the hood.",
+      solution:
+        "Built a standalone C++17 vector search engine from scratch with HNSW, KD-Tree, brute-force ANN, a local Ollama RAG pipeline, and PCA visualization.",
+    },
+    decisions: [
+      {
+        title: "From-scratch C++17 indexing",
+        decision:
+          "Implemented HNSW, KD-Tree, and brute-force vector search directly in C++17 without wrapping third-party vector database libraries.",
+        rationale:
+          "Keeps full control over memory layout, distance metrics, and retrieval internals.",
+      },
+    ],
+  },
+  meshpay: {
+    metadata: {
+      category: "Distributed systems and payments",
+      projectType: "simulation",
+      createdYear: 2026,
+      lastUpdated: "2026-12-08",
+      deploymentStatus: "not-deployed",
+    },
+    techStack: ["Java 17", "Spring Boot", "H2 Database", "HTML", "JUnit"],
+    features: [
+      {
+        title: "Hybrid encryption before relay",
+        description:
+          "Encrypts payment payloads with RSA-OAEP and AES-256-GCM so relay nodes only see packetId, ttl, and createdAt.",
+      },
+      {
+        title: "Single settlement per ciphertext",
+        description:
+          "IdempotencyService claims SHA-256(ciphertext) with ConcurrentHashMap.putIfAbsent so duplicate deliveries return DUPLICATE_DROPPED before decryption.",
+      },
+      {
+        title: "Tamper rejection",
+        description:
+          "Modified ciphertexts fail AES-GCM authentication tag verification and are rejected as INVALID.",
+      },
+    ],
+    problemSolution: {
+      problem:
+        "Offline payment relays risk exposing transaction details to intermediary devices, double-settling replayed packets, or accepting tampered payloads.",
+      solution:
+        "Simulated an offline payment mesh in Spring Boot with hybrid RSA-OAEP and AES-256-GCM encryption, ciphertext-hash idempotency, and deferred bridge settlement.",
+    },
+    decisions: [
+      {
+        title: "Single-JVM simulation scope",
+        decision:
+          "Used an in-process ConcurrentHashMap for idempotency and an in-memory H2 database rather than distributed locks or live payment rails.",
+        rationale:
+          "Keeps the demo self-contained and reproducible locally while still verifying concurrent delivery via IdempotencyConcurrencyTest.",
+      },
+    ],
+  },
+  deeptrace: {
+    metadata: {
+      category: "Network analysis and security",
+      projectType: "systems",
+      createdYear: 2026,
+      lastUpdated: "2026-10-15",
+      deploymentStatus: "not-deployed",
+      completionStatus: "in-progress",
+    },
+    techStack: [
+      "C++17",
+      "CMake",
+      "Python",
+      "FastAPI",
+      "Uvicorn",
+      "Pydantic",
+      "HTTPX",
+      "pytest",
+      "React 18",
+      "TypeScript",
+      "Vite",
+      "Tailwind CSS",
+    ],
+    features: [
+      {
+        title: "Multi-threaded C++17 DPI engine",
+        description:
+          "Classifies offline IPv4 TCP and UDP 5-tuple flows from PCAP files using TLS Client Hello SNI and HTTP Host headers.",
+      },
+      {
+        title: "Rule-based filtering and reporting",
+        description:
+          "Applies blocking rules during inspection and outputs both a filtered PCAP file and a text report.",
+      },
+      {
+        title: "FastAPI runner and dashboard shell",
+        description:
+          "Exposes an HTTP API via FastAPI to launch the C++ engine, paired with a Phase 3 React visual shell using fixture data.",
+      },
+    ],
+    problemSolution: {
+      problem:
+        "Classifying application traffic in offline packet captures without decrypting TLS requires parsing raw network headers and unencrypted handshake metadata.",
+      solution:
+        "Built DPI Engine v2.0 in C++17 to parse Ethernet, IPv4, TCP/UDP, TLS SNI, and HTTP Host headers, wrapped by a FastAPI backend.",
+    },
+    decisions: [
+      {
+        title: "Zero third-party PCAP libraries",
+        decision:
+          "Implemented offline PCAP parsing and packet inspection using only the C++17 standard library.",
+        rationale:
+          "Eliminates native libpcap build dependencies while keeping full visibility into header parsing.",
+      },
+      {
+        title: "SNI and Host classification without TLS decryption",
+        decision:
+          "Identified applications from plaintext TLS Client Hello SNI and HTTP Host headers instead of attempting TLS interception.",
+        rationale:
+          "Enables passive offline PCAP classification without needing private keys.",
+      },
+    ],
+  },
+  "podcast-buddy": {
+    metadata: {
+      category: "AI media and audio",
+      projectType: "ai-application",
+      createdYear: 2026,
+      lastUpdated: "2026-06-23",
+      deploymentStatus: "not-deployed",
+    },
+    techStack: ["Python", "TypeScript", "GNews API", "Edge TTS", "FFmpeg", "CSS"],
+    features: [
+      {
+        title: "Topic-based news aggregation",
+        description:
+          "Fetches current articles via the GNews API and presents editorial source cards alongside structured summaries.",
+      },
+      {
+        title: "Two-host dialogue and audio synthesis",
+        description:
+          "Generates a conversational two-host script, synthesizes speech with Edge TTS, and merges tracks into an MP3 with FFmpeg.",
+      },
+      {
+        title: "Interactive browser playback",
+        description:
+          "Delivers playable and downloadable MP3 episodes paired with an interactive transcript viewer.",
+      },
+    ],
+    problemSolution: {
+      problem:
+        "Keeping up with breaking news across multiple articles takes time and requires active reading.",
+      solution:
+        "Automated news fetching, summarization, two-host dialogue scripting, and Edge TTS plus FFmpeg audio assembly into on-demand browser podcasts.",
+    },
+  },
+  railgaadi: {
+    metadata: {
+      category: "Real-time transit and geospatial",
+      projectType: "web-app",
+      createdYear: 2026,
+      lastUpdated: "2026-08-16",
+    },
+    techStack: [
+      "Next.js 14",
+      "TypeScript",
+      "MapLibre GL",
+      "MapTiler",
+      "RailRadar API",
+      "OpenWeather",
+      "OpenTopography",
+      "Overpass / OSM",
+      "Upstash Redis",
+    ],
+    features: [
+      {
+        title: "Catalogue-first train search",
+        description:
+          "Searches a bundled local train catalogue first and falls back to live RailRadar lookups only on misses to conserve API quota.",
+      },
+      {
+        title: "Live journey map and halt timeline",
+        description:
+          "Displays status, delay, ETA, MapLibre map, and per-halt time provenance (SCH, ACT, EXP) plus position provenance.",
+      },
+      {
+        title: "Explicit data-source provenance",
+        description:
+          "Tags API responses as live, cached, fallback, or unavailable alongside route weather, elevation, and OSM terrain layers.",
+      },
+    ],
+    problemSolution: {
+      problem:
+        "Live rail APIs are quota-budgeted and prone to timeouts, which can cause UIs to silently mix stale, estimated, and live data.",
+      solution:
+        "Built a Next.js 14 tracking platform with local catalogue search, optional Upstash Redis budget caching, and explicit dataSource badging on every payload.",
+    },
+    decisions: [
+      {
+        title: "Explicit data-source provenance model",
+        decision:
+          "Attached a dataSource status (live, cached, fallback, unavailable) to every successful API response.",
+        rationale:
+          "Ensures users can always distinguish live provider measurements from cached or estimated fallback values.",
+      },
+      {
+        title: "Quota budgeting and map fallback",
+        decision:
+          "Used a bundled local catalogue with optional Upstash Redis shared caching for RailRadar, and a CARTO raster fallback for MapTiler.",
+        rationale:
+          "Keeps the tracking experience resilient under daily API limits and provider timeouts.",
+      },
+    ],
+  },
+  pdfly: {
+    metadata: {
+      category: "Browser utility",
+      projectType: "developer-tool",
+      lastUpdated: "2026-02-10",
+    },
+    techStack: ["Next.js 16", "React 19", "TypeScript 5", "Tailwind CSS 4"],
+    features: [
+      {
+        title: "10 client-side PDF tools",
+        description:
+          "Supports merge, split, compress, rotate, PDF to images, images to PDF, page organization, watermarking, encryption, and decryption.",
+      },
+      {
+        title: "Zero-upload local processing",
+        description:
+          "Runs all PDF transformations directly in the browser so documents never leave the user's device.",
+      },
+      {
+        title: "Static export delivery",
+        description:
+          "Builds to a static bundle with no backend servers, registration, limits, or watermarks.",
+      },
+    ],
+    problemSolution: {
+      problem:
+        "Online PDF utilities typically require uploading sensitive documents to third-party servers and introduce transfer delays.",
+      solution:
+        "Built a statically exported Next.js toolkit that executes all 10 PDF operations locally in the browser.",
+    },
+    decisions: [
+      {
+        title: "Client-only static export",
+        decision:
+          "Packaged PDFly as a static Next.js export with all processing executed in the browser.",
+        rationale:
+          "Guarantees document privacy and removes server upload latency and hosting overhead.",
+      },
+    ],
+  },
+  "readme-hub": {
+    metadata: {
+      category: "Developer productivity",
+      projectType: "developer-tool",
+      lastUpdated: "2026-05-14",
+    },
+    techStack: ["React", "TypeScript", "Vite", "Tailwind CSS"],
+    features: [
+      {
+        title: "15 distinct README themes",
+        description:
+          "Provides 15 structurally different templates for generating polished Markdown documentation.",
+      },
+      {
+        title: "Project and profile README support",
+        description:
+          "Generates both repository READMEs and GitHub profile READMEs from one guided form.",
+      },
+      {
+        title: "Local-first editing and export",
+        description:
+          "Runs entirely client-side with local draft saving and instant Markdown export without sign-up or telemetry.",
+      },
+    ],
+    problemSolution: {
+      problem:
+        "Writing consistent, well-structured GitHub READMEs from scratch is repetitive, while hosted generators often require accounts.",
+      solution:
+        "Created a client-side React and Vite README generator with 15 themes, guided forms, and local draft persistence.",
+    },
+  },
+  chatwrapped: {
+    metadata: {
+      category: "Client-side analytics",
+      projectType: "web-app",
+      createdYear: 2025,
+      lastUpdated: "2025-12-25",
+    },
+    techStack: ["React", "Next.js", "TypeScript", "Tailwind CSS", "Framer Motion"],
+    features: [
+      {
+        title: "Local WhatsApp export parsing",
+        description:
+          "Parses exported WhatsApp .txt and .zip files directly in the browser using a custom regex parser.",
+      },
+      {
+        title: "Activity leaderboards and trends",
+        description:
+          "Visualizes top contacts, peak messaging hours, and conversation trends over time.",
+      },
+      {
+        title: "Response-time and ghost stats",
+        description:
+          "Highlights reply patterns and chat lulls in a story-style recap.",
+      },
+    ],
+    problemSolution: {
+      problem:
+        "Analyzing personal chat history with cloud tools requires uploading private conversations to external servers.",
+      solution:
+        "Built a browser-based WhatsApp chat analyzer that parses exported logs locally and renders visual recap stories.",
+    },
+    decisions: [
+      {
+        title: "In-browser regex parsing",
+        decision:
+          "Parsed WhatsApp .txt exports client-side with a custom JavaScript regex parser instead of sending files to a backend.",
+        rationale:
+          "Preserves user privacy by ensuring chat logs never leave the device.",
+      },
+    ],
+  },
+  tale: {
+    metadata: {
+      category: "Mental wellness and UX",
+      projectType: "web-app",
+      lastUpdated: "2026-04-02",
+    },
+    techStack: ["React", "TypeScript", "Vite", "CSS"],
+  },
 };
 
 export function getProjectCaseStudy(

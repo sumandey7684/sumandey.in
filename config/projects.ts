@@ -10,8 +10,9 @@ const projectEntries = [
   {
     id: "astradb",
     title: "AstraDB",
-    tagline: "Single-file B+Tree storage engine",
-    description: "Single-file B+Tree storage engine.",
+    tagline: "C++17 vector search engine and local RAG pipeline",
+    description:
+      "Custom C++17 vector database with HNSW, KD-Tree, and brute-force ANN search, Ollama-powered local RAG, HTTP REST API, and PCA vector visualization.",
     image: "",
     imageAlt: "AstraDB",
     imageTone: "light",
