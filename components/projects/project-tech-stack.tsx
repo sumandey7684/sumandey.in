@@ -1,8 +1,21 @@
+import { TechStackIcon } from "@/components/projects/tech-stack-icons";
 import type { ProjectTechStackGroup } from "@/config/types";
 
 interface ProjectTechStackProps {
   techStack?: string[];
   techStackGroups?: ProjectTechStackGroup[];
+}
+
+function TechStackTag({ name }: { name: string }) {
+  return (
+    <li className="inline-flex h-7 items-center gap-1.5 rounded-md bg-muted/35 px-2.5 font-mono text-xs leading-none text-foreground ring-1 ring-inset ring-border transition-colors duration-150 hover:bg-muted/60">
+      <TechStackIcon
+        name={name}
+        className="size-3.5 shrink-0 text-muted-foreground"
+      />
+      <span>{name}</span>
+    </li>
+  );
 }
 
 export function ProjectTechStack({
@@ -34,32 +47,22 @@ export function ProjectTechStack({
       {nonEmptyGroups.length > 0 ? (
         <div className="space-y-3">
           {nonEmptyGroups.map((group) => (
-            <div key={group.category} className="space-y-1.5">
+            <div key={group.category} className="space-y-2">
               <h4 className="text-xs text-muted-foreground">
                 {group.category}
               </h4>
-              <ul className="flex flex-wrap gap-1.5">
+              <ul className="flex flex-wrap gap-2">
                 {group.items.map((item) => (
-                  <li
-                    key={`${group.category}-${item}`}
-                    className="rounded-md bg-muted/40 px-2.5 py-1 font-mono text-[11px] leading-none text-foreground ring-1 ring-inset ring-border"
-                  >
-                    {item}
-                  </li>
+                  <TechStackTag key={`${group.category}-${item}`} name={item} />
                 ))}
               </ul>
             </div>
           ))}
         </div>
       ) : (
-        <ul className="flex flex-wrap gap-1.5">
+        <ul className="flex flex-wrap gap-2">
           {flatItems.map((item) => (
-            <li
-              key={item}
-              className="rounded-md bg-muted/40 px-2.5 py-1 font-mono text-[11px] leading-none text-foreground ring-1 ring-inset ring-border"
-            >
-              {item}
-            </li>
+            <TechStackTag key={item} name={item} />
           ))}
         </ul>
       )}
