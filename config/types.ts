@@ -290,32 +290,6 @@ export interface ProjectProblemSolution {
   solution: string;
 }
 
-export type ProjectLighthouseDevice = "mobile" | "desktop";
-
-export type ProjectLighthouseScoreValue = number | "XX";
-
-export interface ProjectLighthouseScores {
-  performance: ProjectLighthouseScoreValue;
-  accessibility: ProjectLighthouseScoreValue;
-  bestPractices: ProjectLighthouseScoreValue;
-  seo: ProjectLighthouseScoreValue;
-}
-
-export interface ProjectLighthouseAudit {
-  scores: ProjectLighthouseScores;
-  device: ProjectLighthouseDevice;
-  auditedAt: string;
-  lighthouseVersion?: string;
-  reportUrl?: string;
-  auditedUrl?: string;
-  isPlaceholder?: boolean;
-}
-
-export interface ProjectLighthouseReport {
-  mobile?: ProjectLighthouseAudit;
-  desktop?: ProjectLighthouseAudit;
-}
-
 export interface ProjectChallenge {
   title: string;
   description: string;
@@ -353,7 +327,6 @@ export interface ProjectCaseStudy {
   techStackGroups?: ProjectTechStackGroup[];
   features?: ProjectFeature[];
   problemSolution?: ProjectProblemSolution;
-  lighthouse?: ProjectLighthouseReport;
   challenges?: ProjectChallenge[];
   decisions?: ProjectTechnicalDecision[];
   learnings?: string[];

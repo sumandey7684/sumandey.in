@@ -2,7 +2,6 @@ import type { ProjectId } from "@/config/projects";
 import type {
   Project,
   ProjectCaseStudy,
-  ProjectLighthouseReport,
   ProjectLinks,
 } from "@/config/types";
 
@@ -13,41 +12,11 @@ export type ProjectCaseStudiesMap = Record<
   ProjectCaseStudy
 >;
 
-function createPlaceholderLighthouseReport(): ProjectLighthouseReport {
-  return {
-    mobile: {
-      device: "mobile",
-      scores: {
-        performance: "XX",
-        accessibility: "XX",
-        bestPractices: "XX",
-        seo: "XX",
-      },
-      auditedAt: "TBD",
-      lighthouseVersion: "TBD",
-      isPlaceholder: true,
-    },
-    desktop: {
-      device: "desktop",
-      scores: {
-        performance: "XX",
-        accessibility: "XX",
-        bestPractices: "XX",
-        seo: "XX",
-      },
-      auditedAt: "TBD",
-      lighthouseVersion: "TBD",
-      isPlaceholder: true,
-    },
-  };
-}
-
 /**
  * Case study configuration keyed by project ID from `config/projects.ts`.
- * Verified dates use ISO `YYYY-MM-DD`; unavailable audit dates/versions use `"TBD"`.
- * Placeholder Lighthouse scores use literal `"XX"` and are never treated as real metrics.
- * Personal `learnings` and unverified `createdYear` / `completionStatus` values are intentionally
- * omitted until confirmed by the project author.
+ * `createdYear` mirrors each project's configured `year` in `config/projects.ts`.
+ * Verified `lastUpdated` dates use ISO `YYYY-MM-DD`.
+ * `deploymentStatus` and `completionStatus` are tracked independently.
  */
 export const projectCaseStudiesConfig: ProjectCaseStudiesMap = {
   astradb: {
@@ -57,6 +26,7 @@ export const projectCaseStudiesConfig: ProjectCaseStudiesMap = {
       createdYear: 2026,
       lastUpdated: "2026-05-23",
       deploymentStatus: "not-deployed",
+      completionStatus: "completed",
     },
     heroVisual: {
       kind: "architecture",
@@ -123,7 +93,6 @@ export const projectCaseStudiesConfig: ProjectCaseStudiesMap = {
       solution:
         "Built a standalone C++17 vector search engine from scratch with HNSW, KD-Tree, brute-force ANN, a local Ollama RAG pipeline, and PCA visualization.",
     },
-    lighthouse: createPlaceholderLighthouseReport(),
     challenges: [
       {
         title: "Implementing comparable ANN indices in one C++17 binary",
@@ -149,6 +118,11 @@ export const projectCaseStudiesConfig: ProjectCaseStudiesMap = {
           "Keeps compilation and execution self-contained on a single machine with no external API keys.",
       },
     ],
+    learnings: [
+      "Implementing HNSW, KD-Tree, and brute-force search over the same in-memory vector store makes latency-versus-recall tradeoffs concrete across dataset sizes and dimensions.",
+      "Keeping HTTP routing, indexing, and benchmarking in a single C++17 binary with cpp-httplib simplifies profiling and avoids serialization overhead between the API layer and search structures.",
+      "Decoupling embedding generation and text generation behind a local Ollama HTTP runtime allows swapping models without recompiling the vector engine.",
+    ],
   },
   meshpay: {
     metadata: {
@@ -157,6 +131,7 @@ export const projectCaseStudiesConfig: ProjectCaseStudiesMap = {
       createdYear: 2026,
       lastUpdated: "2026-12-08",
       deploymentStatus: "not-deployed",
+      completionStatus: "completed",
     },
     heroVisual: {
       kind: "architecture",
@@ -223,7 +198,6 @@ export const projectCaseStudiesConfig: ProjectCaseStudiesMap = {
       solution:
         "Simulated an offline payment mesh in Spring Boot with hybrid RSA-OAEP and AES-256-GCM encryption, ciphertext-hash idempotency, and deferred bridge settlement.",
     },
-    lighthouse: createPlaceholderLighthouseReport(),
     challenges: [
       {
         title: "Exactly-once settlement under concurrent bridge delivery",
@@ -249,6 +223,11 @@ export const projectCaseStudiesConfig: ProjectCaseStudiesMap = {
           "Hides transaction fields from intermediary VirtualDevice relays while detecting ciphertext tampering via the GCM authentication tag.",
       },
     ],
+    learnings: [
+      "Claiming SHA-256(ciphertext) atomically via ConcurrentHashMap.putIfAbsent before decryption prevents duplicate settlement races across concurrent bridge uploads without holding database locks during crypto work.",
+      "Wrapping per-message AES-256-GCM keys with RSA-OAEP lets intermediary relay devices forward packets using only routing metadata (packetId, ttl, createdAt) while still catching payload tampering via the GCM tag.",
+      "Scoping a distributed protocol simulation to a single JVM with H2 and concurrency tests makes race conditions reproducible locally before introducing external message brokers.",
+    ],
   },
   deeptrace: {
     metadata: {
@@ -257,7 +236,7 @@ export const projectCaseStudiesConfig: ProjectCaseStudiesMap = {
       createdYear: 2026,
       lastUpdated: "2026-10-15",
       deploymentStatus: "not-deployed",
-      completionStatus: "in-progress",
+      completionStatus: "completed",
     },
     heroVisual: {
       kind: "architecture",
@@ -332,7 +311,6 @@ export const projectCaseStudiesConfig: ProjectCaseStudiesMap = {
       solution:
         "Built DPI Engine v2.0 in C++17 to parse Ethernet, IPv4, TCP/UDP, TLS SNI, and HTTP Host headers, wrapped by a FastAPI backend.",
     },
-    lighthouse: createPlaceholderLighthouseReport(),
     challenges: [
       {
         title: "Multi-threaded flow consistency without libpcap",
@@ -358,6 +336,11 @@ export const projectCaseStudiesConfig: ProjectCaseStudiesMap = {
           "Enables passive offline PCAP classification without needing private keys.",
       },
     ],
+    learnings: [
+      "Sharding packets by 5-tuple hash across worker queues preserves per-flow ordering for TLS Client Hello SNI and HTTP Host extraction without serializing the entire capture through one thread.",
+      "Writing binary PCAP and Ethernet/IPv4/TCP-UDP parsers with only the C++17 standard library removes native libpcap build friction and exposes exact byte-offset framing edge cases.",
+      "Separating the compiled C++ inspection binary from the FastAPI runner via structured file artifacts keeps the packet engine independently testable from HTTP orchestration and UI fixtures.",
+    ],
   },
   "podcast-buddy": {
     metadata: {
@@ -366,6 +349,7 @@ export const projectCaseStudiesConfig: ProjectCaseStudiesMap = {
       createdYear: 2026,
       lastUpdated: "2026-06-23",
       deploymentStatus: "not-deployed",
+      completionStatus: "completed",
     },
     heroVisual: {
       kind: "architecture",
@@ -439,7 +423,6 @@ export const projectCaseStudiesConfig: ProjectCaseStudiesMap = {
       solution:
         "Automated news fetching, summarization, two-host dialogue scripting, and Edge TTS plus FFmpeg audio assembly into on-demand browser podcasts.",
     },
-    lighthouse: createPlaceholderLighthouseReport(),
     challenges: [
       {
         title: "Reliable multi-clip audio merging across external services",
@@ -464,6 +447,11 @@ export const projectCaseStudiesConfig: ProjectCaseStudiesMap = {
         rationale:
           "Simplifies invoking local FFmpeg binaries and testing each stage independently with pytest.",
       },
+    ],
+    learnings: [
+      "Normalizing LLM summaries into fixed sections with safe defaults before formatting HOST_A and HOST_B dialogue turns prevents malformed upstream responses from breaking downstream TTS synthesis.",
+      "Isolating per-request FFmpeg concat manifests inside TemporaryDirectory scopes with escaped paths and explicit subprocess timeouts keeps multi-clip MP3 assembly predictable under failure.",
+      "Running news ingestion, Gemini calls, Edge TTS, and FFmpeg behind dedicated FastAPI services makes each stage independently testable compared to coupling CLI binaries into Next.js API routes.",
     ],
   },
   railgaadi: {
@@ -552,7 +540,6 @@ export const projectCaseStudiesConfig: ProjectCaseStudiesMap = {
       solution:
         "Built a Next.js 14 tracking platform with local catalogue search, optional Upstash Redis budget caching, and explicit dataSource badging on every payload.",
     },
-    lighthouse: createPlaceholderLighthouseReport(),
     challenges: [
       {
         title: "Honest tracking under strict RailRadar API quotas and timeouts",
@@ -578,13 +565,20 @@ export const projectCaseStudiesConfig: ProjectCaseStudiesMap = {
           "Keeps the tracking experience resilient under daily API limits and provider timeouts.",
       },
     ],
+    learnings: [
+      "Attaching an explicit dataSource field (live, cached, fallback, unavailable) to every API payload prevents quota limits or provider timeouts from silently mixing estimated and live telemetry in the UI.",
+      "Checking a bundled local train catalogue before hitting external endpoints, paired with optional Upstash Redis daily budget caching, protects strict RailRadar API quotas during repeated searches.",
+      "Pairing MapTiler vector tiles with a CARTO raster fallback keeps route maps usable when an external tile provider throttles or fails.",
+    ],
   },
   pdfly: {
     metadata: {
       category: "Browser utility",
       projectType: "developer-tool",
+      createdYear: 2025,
       lastUpdated: "2026-02-10",
       deploymentStatus: "deployed",
+      completionStatus: "completed",
     },
     heroVisual: {
       kind: "architecture",
@@ -651,7 +645,6 @@ export const projectCaseStudiesConfig: ProjectCaseStudiesMap = {
       solution:
         "Built a statically exported Next.js toolkit that executes all 11 PDF operations locally in the browser.",
     },
-    lighthouse: createPlaceholderLighthouseReport(),
     challenges: [
       {
         title: "Bundling Node-aware PDF libraries for static browser export",
@@ -677,13 +670,20 @@ export const projectCaseStudiesConfig: ProjectCaseStudiesMap = {
           "Covers encryption, rendering, and page editing natively in the browser without a single monolithic dependency.",
       },
     ],
+    learnings: [
+      "Configuring output: 'export' alongside webpack resolve aliases for optional Node modules (canvas and encoding) is essential when bundling pdfjs-dist and react-pdf for pure browser execution.",
+      "Composing focused browser libraries (pdf-lib for structure, pdfjs-dist for rendering, jsPDF/html2canvas for conversion, pdf-encrypt-lite for passwords) avoids forcing one library to handle every PDF operation.",
+      "Processing ArrayBuffers and Blobs strictly in client memory removes server upload latency and backend storage overhead while keeping document contents on the user's device.",
+    ],
   },
   "readme-hub": {
     metadata: {
       category: "Developer productivity",
       projectType: "developer-tool",
+      createdYear: 2025,
       lastUpdated: "2026-05-14",
       deploymentStatus: "deployed",
+      completionStatus: "completed",
     },
     links: {
       liveUrl: "https://readme-hub.sumandey.in/",
@@ -755,7 +755,6 @@ export const projectCaseStudiesConfig: ProjectCaseStudiesMap = {
       solution:
         "Created a client-side React and Vite README generator with 15 themes, guided forms, and local draft persistence.",
     },
-    lighthouse: createPlaceholderLighthouseReport(),
     challenges: [
       {
         title: "Sharing one form state across 15 themes and two README modes",
@@ -781,6 +780,10 @@ export const projectCaseStudiesConfig: ProjectCaseStudiesMap = {
           "Keeps preview updates instant on every keystroke and guarantees clean downloadable README.md output.",
       },
     ],
+    learnings: [
+      "Separating typed ProjectFields, ProfileFields, and SectionToggles inside one localStorage-backed store lets users switch across all 15 themes and both README modes without losing draft edits.",
+      "Generating Markdown through pure TypeScript template functions keeps live preview updates synchronous on every keystroke and produces deterministic README.md downloads.",
+    ],
   },
   chatwrapped: {
     metadata: {
@@ -789,6 +792,7 @@ export const projectCaseStudiesConfig: ProjectCaseStudiesMap = {
       createdYear: 2025,
       lastUpdated: "2025-12-25",
       deploymentStatus: "deployed",
+      completionStatus: "completed",
     },
     heroVisual: {
       kind: "architecture",
@@ -857,7 +861,6 @@ export const projectCaseStudiesConfig: ProjectCaseStudiesMap = {
       solution:
         "Built a browser-based WhatsApp chat analyzer that extracts and parses exported logs locally and renders visual recap stories.",
     },
-    lighthouse: createPlaceholderLighthouseReport(),
     challenges: [
       {
         title: "Normalizing inconsistent iOS and Android WhatsApp export formats",
@@ -883,13 +886,19 @@ export const projectCaseStudiesConfig: ProjectCaseStudiesMap = {
           "Keeps the entire workflow zero-server and works offline once loaded.",
       },
     ],
+    learnings: [
+      "Parsing real WhatsApp exports requires handling locale and OS variations together, including bracketed iOS timestamps, hyphenated Android lines, 12-hour and 24-hour clocks, and multi-line message continuations.",
+      "Extracting .zip archives with JSZip and aggregating chat metrics strictly in ephemeral browser memory enables full analytics and html2canvas card exports without uploading private conversations.",
+    ],
   },
   tale: {
     metadata: {
       category: "Mental wellness and UX",
       projectType: "web-app",
+      createdYear: 2025,
       lastUpdated: "2026-04-02",
       deploymentStatus: "deployed",
+      completionStatus: "completed",
     },
     heroVisual: {
       kind: "architecture",
@@ -952,7 +961,6 @@ export const projectCaseStudiesConfig: ProjectCaseStudiesMap = {
       solution:
         "Built a statically prerendered React 19 and Vite 7 landing experience that pairs build-time HTML generation, idle-deferred sections, and responsive AVIF/WebP imagery.",
     },
-    lighthouse: createPlaceholderLighthouseReport(),
     challenges: [
       {
         title: "Balancing rich narrative motion with fast first-paint delivery",
@@ -977,6 +985,11 @@ export const projectCaseStudiesConfig: ProjectCaseStudiesMap = {
         rationale:
           "Keeps main-thread work focused on painting the Hero and Navbar immediately on load.",
       },
+    ],
+    learnings: [
+      "Running a lightweight react-dom/server renderToString prerender script into dist/index.html delivers static HTML first paint and crawlable markup without adopting a full SSR framework.",
+      "Deferring below-the-fold sections with React.lazy and requestIdleCallback (with a timeout fallback) keeps initial main-thread work focused on painting the hero and navigation.",
+      "Serving multi-resolution AVIF and WebP hero assets through <picture> elements reduces transfer size while preserving visual clarity across viewport widths.",
     ],
   },
 };

@@ -120,6 +120,7 @@ const projectEntries = [
     image: "",
     imageAlt: "ReadmeHub",
     imageTone: "light",
+    liveUrl: "https://readme-hub.sumandey.in/",
     githubUrl: "https://github.com/sumandey7684/readme-hub",
     year: 2025,
     status: "shipped",
