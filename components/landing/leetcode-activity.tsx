@@ -142,7 +142,11 @@ async function LeetcodeActivityContent() {
         <p className="font-mono text-xs text-muted-foreground">
           DSA Contributions
         </p>
-        <Heatmap days={combinedDays} label="DSA Contributions" />
+        <Heatmap
+          days={combinedDays}
+          label="DSA Contributions"
+          layout="monthly"
+        />
       </div>
       {leetcode && leetcode.badges.length > 0 ? (
         <LeetcodeBadges badges={leetcode.badges} />
