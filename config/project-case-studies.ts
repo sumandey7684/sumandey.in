@@ -2,7 +2,10 @@ import type { ProjectId } from "@/config/projects";
 import type {
   Project,
   ProjectCaseStudy,
+  ProjectChallenge,
+  ProjectLighthouseReport,
   ProjectLinks,
+  ProjectTechnicalDecision,
 } from "@/config/types";
 
 export type ProjectCaseStudyId = ProjectId;
@@ -12,11 +15,63 @@ export type ProjectCaseStudiesMap = Record<
   ProjectCaseStudy
 >;
 
+function createPlaceholderLighthouseReport(): ProjectLighthouseReport {
+  return {
+    mobile: {
+      device: "mobile",
+      scores: {
+        performance: "XX",
+        accessibility: "XX",
+        bestPractices: "XX",
+        seo: "XX",
+      },
+      auditedAt: "TBD",
+      lighthouseVersion: "TBD",
+      isPlaceholder: true,
+    },
+    desktop: {
+      device: "desktop",
+      scores: {
+        performance: "XX",
+        accessibility: "XX",
+        bestPractices: "XX",
+        seo: "XX",
+      },
+      auditedAt: "TBD",
+      lighthouseVersion: "TBD",
+      isPlaceholder: true,
+    },
+  };
+}
+
+function createPlaceholderChallenges(): ProjectChallenge[] {
+  return [
+    {
+      title: "Technical challenge to be added",
+      description:
+        "Document a concrete engineering challenge encountered during development and how it was addressed.",
+    },
+  ];
+}
+
+function createPlaceholderDecisions(): ProjectTechnicalDecision[] {
+  return [
+    {
+      title: "Technical decision to be added",
+      decision: "Document a key architectural or implementation choice.",
+      rationale: "Explain why this approach was chosen over alternatives.",
+    },
+  ];
+}
+
+function createPlaceholderLearnings(): string[] {
+  return ["Key engineering takeaway to be added."];
+}
+
 /**
  * Case study configuration keyed by project ID from `config/projects.ts`.
- * Dates (`metadata.lastUpdated` and `lighthouse.auditedAt`) use ISO `YYYY-MM-DD`.
- * Only verified Phase 2A evidence is populated; visuals, Lighthouse audits,
- * personal challenges, and learnings remain unset until supplied.
+ * Verified dates use ISO `YYYY-MM-DD`; unavailable audit dates/versions use `"TBD"`.
+ * Placeholder Lighthouse scores use literal `"XX"` and are never treated as real metrics.
  */
 export const projectCaseStudiesConfig: ProjectCaseStudiesMap = {
   astradb: {
@@ -27,6 +82,15 @@ export const projectCaseStudiesConfig: ProjectCaseStudiesMap = {
       lastUpdated: "2026-05-23",
       deploymentStatus: "not-deployed",
     },
+    heroVisual: {
+      kind: "architecture",
+      src: "/images/projects/astradb/system-architecture.png",
+      alt: "AstraDB system architecture diagram placeholder",
+      caption: "Architecture diagram to be added.",
+      isPlaceholder: true,
+    },
+    architectureExplanation:
+      "Architecture overview to be added covering HNSW, KD-Tree, brute-force ANN, Ollama RAG, and the cpp-httplib REST layer.",
     techStack: ["C++17", "cpp-httplib", "Ollama", "HTML"],
     features: [
       {
@@ -51,6 +115,8 @@ export const projectCaseStudiesConfig: ProjectCaseStudiesMap = {
       solution:
         "Built a standalone C++17 vector search engine from scratch with HNSW, KD-Tree, brute-force ANN, a local Ollama RAG pipeline, and PCA visualization.",
     },
+    lighthouse: createPlaceholderLighthouseReport(),
+    challenges: createPlaceholderChallenges(),
     decisions: [
       {
         title: "From-scratch C++17 indexing",
@@ -60,6 +126,7 @@ export const projectCaseStudiesConfig: ProjectCaseStudiesMap = {
           "Keeps full control over memory layout, distance metrics, and retrieval internals.",
       },
     ],
+    learnings: createPlaceholderLearnings(),
   },
   meshpay: {
     metadata: {
@@ -76,6 +143,8 @@ export const projectCaseStudiesConfig: ProjectCaseStudiesMap = {
       caption:
         "Offline payment mesh architecture with hybrid encryption and deferred bridge settlement.",
     },
+    architectureExplanation:
+      "Architecture overview to be added covering payment encryption, virtual relay hops, bridge upload, and idempotent settlement.",
     techStack: ["Java 17", "Spring Boot", "H2 Database", "HTML", "JUnit"],
     features: [
       {
@@ -100,6 +169,8 @@ export const projectCaseStudiesConfig: ProjectCaseStudiesMap = {
       solution:
         "Simulated an offline payment mesh in Spring Boot with hybrid RSA-OAEP and AES-256-GCM encryption, ciphertext-hash idempotency, and deferred bridge settlement.",
     },
+    lighthouse: createPlaceholderLighthouseReport(),
+    challenges: createPlaceholderChallenges(),
     decisions: [
       {
         title: "Single-JVM simulation scope",
@@ -109,6 +180,7 @@ export const projectCaseStudiesConfig: ProjectCaseStudiesMap = {
           "Keeps the demo self-contained and reproducible locally while still verifying concurrent delivery via IdempotencyConcurrencyTest.",
       },
     ],
+    learnings: createPlaceholderLearnings(),
   },
   deeptrace: {
     metadata: {
@@ -126,6 +198,8 @@ export const projectCaseStudiesConfig: ProjectCaseStudiesMap = {
       caption:
         "System architecture spanning the C++17 DPI engine, FastAPI backend, and Phase 3 React dashboard shell.",
     },
+    architectureExplanation:
+      "Architecture overview to be added covering the C++17 PCAP parser, FastAPI runner, and React visual shell.",
     techStack: [
       "C++17",
       "CMake",
@@ -163,6 +237,8 @@ export const projectCaseStudiesConfig: ProjectCaseStudiesMap = {
       solution:
         "Built DPI Engine v2.0 in C++17 to parse Ethernet, IPv4, TCP/UDP, TLS SNI, and HTTP Host headers, wrapped by a FastAPI backend.",
     },
+    lighthouse: createPlaceholderLighthouseReport(),
+    challenges: createPlaceholderChallenges(),
     decisions: [
       {
         title: "Zero third-party PCAP libraries",
@@ -179,6 +255,7 @@ export const projectCaseStudiesConfig: ProjectCaseStudiesMap = {
           "Enables passive offline PCAP classification without needing private keys.",
       },
     ],
+    learnings: createPlaceholderLearnings(),
   },
   "podcast-buddy": {
     metadata: {
@@ -188,6 +265,15 @@ export const projectCaseStudiesConfig: ProjectCaseStudiesMap = {
       lastUpdated: "2026-06-23",
       deploymentStatus: "not-deployed",
     },
+    heroVisual: {
+      kind: "architecture",
+      src: "/images/projects/podcast-buddy/system-architecture.png",
+      alt: "Podcast Buddy system architecture diagram placeholder",
+      caption: "Architecture diagram to be added.",
+      isPlaceholder: true,
+    },
+    architectureExplanation:
+      "Architecture overview to be added covering GNews ingestion, dialogue script generation, Edge TTS synthesis, and FFmpeg MP3 merging.",
     techStack: ["Python", "TypeScript", "GNews API", "Edge TTS", "FFmpeg", "CSS"],
     features: [
       {
@@ -212,6 +298,10 @@ export const projectCaseStudiesConfig: ProjectCaseStudiesMap = {
       solution:
         "Automated news fetching, summarization, two-host dialogue scripting, and Edge TTS plus FFmpeg audio assembly into on-demand browser podcasts.",
     },
+    lighthouse: createPlaceholderLighthouseReport(),
+    challenges: createPlaceholderChallenges(),
+    decisions: createPlaceholderDecisions(),
+    learnings: createPlaceholderLearnings(),
   },
   railgaadi: {
     metadata: {
@@ -226,6 +316,14 @@ export const projectCaseStudiesConfig: ProjectCaseStudiesMap = {
       alt: "RailGaadi homepage screenshot",
       caption: "RailGaadi homepage and train search interface.",
     },
+    architectureDiagram: {
+      src: "/images/projects/railgaadi/system-architecture.png",
+      alt: "RailGaadi system architecture diagram placeholder",
+      caption: "Architecture diagram image to be added.",
+      isPlaceholder: true,
+    },
+    architectureExplanation:
+      "Architecture overview to be added covering the Next.js routes, RailRadar quota budgeting, Upstash Redis caching, and map/weather/terrain layers.",
     techStack: [
       "Next.js 14",
       "TypeScript",
@@ -260,6 +358,8 @@ export const projectCaseStudiesConfig: ProjectCaseStudiesMap = {
       solution:
         "Built a Next.js 14 tracking platform with local catalogue search, optional Upstash Redis budget caching, and explicit dataSource badging on every payload.",
     },
+    lighthouse: createPlaceholderLighthouseReport(),
+    challenges: createPlaceholderChallenges(),
     decisions: [
       {
         title: "Explicit data-source provenance model",
@@ -276,6 +376,7 @@ export const projectCaseStudiesConfig: ProjectCaseStudiesMap = {
           "Keeps the tracking experience resilient under daily API limits and provider timeouts.",
       },
     ],
+    learnings: createPlaceholderLearnings(),
   },
   pdfly: {
     metadata: {
@@ -283,6 +384,14 @@ export const projectCaseStudiesConfig: ProjectCaseStudiesMap = {
       projectType: "developer-tool",
       lastUpdated: "2026-02-10",
     },
+    architectureDiagram: {
+      src: "/images/projects/pdfly/system-architecture.png",
+      alt: "PDFly architecture diagram placeholder",
+      caption: "Architecture diagram to be added.",
+      isPlaceholder: true,
+    },
+    architectureExplanation:
+      "Architecture overview to be added covering client-side PDF processing pipelines and static Next.js delivery.",
     techStack: ["Next.js 16", "React 19", "TypeScript 5", "Tailwind CSS 4"],
     features: [
       {
@@ -307,6 +416,8 @@ export const projectCaseStudiesConfig: ProjectCaseStudiesMap = {
       solution:
         "Built a statically exported Next.js toolkit that executes all 10 PDF operations locally in the browser.",
     },
+    lighthouse: createPlaceholderLighthouseReport(),
+    challenges: createPlaceholderChallenges(),
     decisions: [
       {
         title: "Client-only static export",
@@ -316,6 +427,7 @@ export const projectCaseStudiesConfig: ProjectCaseStudiesMap = {
           "Guarantees document privacy and removes server upload latency and hosting overhead.",
       },
     ],
+    learnings: createPlaceholderLearnings(),
   },
   "readme-hub": {
     metadata: {
@@ -323,6 +435,14 @@ export const projectCaseStudiesConfig: ProjectCaseStudiesMap = {
       projectType: "developer-tool",
       lastUpdated: "2026-05-14",
     },
+    architectureDiagram: {
+      src: "/images/projects/readme-hub/system-architecture.png",
+      alt: "ReadmeHub architecture diagram placeholder",
+      caption: "Architecture diagram to be added.",
+      isPlaceholder: true,
+    },
+    architectureExplanation:
+      "Architecture overview to be added covering the theme engine, guided form state, local draft persistence, and Markdown exporter.",
     techStack: ["React", "TypeScript", "Vite", "Tailwind CSS"],
     features: [
       {
@@ -347,6 +467,10 @@ export const projectCaseStudiesConfig: ProjectCaseStudiesMap = {
       solution:
         "Created a client-side React and Vite README generator with 15 themes, guided forms, and local draft persistence.",
     },
+    lighthouse: createPlaceholderLighthouseReport(),
+    challenges: createPlaceholderChallenges(),
+    decisions: createPlaceholderDecisions(),
+    learnings: createPlaceholderLearnings(),
   },
   chatwrapped: {
     metadata: {
@@ -355,6 +479,14 @@ export const projectCaseStudiesConfig: ProjectCaseStudiesMap = {
       createdYear: 2025,
       lastUpdated: "2025-12-25",
     },
+    architectureDiagram: {
+      src: "/images/projects/chatwrapped/system-architecture.png",
+      alt: "ChatWrapped architecture diagram placeholder",
+      caption: "Architecture diagram to be added.",
+      isPlaceholder: true,
+    },
+    architectureExplanation:
+      "Architecture overview to be added covering local file ingestion, regex log parsing, metric aggregation, and story rendering.",
     techStack: ["React", "Next.js", "TypeScript", "Tailwind CSS", "Framer Motion"],
     features: [
       {
@@ -379,6 +511,8 @@ export const projectCaseStudiesConfig: ProjectCaseStudiesMap = {
       solution:
         "Built a browser-based WhatsApp chat analyzer that parses exported logs locally and renders visual recap stories.",
     },
+    lighthouse: createPlaceholderLighthouseReport(),
+    challenges: createPlaceholderChallenges(),
     decisions: [
       {
         title: "In-browser regex parsing",
@@ -388,6 +522,7 @@ export const projectCaseStudiesConfig: ProjectCaseStudiesMap = {
           "Preserves user privacy by ensuring chat logs never leave the device.",
       },
     ],
+    learnings: createPlaceholderLearnings(),
   },
   tale: {
     metadata: {
@@ -395,7 +530,23 @@ export const projectCaseStudiesConfig: ProjectCaseStudiesMap = {
       projectType: "web-app",
       lastUpdated: "2026-04-02",
     },
+    architectureDiagram: {
+      src: "/images/projects/tale/system-architecture.png",
+      alt: "Tale architecture diagram placeholder",
+      caption: "Architecture diagram to be added.",
+      isPlaceholder: true,
+    },
+    architectureExplanation:
+      "Architecture overview to be added.",
     techStack: ["React", "TypeScript", "Vite", "CSS"],
+    problemSolution: {
+      problem: "Problem statement to be added.",
+      solution: "Solution overview to be added.",
+    },
+    lighthouse: createPlaceholderLighthouseReport(),
+    challenges: createPlaceholderChallenges(),
+    decisions: createPlaceholderDecisions(),
+    learnings: createPlaceholderLearnings(),
   },
 };
 

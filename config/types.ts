@@ -234,6 +234,7 @@ export interface ProjectScreenshotVisual {
   alt: string;
   caption?: string;
   tone?: ProjectVisualTone;
+  isPlaceholder?: boolean;
 }
 
 export interface ProjectArchitectureVisual {
@@ -242,6 +243,7 @@ export interface ProjectArchitectureVisual {
   alt: string;
   caption?: string;
   tone?: ProjectVisualTone;
+  isPlaceholder?: boolean;
 }
 
 export type ProjectHeroVisual =
@@ -253,6 +255,7 @@ export interface ProjectArchitectureDiagram {
   alt: string;
   caption?: string;
   tone?: ProjectVisualTone;
+  isPlaceholder?: boolean;
 }
 
 export interface ProjectTechStackGroup {
@@ -272,19 +275,28 @@ export interface ProjectProblemSolution {
 
 export type ProjectLighthouseDevice = "mobile" | "desktop";
 
+export type ProjectLighthouseScoreValue = number | "XX";
+
 export interface ProjectLighthouseScores {
-  performance: number;
-  accessibility: number;
-  bestPractices: number;
-  seo: number;
+  performance: ProjectLighthouseScoreValue;
+  accessibility: ProjectLighthouseScoreValue;
+  bestPractices: ProjectLighthouseScoreValue;
+  seo: ProjectLighthouseScoreValue;
 }
 
 export interface ProjectLighthouseAudit {
   scores: ProjectLighthouseScores;
   device: ProjectLighthouseDevice;
   auditedAt: string;
+  lighthouseVersion?: string;
   reportUrl?: string;
   auditedUrl?: string;
+  isPlaceholder?: boolean;
+}
+
+export interface ProjectLighthouseReport {
+  mobile?: ProjectLighthouseAudit;
+  desktop?: ProjectLighthouseAudit;
 }
 
 export interface ProjectChallenge {
@@ -318,11 +330,12 @@ export interface ProjectCaseStudy {
   metadata?: ProjectCaseStudyMetadata;
   heroVisual?: ProjectHeroVisual;
   architectureDiagram?: ProjectArchitectureDiagram;
+  architectureExplanation?: string;
   techStack?: string[];
   techStackGroups?: ProjectTechStackGroup[];
   features?: ProjectFeature[];
   problemSolution?: ProjectProblemSolution;
-  lighthouse?: ProjectLighthouseAudit;
+  lighthouse?: ProjectLighthouseReport;
   challenges?: ProjectChallenge[];
   decisions?: ProjectTechnicalDecision[];
   learnings?: string[];
