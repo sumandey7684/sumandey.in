@@ -1,3 +1,4 @@
+import { ProjectArchitectureOverview } from "@/components/projects/project-architecture-overview";
 import { ProjectFeatures } from "@/components/projects/project-features";
 import { ProjectHeroVisualFrame } from "@/components/projects/project-hero-visual";
 import { ProjectOverviewMeta } from "@/components/projects/project-overview-meta";
@@ -38,6 +39,13 @@ export function ProjectCaseStudyBody({
       />
 
       <ProjectFeatures features={caseStudy?.features} />
+
+      <ProjectArchitectureOverview
+        deploymentStatus={caseStudy?.metadata?.deploymentStatus}
+        architectureDiagram={caseStudy?.architectureDiagram}
+        architectureExplanation={caseStudy?.architectureExplanation}
+        projectTitle={project.title}
+      />
     </div>
   );
 }

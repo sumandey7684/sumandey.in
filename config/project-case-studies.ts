@@ -84,13 +84,13 @@ export const projectCaseStudiesConfig: ProjectCaseStudiesMap = {
     },
     heroVisual: {
       kind: "architecture",
-      src: "/images/projects/astradb/system-architecture.png",
-      alt: "AstraDB system architecture diagram placeholder",
-      caption: "Architecture diagram to be added.",
-      isPlaceholder: true,
+      src: "/images/projects/astradb/architecture.png",
+      alt: "AstraDB verified system architecture diagram",
+      caption:
+        "Single-binary C++17 vector engine (main.cpp + httplib.h), browser UI, and local Ollama RAG runtime.",
     },
     architectureExplanation:
-      "Architecture overview to be added covering HNSW, KD-Tree, brute-force ANN, Ollama RAG, and the cpp-httplib REST layer.",
+      "AstraDB runs as a single C++17 process (main.cpp with cpp-httplib) exposing REST endpoints for vector insertion, search, benchmarking, and document RAG. It maintains in-memory HNSW, KD-Tree, and brute-force indices alongside PCA projections, serves a local index.html UI, and calls a local Ollama runtime for nomic-embed-text embeddings and llama3.2 generation.",
     techStack: ["C++17", "cpp-httplib", "Ollama", "HTML"],
     features: [
       {
@@ -138,13 +138,13 @@ export const projectCaseStudiesConfig: ProjectCaseStudiesMap = {
     },
     heroVisual: {
       kind: "architecture",
-      src: "/images/projects/meshpay/system-architecture.png",
-      alt: "MeshPay system architecture diagram",
+      src: "/images/projects/meshpay/architecture.png",
+      alt: "MeshPay verified system architecture diagram",
       caption:
-        "Offline payment mesh architecture with hybrid encryption and deferred bridge settlement.",
+        "Single-JVM Spring Boot 3.3.5 payment mesh with hybrid RSA-OAEP and AES-256-GCM relay and H2 settlement.",
     },
     architectureExplanation:
-      "Architecture overview to be added covering payment encryption, virtual relay hops, bridge upload, and idempotent settlement.",
+      "MeshPay is a single-JVM Spring Boot 3.3.5 application with a Thymeleaf dashboard and REST controllers. Payments are encrypted via HybridCryptoService (RSA-OAEP + AES-256-GCM), relayed across VirtualDevice instances in MeshSimulatorService, ingested by BridgeIngestionService, deduplicated by SHA-256(ciphertext) in IdempotencyService, and settled atomically into in-memory H2 repositories.",
     techStack: ["Java 17", "Spring Boot", "H2 Database", "HTML", "JUnit"],
     features: [
       {
@@ -193,13 +193,13 @@ export const projectCaseStudiesConfig: ProjectCaseStudiesMap = {
     },
     heroVisual: {
       kind: "architecture",
-      src: "/images/projects/deeptrace/system-architecture.png",
-      alt: "DeepTrace system architecture diagram",
+      src: "/images/projects/deeptrace/architecture.png",
+      alt: "DeepTrace verified system architecture diagram",
       caption:
-        "System architecture spanning the C++17 DPI engine, FastAPI backend, and Phase 3 React dashboard shell.",
+        "Implemented C++17 DPI Engine v2.0 and FastAPI runner alongside the unintegrated Phase 3 React dashboard shell.",
     },
     architectureExplanation:
-      "Architecture overview to be added covering the C++17 PCAP parser, FastAPI runner, and React visual shell.",
+      "DeepTrace separates packet inspection from API orchestration: a FastAPI backend (/analyses, /rules, /health) invokes the stdlib-only C++17 DPI Engine v2.0 (dpi_mt.cpp) as a subprocess to parse PCAP files, shard 5-tuple flows across FastPath workers, extract TLS SNI and HTTP Host headers, apply blocking rules, and emit filtered PCAP and text reports. The React 18 Vite dashboard is currently a Phase 3 fixture-only shell not yet wired to the API.",
     techStack: [
       "C++17",
       "CMake",
@@ -267,13 +267,13 @@ export const projectCaseStudiesConfig: ProjectCaseStudiesMap = {
     },
     heroVisual: {
       kind: "architecture",
-      src: "/images/projects/podcast-buddy/system-architecture.png",
-      alt: "Podcast Buddy system architecture diagram placeholder",
-      caption: "Architecture diagram to be added.",
-      isPlaceholder: true,
+      src: "/images/projects/podcast-buddy/architecture.png",
+      alt: "Podcast Buddy verified system architecture diagram",
+      caption:
+        "Next.js frontend, FastAPI orchestration services, GNews, Gemini SDK, Edge TTS, and FFmpeg MP3 assembly.",
     },
     architectureExplanation:
-      "Architecture overview to be added covering GNews ingestion, dialogue script generation, Edge TTS synthesis, and FFmpeg MP3 merging.",
+      "Podcast Buddy pairs a Next.js frontend (TopicInput, NewsSources, SummaryPanel, AudioPlayer, TranscriptViewer) with a FastAPI backend. Requests flow through dedicated news, Gemini, script, TTS, and audio services that fetch articles from GNews, summarize and script two-host dialogue, synthesize voices via edge-tts, and merge clips with FFmpeg into downloadable MP3 episodes.",
     techStack: ["Python", "TypeScript", "GNews API", "Edge TTS", "FFmpeg", "CSS"],
     features: [
       {
@@ -318,13 +318,13 @@ export const projectCaseStudiesConfig: ProjectCaseStudiesMap = {
       caption: "RailGaadi homepage and train search interface.",
     },
     architectureDiagram: {
-      src: "/images/projects/railgaadi/system-architecture.png",
-      alt: "RailGaadi system architecture diagram placeholder",
-      caption: "Architecture diagram image to be added.",
-      isPlaceholder: true,
+      src: "/images/projects/railgaadi/architecture.png",
+      alt: "RailGaadi verified system architecture diagram",
+      caption:
+        "Next.js 14 App Router, server API routes, optional Upstash Redis provenance cache, and external telemetry providers.",
     },
     architectureExplanation:
-      "Architecture overview to be added covering the Next.js routes, RailRadar quota budgeting, Upstash Redis caching, and map/weather/terrain layers.",
+      "RailGaadi uses Next.js 14 App Router pages with React Query, Zustand, MapLibre GL, and Turf.js backed by dedicated API routes (/api/search, /api/train/[id], /api/weather, /api/terrain, /api/analytics/[id], and Web Push notifications). Optional Upstash Redis coordinates caching, rate limits, and daily RailRadar budgets so every response carries explicit dataSource provenance alongside MapTiler/CARTO, OpenWeather, OpenTopography, and OSM layers.",
     techStack: [
       "Next.js 14",
       "TypeScript",
@@ -386,13 +386,13 @@ export const projectCaseStudiesConfig: ProjectCaseStudiesMap = {
       lastUpdated: "2026-02-10",
     },
     architectureDiagram: {
-      src: "/images/projects/pdfly/system-architecture.png",
-      alt: "PDFly architecture diagram placeholder",
-      caption: "Architecture diagram to be added.",
-      isPlaceholder: true,
+      src: "/images/projects/pdfly/architecture.png",
+      alt: "PDFly verified client-side architecture diagram",
+      caption:
+        "Browser-only Next.js 16 static export executing all PDF transformations locally via pdf-lib, pdfjs-dist, jsPDF, and pdf-encrypt-lite.",
     },
     architectureExplanation:
-      "Architecture overview to be added covering client-side PDF processing pipelines and static Next.js delivery.",
+      "PDFly is built as a statically exported Next.js 16 application with 11 tool routes under app/tools/ and zero backend API routes. Files selected in FileUploader stay in browser memory and are processed in lib/pdf-operations.ts using pdf-lib, pdfjs-dist, react-pdf, jsPDF, html2canvas, and @pdfsmaller/pdf-encrypt-lite before exporting directly as local Blob downloads.",
     techStack: ["Next.js 16", "React 19", "TypeScript 5", "Tailwind CSS 4"],
     features: [
       {
@@ -437,13 +437,13 @@ export const projectCaseStudiesConfig: ProjectCaseStudiesMap = {
       lastUpdated: "2026-05-14",
     },
     architectureDiagram: {
-      src: "/images/projects/readme-hub/system-architecture.png",
-      alt: "ReadmeHub architecture diagram placeholder",
-      caption: "Architecture diagram to be added.",
-      isPlaceholder: true,
+      src: "/images/projects/readme-hub/architecture.png",
+      alt: "ReadmeHub verified client-side architecture diagram",
+      caption:
+        "Client-only React + Vite SPA with localStorage draft store, 15 theme templates, live preview, and Markdown export.",
     },
     architectureExplanation:
-      "Architecture overview to be added covering the theme engine, guided form state, local draft persistence, and Markdown exporter.",
+      "ReadmeHub is a client-only React, TypeScript, and Vite application with no backend or telemetry. Guided form inputs, template selection, and editor panels update a central client store (src/lib/store.ts) persisted in browser localStorage, which feeds 15 theme layouts in src/lib/templates.ts to render live previews and exportable README.md output.",
     techStack: ["React", "TypeScript", "Vite", "Tailwind CSS"],
     features: [
       {
@@ -481,13 +481,13 @@ export const projectCaseStudiesConfig: ProjectCaseStudiesMap = {
       lastUpdated: "2025-12-25",
     },
     architectureDiagram: {
-      src: "/images/projects/chatwrapped/system-architecture.png",
-      alt: "ChatWrapped architecture diagram placeholder",
-      caption: "Architecture diagram to be added.",
-      isPlaceholder: true,
+      src: "/images/projects/chatwrapped/architecture.png",
+      alt: "ChatWrapped verified client-side architecture diagram",
+      caption:
+        "Browser-only React + Vite analytics pipeline parsing WhatsApp .txt and .zip exports locally with JSZip, Recharts, and html2canvas.",
     },
     architectureExplanation:
-      "Architecture overview to be added covering local file ingestion, regex log parsing, metric aggregation, and story rendering.",
+      "ChatWrapped runs entirely in the browser as a React 18 and Vite SPA. Exported WhatsApp .txt or .zip files are extracted locally with JSZip, parsed in utils/parser.ts via custom regex rules, aggregated into in-memory chat metrics, and rendered across Dashboard, StoryView, ComparisonView, WordSearch, and Recharts visualizations with optional html2canvas card capture.",
     techStack: ["React", "Next.js", "TypeScript", "Tailwind CSS", "Framer Motion"],
     features: [
       {
@@ -532,13 +532,13 @@ export const projectCaseStudiesConfig: ProjectCaseStudiesMap = {
       lastUpdated: "2026-04-02",
     },
     architectureDiagram: {
-      src: "/images/projects/tale/system-architecture.png",
-      alt: "Tale architecture diagram placeholder",
-      caption: "Architecture diagram to be added.",
-      isPlaceholder: true,
+      src: "/images/projects/tale/architecture.png",
+      alt: "Tale verified static prerendered architecture diagram",
+      caption:
+        "React 19 + Vite 7 + Tailwind 4 + Framer Motion landing application with build-time prerendering and responsive AVIF/WebP assets.",
     },
     architectureExplanation:
-      "Architecture overview to be added.",
+      "Tale is a static React 19, TypeScript, Vite 7, and Tailwind CSS 4 landing application with zero backend server. Its build pipeline compiles the component sections (Hero, Journey, Features, Continuity, Dashboard, WebExperience, Trust, Footer) with Framer Motion 12, prerenders static HTML via scripts/prerender.tsx, and serves responsive AVIF/WebP imagery and local fonts.",
     techStack: ["React", "TypeScript", "Vite", "CSS"],
     problemSolution: {
       problem: "Problem statement to be added.",
