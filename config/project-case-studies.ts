@@ -309,10 +309,11 @@ export const projectCaseStudiesConfig: ProjectCaseStudiesMap = {
       projectType: "web-app",
       createdYear: 2026,
       lastUpdated: "2026-08-16",
+      deploymentStatus: "deployed",
     },
     heroVisual: {
       kind: "screenshot",
-      src: "/images/projects/railgaadi/home.png",
+      src: "/images/projects/railgaadi/home.jpg",
       alt: "RailGaadi homepage screenshot",
       caption: "RailGaadi homepage and train search interface.",
     },

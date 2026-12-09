@@ -1,8 +1,9 @@
-import { resolveProjectLinks } from "@/config/project-case-studies";
+import { ProjectHeroVisualFrame } from "@/components/projects/project-hero-visual";
+import { ProjectOverviewMeta } from "@/components/projects/project-overview-meta";
 import { projectsSectionConfig } from "@/config/projects";
 import type { ProjectCaseStudyNavigation } from "@/lib/projects/case-study";
 import { cn } from "@/lib/utils";
-import { ArrowLeft, ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowLeft, ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
 
 interface ProjectCaseStudyBodyProps {
@@ -13,48 +14,16 @@ export function ProjectCaseStudyBody({
   navigation,
 }: ProjectCaseStudyBodyProps) {
   const { project, caseStudy } = navigation;
-  const links = resolveProjectLinks(project, caseStudy);
 
   return (
     <div className="space-y-6">
-      <div className="space-y-3">
-        <p className="text-sm leading-relaxed text-foreground text-pretty">
-          {project.description}
-        </p>
+      <ProjectHeroVisualFrame
+        heroVisual={caseStudy?.heroVisual}
+        deploymentStatus={caseStudy?.metadata?.deploymentStatus}
+        projectTitle={project.title}
+      />
 
-        {(links.liveUrl || links.githubUrl) && (
-          <div className="flex flex-wrap items-center gap-2 pt-1">
-            {links.liveUrl ? (
-              <a
-                href={links.liveUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="micro-transition inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-foreground px-3.5 py-1.5 text-xs font-medium text-background hover:bg-foreground/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-              >
-                {projectsSectionConfig.liveButtonLabel}
-                <ArrowUpRight aria-hidden className="size-3.5" />
-              </a>
-            ) : null}
-            {links.githubUrl ? (
-              <a
-                href={links.githubUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="micro-transition inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-secondary px-3.5 py-1.5 text-xs font-medium text-secondary-foreground ring-1 ring-inset ring-border hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-              >
-                {projectsSectionConfig.sourceButtonLabel}
-                <ArrowUpRight aria-hidden className="size-3.5" />
-              </a>
-            ) : null}
-          </div>
-        )}
-      </div>
-
-      <div className="rounded-lg bg-muted/30 p-4 ring-1 ring-inset ring-border">
-        <p className="text-xs leading-relaxed text-muted-foreground">
-          Detailed case-study sections for {project.title} are queued for the next phase.
-        </p>
-      </div>
+      <ProjectOverviewMeta project={project} caseStudy={caseStudy} />
     </div>
   );
 }
@@ -75,10 +44,7 @@ export function ProjectCaseStudyNavFooter({
   return (
     <nav
       aria-label="Project navigation"
-      className={cn(
-        "flex items-center justify-between gap-3",
-        className,
-      )}
+      className={cn("flex items-center justify-between gap-3", className)}
     >
       {previous ? (
         <Link
@@ -158,7 +124,7 @@ export function ProjectCaseStudyPageShell({
           </Link>
         </div>
 
-        <header className="space-y-1.5 border-b border-dashed border-border pb-5">
+        <header className="space-y-1 border-b border-dashed border-border pb-4">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h1 className="text-lg font-medium tracking-tight text-foreground">
               {project.title}
