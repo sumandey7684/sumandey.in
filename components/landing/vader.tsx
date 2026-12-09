@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { trackEvent } from "@/lib/analytics";
 
 export function Vader() {
   const [ignited, setIgnited] = useState(false);
@@ -18,9 +17,6 @@ export function Vader() {
   const handleToggle = () => {
     const nextIgnited = !ignited;
     setIgnited(nextIgnited);
-    trackEvent("vader_lightsaber_toggled", {
-      action: nextIgnited ? "ignite" : "extinguish",
-    });
 
     // Fired from a click, so playback is allowed; ignored when it is not.
     if (!nextIgnited) return;

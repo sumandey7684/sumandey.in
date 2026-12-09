@@ -8,7 +8,6 @@ import {
 } from "@/components/ui/tooltip";
 import dynamic from "next/dynamic";
 import { bannerClientConfig } from "@/config/site-client";
-import { trackEvent } from "@/lib/analytics";
 import { Moon, Search, Sun } from "@/components/shared/site-icons";
 import { useTheme } from "next-themes";
 import Link from "next/link";
@@ -141,12 +140,6 @@ function GitHubNavLink() {
           target="_blank"
           rel="noopener noreferrer"
           aria-label={navigationConfig.githubLabel}
-          onClick={() => {
-            trackEvent("github_repo_clicked", {
-              repo_url: bannerClientConfig.openSourceUrl,
-              star_count: starCount,
-            });
-          }}
           className={`group ${styles.githubLink} outline-none`}
         >
           <span className={styles.githubFace}>
@@ -173,13 +166,9 @@ export function HeaderActions() {
     }
   };
 
-  const toggleTheme = useCallback((method: "button" | "shortcut_key" = "button") => {
+  const toggleTheme = useCallback(() => {
     playThemeAudio();
     const nextTheme = resolvedTheme === "dark" ? "light" : "dark";
-    trackEvent("theme_toggled", {
-      theme: nextTheme,
-      method,
-    });
     setTheme(nextTheme);
   }, [resolvedTheme, setTheme]);
 
@@ -204,7 +193,7 @@ export function HeaderActions() {
         e.key.toLowerCase() === bannerClientConfig.themeShortcut.toLowerCase()
       ) {
         e.preventDefault();
-        toggleTheme("shortcut_key");
+        toggleTheme();
       }
     };
 
@@ -249,7 +238,7 @@ export function HeaderActions() {
               type="button"
               aria-label={bannerClientConfig.themeToggleLabel}
               className={`${styles.utility} cursor-pointer`}
-              onClick={() => toggleTheme("button")}
+              onClick={() => toggleTheme()}
             >
               <span className={styles.utilityFace}>
                 <Sun className="size-[14.4px] rotate-0 scale-100 transition-transform duration-300 dark:-rotate-90 dark:scale-0 motion-reduce:transition-none" />

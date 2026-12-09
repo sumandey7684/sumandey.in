@@ -2,12 +2,10 @@
 
 import { siteConfig } from "@/config/site";
 import type { SocialIcon, SocialLink } from "@/config/types";
-import { trackEvent } from "@/lib/analytics";
 import { playCopySound } from "@/lib/copy-sound";
 import Gmail from "@/public/stacks/gmail";
 import X from "@/public/x-icon";
 import { motion } from "motion/react";
-import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import {
@@ -27,9 +25,6 @@ function ContactIcon({ icon }: { icon: SocialIcon }) {
   if (icon === "gmail") {
     return <Gmail size="18" />;
   }
-  if (icon === "discord") {
-    return <Image src="/discord.svg" alt="Discord" width={18} height={18} />;
-  }
   return <X size={18} />;
 }
 
@@ -44,12 +39,6 @@ export function CTA() {
       .writeText(channel.copyValue)
       .then(() => {
         playCopySound();
-        trackEvent("social_handle_copied", {
-          platform: channel.platform,
-          handle: channel.handle,
-          method: "click",
-          location: "contact_section",
-        });
         setCopiedField(channel.id);
         setTimeout(() => setCopiedField(null), 2000);
       })
@@ -73,13 +62,6 @@ export function CTA() {
               href="https://x.com/AdiKodez"
               target="_blank"
               rel="noopener noreferrer"
-              onClick={() => {
-                trackEvent("social_link_clicked", {
-                  platform: "x",
-                  url: "https://x.com/AdiKodez",
-                  location: "contact_section",
-                });
-              }}
             >
               <X data-icon="inline-start" />
               Follow @AdiKodez
@@ -135,13 +117,6 @@ export function CTA() {
                     href={channel.href ?? "#"}
                     target="_blank"
                     rel="noopener noreferrer"
-                    onClick={() => {
-                      trackEvent("social_link_clicked", {
-                        platform: channel.platform,
-                        url: channel.href ?? "",
-                        location: "contact_section",
-                      });
-                    }}
                     className="focus-visible:outline-none"
                   >
                     {content}

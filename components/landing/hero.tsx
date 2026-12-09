@@ -5,7 +5,6 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { VerseText } from "@/components/verse-text";
 import { heroConfig } from "@/config/hero";
 import { personalClientConfig } from "@/config/site-client";
-import { trackEvent } from "@/lib/analytics";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useHaptic } from "react-haptic";
 
@@ -22,7 +21,6 @@ const locationTimeFormatter = new Intl.DateTimeFormat("en-GB", {
 export function Hero() {
   const { vibrate } = useHaptic();
   const vibrateAudio = useRef<HTMLAudioElement>(null);
-  const lastWaveTrackRef = useRef<number>(0);
   const [isLocationTooltipOpen, setIsLocationTooltipOpen] = useState(false);
   const [locationTime, setLocationTime] = useState<string | null>(null);
 
@@ -35,18 +33,13 @@ export function Hero() {
       : ` ${heroConfig.headlineAfter}`
     : "";
 
-  const handleWaveAudio = (play: boolean, interactionType: "hover" | "touch" = "hover") => {
+  const handleWaveAudio = (play: boolean) => {
     const audio = vibrateAudio.current;
     if (!audio) {
       return;
     }
 
     if (play) {
-      const now = Date.now();
-      if (now - lastWaveTrackRef.current > 5000) {
-        trackEvent("hero_wave_hovered", { interaction_type: interactionType });
-        lastWaveTrackRef.current = now;
-      }
       audio.currentTime = 0;
       audio.playbackRate = 1;
       audio.volume = 0.6;
@@ -101,12 +94,12 @@ export function Hero() {
                 className="inline-block text-xl leading-none"
                 onMouseEnter={() => {
                   vibrate();
-                  handleWaveAudio(true, "hover");
+                  handleWaveAudio(true);
                 }}
                 onMouseLeave={() => handleWaveAudio(false)}
-                onFocus={() => handleWaveAudio(true, "hover")}
+                onFocus={() => handleWaveAudio(true)}
                 onBlur={() => handleWaveAudio(false)}
-                onTouchStart={() => handleWaveAudio(true, "touch")}
+                onTouchStart={() => handleWaveAudio(true)}
                 onTouchEnd={() => handleWaveAudio(false)}
               >
                 {typeof heroConfig.waveEmoji === "string" ? (

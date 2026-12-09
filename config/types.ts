@@ -206,7 +206,6 @@ export type SocialIcon =
   | "x"
   | "linkedin"
   | "instagram"
-  | "discord"
   | "gmail"
   | "leetcode";
 

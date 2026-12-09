@@ -207,7 +207,7 @@ export const siteConfig: PortfolioConfig = {
       },
     ],
     channels: socialsConfig.filter((item) =>
-      ["email", "x", "discord"].includes(item.id),
+      ["email", "x"].includes(item.id),
     ),
   },
   certifications: {

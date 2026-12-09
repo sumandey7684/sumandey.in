@@ -3,7 +3,6 @@
 import dynamic from "next/dynamic";
 import { useSyncExternalStore } from "react";
 import type { SectionRailProps } from "@/components/section-rail";
-import { trackEvent } from "@/lib/analytics";
 
 const SectionRail = dynamic(
   () => import("@/components/section-rail").then((mod) => mod.SectionRail),
@@ -34,15 +33,5 @@ export function HomeSectionRail(props: SectionRailProps) {
     return null;
   }
 
-  return (
-    <SectionRail
-      {...props}
-      onSectionClick={(targetId, currentId) => {
-        trackEvent("section_rail_clicked", {
-          target_section_id: targetId,
-          current_section_id: currentId,
-        });
-      }}
-    />
-  );
+  return <SectionRail {...props} />;
 }

@@ -6,7 +6,6 @@ import Link from "next/link";
 import { ArrowUpRight } from "@/components/shared/site-icons";
 import { socialSectionConfig, socialsConfig } from "@/config/socials";
 import type { SocialIcon, SocialLink } from "@/config/types";
-import { trackEvent } from "@/lib/analytics";
 import { playCopySound } from "@/lib/copy-sound";
 import Gmail from "@/public/stacks/gmail";
 import X from "@/public/x-icon";
@@ -60,7 +59,7 @@ const Social = () => {
     [],
   );
 
-  const handleCopy = (social: SocialLink, method: "click" | "shortcut_key" = "click") => {
+  const handleCopy = (social: SocialLink) => {
     if (!social.copyValue) {
       return;
     }
@@ -69,12 +68,6 @@ const Social = () => {
       .writeText(social.copyValue)
       .then(() => playCopySound())
       .catch(() => {});
-    trackEvent("social_handle_copied", {
-      platform: social.platform,
-      handle: social.handle,
-      method,
-      location: "social_section",
-    });
     setCopied((prev) => ({ ...prev, [social.id]: true }));
     setTimeout(() => {
       setCopied((prev) => ({ ...prev, [social.id]: false }));
@@ -100,7 +93,7 @@ const Social = () => {
       }
 
       e.preventDefault();
-      handleCopy(target, "shortcut_key");
+      handleCopy(target);
     };
 
     window.addEventListener("keydown", handleKeyDown);
@@ -157,7 +150,7 @@ const Social = () => {
               <Tooltip key={social.id}>
                 <TooltipTrigger asChild>
                   <button
-                    onClick={() => handleCopy(social, "click")}
+                    onClick={() => handleCopy(social)}
                     className="group micro-press block w-full text-left focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground/20 focus-visible:ring-offset-0"
                   >
                     {cellContent}
@@ -180,13 +173,6 @@ const Social = () => {
                   href={social.href ?? "#"}
                   target={social.action === "external" ? "_blank" : undefined}
                   rel={social.action === "external" ? "noopener noreferrer" : undefined}
-                  onClick={() => {
-                    trackEvent("social_link_clicked", {
-                      platform: social.platform,
-                      url: social.href ?? "",
-                      location: "social_section",
-                    });
-                  }}
                   className="group micro-press block focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground/20 focus-visible:ring-offset-0"
                 >
                   {cellContent}

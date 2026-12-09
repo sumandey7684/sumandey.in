@@ -1,7 +1,6 @@
 import { BottomNav } from "@/components/landing/bottom-nav";
 import { BackToTop } from "@/components/shared/back-to-top";
 import { FrameGutters } from "@/components/shared/frame-gutters";
-import { PostHogProvider } from "@/components/shared/posthog-provider";
 import { SiteHeader } from "@/components/shared/site-header";
 import { ThemeProvider } from "@/components/shared/theme-provider";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -200,22 +199,20 @@ export default function RootLayout({
         </noscript>
         <ThemeProvider>
           <TooltipProvider>
-            <PostHogProvider>
+            <div data-site-chrome="" className="contents">
+              <SiteHeader />
+              <FrameGutters />
+            </div>
+            <div data-site-frame="" className="relative mx-auto w-full max-w-[var(--frame-max-w)]">
+              <div data-site-surface="" className="relative w-full border-x bg-muted/20">
+                {children}
+              </div>
               <div data-site-chrome="" className="contents">
-                <SiteHeader />
-                <FrameGutters />
+                <BottomNav />
+                <BackToTop />
               </div>
-              <div data-site-frame="" className="relative mx-auto w-full max-w-[var(--frame-max-w)]">
-                <div data-site-surface="" className="relative w-full border-x bg-muted/20">
-                  {children}
-                </div>
-                <div data-site-chrome="" className="contents">
-                  <BottomNav />
-                  <BackToTop />
-                </div>
-              </div>
-              {modal}
-            </PostHogProvider>
+            </div>
+            {modal}
           </TooltipProvider>
         </ThemeProvider>
         <Analytics />

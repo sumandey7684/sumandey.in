@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useRef } from "react";
-import { trackEvent } from "@/lib/analytics";
 
 export function Campfire() {
   const audioRef = useRef<HTMLAudioElement>(null);
@@ -12,9 +11,6 @@ export function Campfire() {
   const handleAudio = () => {
     const nextBurning = !burning;
     setBurning(nextBurning);
-    trackEvent("campfire_toggled", {
-      action: nextBurning ? "light" : "extinguish",
-    });
     if (audioRef.current) {
       if (nextBurning) {
         audioRef.current.volume = 0.2;
