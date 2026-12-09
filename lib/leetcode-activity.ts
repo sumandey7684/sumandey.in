@@ -8,6 +8,16 @@ import {
   type ActivityDay,
 } from "@/lib/activity-utils";
 
+export type LeetcodeBadgeCategory = "ANNUAL" | "DCC" | "STUDY_PLAN";
+
+export type LeetcodeBadge = {
+  id: string;
+  displayName: string;
+  icon: string;
+  creationDate: string;
+  category: LeetcodeBadgeCategory;
+};
+
 export type LeetcodeActivity = {
   username: string;
   totalSolved: number;
@@ -17,6 +27,7 @@ export type LeetcodeActivity = {
   currentStreak: number;
   longestStreak: number;
   days: ActivityDay[];
+  badges: LeetcodeBadge[];
 };
 
 const LEETCODE_GRAPHQL_API = "https://leetcode.com/graphql";
@@ -30,6 +41,13 @@ const STATS_QUERY = `
           difficulty
           count
         }
+      }
+      badges {
+        id
+        displayName
+        icon
+        creationDate
+        category
       }
     }
   }
@@ -50,12 +68,21 @@ type AcSubmissionNum = {
   count: number;
 };
 
+type RawBadge = {
+  id?: string | null;
+  displayName?: string | null;
+  icon?: string | null;
+  creationDate?: string | null;
+  category?: string | null;
+};
+
 type StatsResponse = {
   data?: {
     matchedUser?: {
       submitStatsGlobal?: {
         acSubmissionNum?: AcSubmissionNum[] | null;
       } | null;
+      badges?: RawBadge[] | null;
     } | null;
   };
 };
@@ -151,6 +178,51 @@ function parseSubmissionCalendar(
   return true;
 }
 
+const BADGE_CATEGORIES = new Set<LeetcodeBadgeCategory>([
+  "ANNUAL",
+  "DCC",
+  "STUDY_PLAN",
+]);
+
+function normalizeBadgeIcon(icon: string): string | null {
+  const trimmed = icon.trim();
+  if (!trimmed) return null;
+  if (trimmed.startsWith("/")) return `https://leetcode.com${trimmed}`;
+  if (trimmed.startsWith("https://")) return trimmed;
+  return null;
+}
+
+function parseBadges(rawBadges: RawBadge[] | null | undefined): LeetcodeBadge[] {
+  if (!Array.isArray(rawBadges)) return [];
+
+  const badges: LeetcodeBadge[] = [];
+  for (const raw of rawBadges) {
+    if (!raw) continue;
+    const id = typeof raw.id === "string" ? raw.id.trim() : "";
+    const displayName =
+      typeof raw.displayName === "string" ? raw.displayName.trim() : "";
+    const creationDate =
+      typeof raw.creationDate === "string" ? raw.creationDate.trim() : "";
+    const category = raw.category as LeetcodeBadgeCategory;
+    const icon =
+      typeof raw.icon === "string" ? normalizeBadgeIcon(raw.icon) : null;
+
+    if (
+      !id ||
+      !displayName ||
+      !icon ||
+      !/^\d{4}-\d{2}-\d{2}$/.test(creationDate) ||
+      !BADGE_CATEGORIES.has(category)
+    ) {
+      continue;
+    }
+
+    badges.push({ id, displayName, icon, creationDate, category });
+  }
+
+  return badges.sort((a, b) => b.creationDate.localeCompare(a.creationDate));
+}
+
 export async function getLeetcodeActivity(): Promise<LeetcodeActivity | null> {
   const username = personalClientConfig.leetcodeUsername?.trim();
   if (!username || username === PLACEHOLDER_USERNAME) return null;
@@ -202,6 +274,7 @@ export async function getLeetcodeActivity(): Promise<LeetcodeActivity | null> {
     }
 
     const days = buildLast365Days(totals);
+    const badges = parseBadges(matchedUser.badges);
 
     return {
       username,
@@ -212,6 +285,7 @@ export async function getLeetcodeActivity(): Promise<LeetcodeActivity | null> {
       currentStreak: currentStreak(days),
       longestStreak: longestStreak(days),
       days,
+      badges,
     };
   } catch (error) {
     console.error(

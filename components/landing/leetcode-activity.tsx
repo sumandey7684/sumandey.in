@@ -3,6 +3,7 @@ import Image from "next/image";
 import { SiLeetcode } from "react-icons/si";
 import { Heatmap } from "@/components/shared/heatmap";
 import { SideNote } from "@/components/shared/side-note";
+import { LeetcodeBadges } from "@/components/landing/leetcode-badges";
 import { mergeActivityDays } from "@/lib/activity-utils";
 import { getLeetcodeActivity } from "@/lib/leetcode-activity";
 import { getTufActivity } from "@/lib/tuf-activity";
@@ -143,6 +144,9 @@ async function LeetcodeActivityContent() {
         </p>
         <Heatmap days={combinedDays} label="DSA Contributions" />
       </div>
+      {leetcode && leetcode.badges.length > 0 ? (
+        <LeetcodeBadges badges={leetcode.badges} />
+      ) : null}
     </div>
   );
 }
