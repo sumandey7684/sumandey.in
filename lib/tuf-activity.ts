@@ -22,7 +22,19 @@ export type TufActivity = {
 const TUF_API_BASE = "https://backend-go.takeuforward.org/api/v1";
 const TUF_ORIGIN = "https://takeuforward.org";
 const TUF_MIN_HEATMAP_YEAR = 2023;
+const TUF_TIME_ZONE = "Asia/Kolkata";
 const PLACEHOLDER_USERNAME = "TODO_TUF_USERNAME";
+
+const TUF_DATE_FORMATTER = new Intl.DateTimeFormat("en-CA", {
+  timeZone: TUF_TIME_ZONE,
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+
+function getTufToday(): string {
+  return TUF_DATE_FORMATTER.format(new Date());
+}
 
 type TufDifficultyBucket = {
   total?: number;
@@ -158,7 +170,8 @@ export async function getTufActivity(): Promise<TufActivity | null> {
   if (!username || username === PLACEHOLDER_USERNAME) return null;
 
   try {
-    const currentYear = new Date().getUTCFullYear();
+    const tufToday = getTufToday();
+    const currentYear = Number(tufToday.slice(0, 4));
     const years = Array.from(
       new Set([Math.max(TUF_MIN_HEATMAP_YEAR, currentYear - 1), currentYear]),
     );
@@ -207,7 +220,7 @@ export async function getTufActivity(): Promise<TufActivity | null> {
       }
     }
 
-    const days = buildLast365Days(totals);
+    const days = buildLast365Days(totals, tufToday);
     let totalSubmissions = 0;
     let activeDays = 0;
     for (const day of days) {
@@ -223,7 +236,7 @@ export async function getTufActivity(): Promise<TufActivity | null> {
       totalDsa,
       totalSubmissions,
       activeDays,
-      currentStreak: currentStreak(days),
+      currentStreak: currentStreak(days, tufToday),
       longestStreak: longestStreak(days),
       days,
     };

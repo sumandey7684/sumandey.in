@@ -5,11 +5,27 @@ export type ActivityDay = {
 
 export const DAY_MS = 86_400_000;
 
-export function currentStreak(days: ActivityDay[]): number {
+function parseIsoUtcMs(date: string): number | null {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
+  const ms = Date.parse(`${date}T00:00:00Z`);
+  return Number.isNaN(ms) ? null : ms;
+}
+
+export function currentStreak(
+  days: ActivityDay[],
+  referenceToday?: string,
+): number {
   if (days.length === 0) return 0;
 
-  const today = new Date().toISOString().slice(0, 10);
-  const yesterday = new Date(Date.now() - DAY_MS).toISOString().slice(0, 10);
+  const todayMs =
+    (referenceToday ? parseIsoUtcMs(referenceToday) : null) ??
+    Date.UTC(
+      new Date().getUTCFullYear(),
+      new Date().getUTCMonth(),
+      new Date().getUTCDate(),
+    );
+  const today = new Date(todayMs).toISOString().slice(0, 10);
+  const yesterday = new Date(todayMs - DAY_MS).toISOString().slice(0, 10);
 
   let index = days.length - 1;
   if (days[index].date === today && days[index].value <= 0) index -= 1;
@@ -39,13 +55,18 @@ export function longestStreak(days: ActivityDay[]): number {
   return best;
 }
 
-export function buildLast365Days(totals: Map<string, number>): ActivityDay[] {
+export function buildLast365Days(
+  totals: Map<string, number>,
+  referenceToday?: string,
+): ActivityDay[] {
   const today = new Date();
-  const end = Date.UTC(
-    today.getUTCFullYear(),
-    today.getUTCMonth(),
-    today.getUTCDate(),
-  );
+  const end =
+    (referenceToday ? parseIsoUtcMs(referenceToday) : null) ??
+    Date.UTC(
+      today.getUTCFullYear(),
+      today.getUTCMonth(),
+      today.getUTCDate(),
+    );
   const start = end - 364 * DAY_MS;
   const days: ActivityDay[] = [];
 
@@ -61,6 +82,7 @@ export function mergeActivityDays(
   sources: Array<ActivityDay[] | null | undefined>,
 ): ActivityDay[] {
   const totals = new Map<string, number>();
+  let latestDate: string | undefined;
 
   for (const days of sources) {
     if (!days) continue;
@@ -71,8 +93,15 @@ export function mergeActivityDays(
           ? Math.max(0, day.value)
           : 0;
       totals.set(day.date, (totals.get(day.date) ?? 0) + value);
+      if (!latestDate || day.date > latestDate) {
+        latestDate = day.date;
+      }
     }
   }
 
-  return buildLast365Days(totals);
+  const utcToday = new Date().toISOString().slice(0, 10);
+  const endDate =
+    latestDate && latestDate > utcToday ? latestDate : utcToday;
+
+  return buildLast365Days(totals, endDate);
 }
