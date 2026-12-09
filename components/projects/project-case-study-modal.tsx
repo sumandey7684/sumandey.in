@@ -38,10 +38,10 @@ export function ProjectCaseStudyModal({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="flex max-h-[calc(100dvh-1.5rem)] w-[calc(100%-1.5rem)] max-w-2xl flex-col gap-0 overflow-hidden p-0 sm:max-h-[calc(100dvh-3rem)] sm:w-[calc(100%-2rem)] sm:p-0">
+      <DialogContent className="case-study-typography flex max-h-[calc(100dvh-1.5rem)] w-[calc(100%-1.5rem)] max-w-2xl flex-col gap-0 overflow-hidden p-0 sm:max-h-[calc(100dvh-3rem)] sm:w-[calc(100%-2rem)] sm:p-0">
         <DialogHeader className="shrink-0 space-y-1 border-b border-dashed border-border px-5 py-4 pr-12 sm:px-6">
           <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
-            <DialogTitle className="text-base font-medium tracking-tight text-foreground">
+            <DialogTitle className="text-base font-medium text-foreground">
               {project.title}
             </DialogTitle>
             <span className="font-mono text-xs tabular-nums text-muted-foreground">
@@ -53,6 +53,14 @@ export function ProjectCaseStudyModal({
           </DialogDescription>
         </DialogHeader>
 
+        <div className="shrink-0 border-b border-dashed border-border px-4 py-1.5 sm:px-5">
+          <ProjectCaseStudyNavFooter
+            navigation={navigation}
+            replaceHistory
+            ariaLabel="Top project navigation"
+          />
+        </div>
+
         <div
           tabIndex={0}
           aria-label={`${project.title} case study content`}
@@ -61,10 +69,11 @@ export function ProjectCaseStudyModal({
           <ProjectCaseStudyBody navigation={navigation} />
         </div>
 
-        <div className="shrink-0 border-t border-dashed border-border px-4 py-2.5 sm:px-5">
+        <div className="shrink-0 border-t border-dashed border-border px-4 py-2 sm:px-5">
           <ProjectCaseStudyNavFooter
             navigation={navigation}
             replaceHistory
+            ariaLabel="Bottom project navigation"
           />
         </div>
       </DialogContent>

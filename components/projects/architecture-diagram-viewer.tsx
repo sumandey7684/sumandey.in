@@ -539,11 +539,11 @@ function ArchitectureDiagramViewerBody({
         }}
         onKeyDown={handleKeyDown}
         aria-describedby={caption ? "architecture-viewer-caption" : undefined}
-        className="fixed inset-0 z-[60] flex flex-col bg-background text-foreground outline-none data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 motion-reduce:animate-none"
+        className="case-study-typography fixed inset-0 z-[60] flex flex-col bg-background text-foreground outline-none data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 motion-reduce:animate-none"
       >
         <header className="flex shrink-0 items-center justify-between gap-3 border-b border-dashed border-border bg-background px-4 py-2.5 sm:px-5">
           <div className="min-w-0 flex items-baseline gap-2">
-            <DialogPrimitive.Title className="truncate text-sm font-medium tracking-tight text-foreground">
+            <DialogPrimitive.Title className="truncate text-sm font-medium text-foreground">
               {title}
             </DialogPrimitive.Title>
             <span className="hidden shrink-0 text-xs text-muted-foreground sm:inline">

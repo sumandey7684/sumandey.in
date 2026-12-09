@@ -117,16 +117,12 @@ export function ProjectOverviewMeta({
   ];
 
   return (
-    <section aria-label="Project overview" className="space-y-5">
-      <div className="space-y-1.5">
-        <h2 className="text-base font-medium tracking-tight text-foreground">
-          {project.title}
-        </h2>
-        <p className="text-sm text-muted-foreground">{project.tagline}</p>
-        <p className="pt-1 text-sm leading-relaxed text-foreground text-pretty">
-          {project.description}
-        </p>
-      </div>
+    <section aria-label="Project overview" className="space-y-4">
+      <h2 className="sr-only">Project overview</h2>
+
+      <p className="text-sm leading-relaxed text-foreground text-pretty">
+        {project.description}
+      </p>
 
       {(links.liveUrl || links.githubUrl) && (
         <div className="flex flex-wrap items-center gap-2">
@@ -168,13 +164,12 @@ export function ProjectOverviewMeta({
             </dt>
             <dd
               className={cn(
-                "truncate text-xs font-medium",
+                "text-xs font-medium leading-snug text-pretty break-words",
                 item.mono && "font-mono tabular-nums",
                 item.tone === "positive" && "text-success",
                 item.tone === "default" && "text-foreground",
                 item.tone === "muted" && "font-normal text-muted-foreground",
               )}
-              title={item.value}
             >
               {item.value}
             </dd>

@@ -59,19 +59,21 @@ export function ProjectCaseStudyBody({
 interface ProjectCaseStudyNavFooterProps {
   navigation: ProjectCaseStudyNavigation;
   replaceHistory?: boolean;
+  ariaLabel?: string;
   className?: string;
 }
 
 export function ProjectCaseStudyNavFooter({
   navigation,
   replaceHistory = false,
+  ariaLabel = "Project navigation",
   className,
 }: ProjectCaseStudyNavFooterProps) {
   const { previous, next, index, total } = navigation;
 
   return (
     <nav
-      aria-label="Project navigation"
+      aria-label={ariaLabel}
       className={cn("flex items-center justify-between gap-3", className)}
     >
       {previous ? (
@@ -139,10 +141,10 @@ export function ProjectCaseStudyPageShell({
   return (
     <main
       id="main-content"
-      className="relative flex min-h-dvh flex-col border-x bg-background px-4 pt-20 pb-24 sm:px-6 md:pb-16"
+      className="case-study-typography relative flex min-h-dvh flex-col border-b-2 bg-background px-4 pt-20 pb-24 sm:px-6 md:pb-16"
     >
       <article className="mx-auto flex w-full max-w-2xl flex-1 flex-col">
-        <div className="mb-6">
+        <div className="mb-4">
           <Link
             href="/#projects"
             className="micro-transition inline-flex min-h-10 items-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
@@ -154,7 +156,7 @@ export function ProjectCaseStudyPageShell({
 
         <header className="space-y-1 border-b border-dashed border-border pb-4">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h1 className="text-lg font-medium tracking-tight text-foreground">
+            <h1 className="text-lg font-medium text-foreground">
               {project.title}
             </h1>
             <span className="font-mono text-xs tabular-nums text-muted-foreground">
@@ -164,12 +166,22 @@ export function ProjectCaseStudyPageShell({
           <p className="text-sm text-muted-foreground">{project.tagline}</p>
         </header>
 
+        <div className="border-b border-dashed border-border py-2">
+          <ProjectCaseStudyNavFooter
+            navigation={navigation}
+            ariaLabel="Top project navigation"
+          />
+        </div>
+
         <div className="flex-1 py-6">
           <ProjectCaseStudyBody navigation={navigation} />
         </div>
 
         <footer className="border-t border-dashed border-border pt-4">
-          <ProjectCaseStudyNavFooter navigation={navigation} />
+          <ProjectCaseStudyNavFooter
+            navigation={navigation}
+            ariaLabel="Bottom project navigation"
+          />
         </footer>
       </article>
     </main>

@@ -11,7 +11,13 @@ import { socialsConfig } from "@/config/socials";
 import { cn } from "@/lib/utils";
 import { Analytics } from "@vercel/analytics/next";
 import { Metadata, Viewport } from "next";
-import { DM_Sans, Geist_Mono, Instrument_Serif } from "next/font/google";
+import {
+  DM_Sans,
+  Geist_Mono,
+  IBM_Plex_Mono,
+  IBM_Plex_Sans,
+  Instrument_Serif,
+} from "next/font/google";
 import "./globals.css";
 
 export const viewport: Viewport = {
@@ -41,6 +47,20 @@ const instrumentSerif = Instrument_Serif({
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
+  display: "swap",
+});
+
+const ibmPlexSans = IBM_Plex_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-ibm-plex-sans",
+  display: "swap",
+});
+
+const ibmPlexMono = IBM_Plex_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  variable: "--font-ibm-plex-mono",
   display: "swap",
 });
 
@@ -157,6 +177,8 @@ export default function RootLayout({
         "bg-background font-sans",
         DmSans.variable,
         instrumentSerif.variable,
+        ibmPlexSans.variable,
+        ibmPlexMono.variable,
       )}
       suppressHydrationWarning
     >

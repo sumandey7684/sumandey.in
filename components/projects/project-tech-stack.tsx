@@ -27,7 +27,7 @@ export function ProjectTechStack({
       aria-label="Technology stack"
       className="space-y-3 border-t border-dashed border-border pt-6"
     >
-      <h3 className="text-sm font-medium tracking-tight text-foreground">
+      <h3 className="text-sm font-medium text-foreground">
         Technology stack
       </h3>
 

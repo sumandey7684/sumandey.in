@@ -47,7 +47,7 @@ export function ProjectArchitectureOverview({
     >
       {resolvedParagraphs.length > 0 ? (
         <div className="space-y-3">
-          <h3 className="text-sm font-medium tracking-tight text-foreground">
+          <h3 className="text-sm font-medium text-foreground">
             Architecture overview
           </h3>
           <div className="space-y-2.5">
@@ -65,7 +65,7 @@ export function ProjectArchitectureOverview({
 
       {coreComponents.length > 0 ? (
         <div className="space-y-3">
-          <h4 className="text-sm font-medium tracking-tight text-foreground">
+          <h4 className="text-sm font-medium text-foreground">
             Core components
           </h4>
           <dl className="divide-y divide-dashed divide-border rounded-lg bg-background ring-1 ring-inset ring-border">

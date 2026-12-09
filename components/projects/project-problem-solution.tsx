@@ -22,7 +22,7 @@ export function ProjectProblemSolutionSection({
       aria-label="Problem and solution"
       className="space-y-3 border-t border-dashed border-border pt-6"
     >
-      <h3 className="text-sm font-medium tracking-tight text-foreground">
+      <h3 className="text-sm font-medium text-foreground">
         Problem and solution
       </h3>
 

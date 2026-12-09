@@ -44,9 +44,9 @@ const projectEntries = [
   {
     id: "deeptrace",
     title: "DeepTrace",
-    tagline: "Deep packet inspection dashboard",
+    tagline: "Multi-threaded C++17 deep packet inspection engine and API",
     description:
-      "Multi-threaded C++17 deep packet inspection engine and FastAPI runner for passive TLS SNI and HTTP Host flow classification on offline PCAP files, paired with a Phase 3 React UI shell.",
+      "Multi-threaded C++17 deep packet inspection engine and FastAPI runner for passive TLS SNI and HTTP Host flow classification on offline PCAP files, alongside a fixture-backed React UI shell.",
     image: "",
     imageAlt: "DeepTrace",
     imageTone: "light",
@@ -61,7 +61,7 @@ const projectEntries = [
   {
     id: "podcast-buddy",
     title: "Podcast Buddy",
-    tagline: "AI-powered news-to-podcast generator",
+    tagline: "Automated news-to-podcast generator",
     description:
       "Next.js and FastAPI platform that fetches breaking news via GNews, summarizes stories with Gemini, scripts two-host dialogue, and assembles playable MP3 episodes with Edge TTS and FFmpeg.",
     image: "",
@@ -152,7 +152,7 @@ const projectEntries = [
     title: "Tale",
     tagline: "Mental wellness web application",
     description:
-      "Calm, statically prerendered React 19 and Vite 7 landing experience for anxiety and panic recovery flows using Framer Motion choreography, idle-deferred sections, and responsive AVIF/WebP imagery.",
+      "Statically prerendered React 19 and Vite 7 landing page for an anxiety and panic recovery product, using idle-deferred sections and responsive AVIF/WebP imagery.",
     image: "",
     imageAlt: "Tale",
     imageTone: "light",

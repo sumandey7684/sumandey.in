@@ -314,6 +314,12 @@ body:has([data-project-page]) [data-site-surface] {
 }
 
 @layer components {
+  .case-study-typography {
+    --font-sans: var(--font-ibm-plex-sans);
+    --font-geist-mono: var(--font-ibm-plex-mono);
+    font-family: var(--font-ibm-plex-sans), ui-sans-serif, system-ui, sans-serif;
+  }
+
   .section-heading {
     @apply text-xl font-semibold border-y border-dashed bg-muted/20 px-6 py-2;
   }
