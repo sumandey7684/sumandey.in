@@ -1,10 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { LazyMotion, m, useSpring } from "motion/react";
+import { LazyMotion, m } from "motion/react";
 import {
+  Fragment,
   useEffect,
+  useId,
   useMemo,
+  useRef,
   useState,
   useSyncExternalStore,
   type ReactNode,
@@ -23,15 +26,28 @@ const loadDomAnimation = () =>
   import("motion/react").then((mod) => mod.domAnimation);
 
 const LG_QUERY = "(min-width: 64rem)";
+const XL_QUERY = "(min-width: 80rem)";
+const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 
-function subscribeLg(callback: () => void) {
-  const mql = window.matchMedia(LG_QUERY);
-  mql.addEventListener("change", callback);
-  return () => mql.removeEventListener("change", callback);
+function createMediaStore(query: string) {
+  return {
+    subscribe(callback: () => void) {
+      const mql = window.matchMedia(query);
+      mql.addEventListener("change", callback);
+      return () => mql.removeEventListener("change", callback);
+    },
+    getSnapshot() {
+      return window.matchMedia(query).matches;
+    },
+    getServerSnapshot() {
+      return false;
+    },
+  };
 }
 
-const getLgSnapshot = () => window.matchMedia(LG_QUERY).matches;
-const getLgServerSnapshot = () => false;
+const lgStore = createMediaStore(LG_QUERY);
+const xlStore = createMediaStore(XL_QUERY);
+const reducedMotionStore = createMediaStore(REDUCED_MOTION_QUERY);
 
 export type RailItem = {
   id: string;
@@ -59,55 +75,7 @@ export type SectionRailProps = {
   className?: string;
 };
 
-const WAVE_SCALES = [1, 44 / 56, 36 / 56, 28 / 56];
-
-function RailDash({
-  scale,
-  isActive,
-  reducedMotion,
-}: {
-  scale: number;
-  isActive: boolean;
-  reducedMotion: boolean;
-}) {
-  const scaleX = useSpring(scale, { stiffness: 260, damping: 30, mass: 0.8 });
-
-  useEffect(() => {
-    if (reducedMotion) {
-      scaleX.jump(scale);
-    } else {
-      scaleX.set(scale);
-    }
-  }, [scale, scaleX, reducedMotion]);
-
-  return (
-    <m.span
-      aria-hidden
-      className={cn(
-        "pointer-events-none block h-0.5 w-full origin-left rounded-full motion-safe:transition-[background-color,scale,translate] motion-safe:duration-150 motion-safe:ease-[var(--motion-ease-standard,cubic-bezier(0.22,1,0.36,1))]",
-        scale === 1
-          ? "motion-safe:group-hover/rail-mark:translate-x-1.5"
-          : "motion-safe:group-hover/rail-mark:scale-x-125",
-        isActive
-          ? "bg-foreground"
-          : "bg-muted-foreground/40 group-hover/rail-mark:bg-muted-foreground"
-      )}
-      style={{ scaleX }}
-    />
-  );
-}
-
-const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
-
-function subscribeReducedMotion(callback: () => void) {
-  const mql = window.matchMedia(REDUCED_MOTION_QUERY);
-  mql.addEventListener("change", callback);
-  return () => mql.removeEventListener("change", callback);
-}
-
-const getReducedMotionSnapshot = () =>
-  window.matchMedia(REDUCED_MOTION_QUERY).matches;
-const getReducedMotionServerSnapshot = () => false;
+const MINOR_TICKS = [0, 1, 2] as const;
 
 function SectionRailInner({
   items,
@@ -119,15 +87,26 @@ function SectionRailInner({
 }: SectionRailProps) {
   const [tracked, setTracked] = useState(() => items[0]?.id ?? "");
   const active = activeId ?? tracked;
-  const reducedMotion = useSyncExternalStore(
-    subscribeReducedMotion,
-    getReducedMotionSnapshot,
-    getReducedMotionServerSnapshot
+  const pillLayoutId = useId();
+  const scrollLockRef = useRef(false);
+  const scrollLockTimerRef = useRef<number | null>(null);
+
+  const isXl = useSyncExternalStore(
+    xlStore.subscribe,
+    xlStore.getSnapshot,
+    xlStore.getServerSnapshot,
   );
+  const reducedMotion = useSyncExternalStore(
+    reducedMotionStore.subscribe,
+    reducedMotionStore.getSnapshot,
+    reducedMotionStore.getServerSnapshot,
+  );
+
+  const showLabels = variant === "contained" ? true : isXl;
 
   const scrollIds = useMemo(
     () => items.filter((item) => !item.href).map((item) => item.id),
-    [items]
+    [items],
   );
 
   useEffect(() => {
@@ -140,18 +119,36 @@ function SectionRailInner({
       return scrollRoot && !scrollRoot.contains(target) ? null : target;
     };
 
-    // Track every target currently inside the center band and keep the one
-    // closest to its midpoint active: deterministic even when several small
-    // targets intersect at once.
-    const visible = new Map<string, number>();
+    const visible = new Set<string>();
+
     const pickClosest = () => {
+      if (scrollLockRef.current) {
+        return;
+      }
+
+      const scrollTop = scrollRoot ? scrollRoot.scrollTop : window.scrollY;
+      if (scrollTop < 40) {
+        setTracked(scrollIds[0]);
+        return;
+      }
+
       const rootTop = scrollRoot?.getBoundingClientRect().top ?? 0;
       const rootHeight = scrollRoot?.clientHeight ?? window.innerHeight;
-      const bandCenter = rootTop + rootHeight * 0.4;
+      const bandCenter = rootTop + rootHeight * 0.35;
+
       let best: string | null = null;
       let bestDistance = Number.POSITIVE_INFINITY;
-      for (const [id, top] of visible) {
-        const distance = Math.abs(top - bandCenter);
+      for (const id of visible) {
+        const el = findTarget(id);
+        if (!el) continue;
+        const rect = el.getBoundingClientRect();
+        const sectionAnchor =
+          rect.top <= bandCenter && rect.bottom >= bandCenter
+            ? bandCenter
+            : Math.abs(rect.top - bandCenter) < Math.abs(rect.bottom - bandCenter)
+              ? rect.top
+              : rect.bottom;
+        const distance = Math.abs(sectionAnchor - bandCenter);
         if (distance < bestDistance) {
           best = id;
           bestDistance = distance;
@@ -164,7 +161,7 @@ function SectionRailInner({
       (entries) => {
         for (const entry of entries) {
           if (entry.isIntersecting) {
-            visible.set(entry.target.id, entry.boundingClientRect.top);
+            visible.add(entry.target.id);
           } else {
             visible.delete(entry.target.id);
           }
@@ -173,9 +170,9 @@ function SectionRailInner({
       },
       {
         root: scrollRoot,
-        rootMargin: "-25% 0px -45% 0px",
+        rootMargin: "-20% 0px -45% 0px",
         threshold: 0,
-      }
+      },
     );
 
     for (const id of scrollIds) {
@@ -183,21 +180,34 @@ function SectionRailInner({
       if (element) observer.observe(element);
     }
 
-    // The last section can be too short to cross the center band at max scroll.
     const onScroll = () => {
+      if (scrollLockRef.current) {
+        return;
+      }
+      const scrollTop = scrollRoot ? scrollRoot.scrollTop : window.scrollY;
+      if (scrollTop < 40) {
+        setTracked(scrollIds[0]);
+        return;
+      }
       const remaining = scrollRoot
         ? scrollRoot.scrollHeight - scrollRoot.scrollTop - scrollRoot.clientHeight
         : document.documentElement.scrollHeight -
           window.scrollY -
           window.innerHeight;
-      if (remaining < 4) setTracked(scrollIds[scrollIds.length - 1]);
+      if (remaining < 8) {
+        setTracked(scrollIds[scrollIds.length - 1]);
+      }
     };
+
     const scrollSource: Window | HTMLElement = scrollRoot ?? window;
     scrollSource.addEventListener("scroll", onScroll, { passive: true });
 
     return () => {
       observer.disconnect();
       scrollSource.removeEventListener("scroll", onScroll);
+      if (scrollLockTimerRef.current !== null) {
+        window.clearTimeout(scrollLockTimerRef.current);
+      }
     };
   }, [scrollIds, scrollRootRef]);
 
@@ -209,6 +219,17 @@ function SectionRailInner({
     onSectionClick?.(id, active);
 
     setTracked(id);
+    scrollLockRef.current = true;
+    if (scrollLockTimerRef.current !== null) {
+      window.clearTimeout(scrollLockTimerRef.current);
+    }
+    scrollLockTimerRef.current = window.setTimeout(
+      () => {
+        scrollLockRef.current = false;
+        scrollLockTimerRef.current = null;
+      },
+      reducedMotion ? 200 : 650,
+    );
     const behavior = reducedMotion ? "auto" : "smooth";
 
     if (scrollRoot) {
@@ -224,102 +245,165 @@ function SectionRailInner({
     element.scrollIntoView({ behavior, block: "start" });
   };
 
-  const foundActiveIndex = items.findIndex((item) => item.id === active);
-  const activeIndex = foundActiveIndex === -1 ? 0 : foundActiveIndex;
+  const pillTransition = reducedMotion
+    ? { duration: 0 }
+    : {
+        type: "spring" as const,
+        stiffness: 380,
+        damping: 34,
+        mass: 0.75,
+      };
 
   return (
     <LazyMotion features={loadDomAnimation}>
-      <TooltipProvider delayDuration={0} skipDelayDuration={0}>
+      <TooltipProvider delayDuration={100} skipDelayDuration={0}>
         <nav
           aria-label="Sections"
           className={cn(
-            "top-1/2 left-0 z-30 -translate-y-1/2 flex-col items-start gap-2",
-            variant === "contained" ? "absolute flex" : "fixed hidden lg:flex",
-            className
+            "top-1/2 z-30 -translate-y-1/2 select-none flex-col items-start",
+            variant === "contained"
+              ? "absolute left-3 flex"
+              : "fixed left-3 hidden lg:flex xl:left-6",
+            className,
           )}
         >
-          <div
-            aria-hidden
-            className="absolute inset-y-1 left-0 border-l border-dashed border-border/60"
-          />
-          {items.map((item, index) => {
-            const isActive = active === item.id;
-            const distanceFromActive = Math.abs(activeIndex - index);
-            const scale =
-              WAVE_SCALES[Math.min(distanceFromActive, WAVE_SCALES.length - 1)];
-            // The dash stays 2px tall; a 14px row around it (offset by -my-1.5 so
-            // the visible gap is unchanged) is what you actually click.
-            const rowClass = cn(
-              "group/rail-mark -my-1.5 flex w-14 cursor-pointer items-center py-1.5",
-              "focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-            );
-            return (
-              <Tooltip key={item.id}>
-                <TooltipTrigger asChild>
-                  {item.href ? (
-                    <Link
-                      href={item.href}
-                      aria-label={item.label}
-                      aria-current={isActive ? "page" : undefined}
-                      className={rowClass}
-                    >
-                      <RailDash
-                        scale={scale}
-                        isActive={isActive}
-                        reducedMotion={reducedMotion}
-                      />
-                    </Link>
-                  ) : (
-                    <button
-                      type="button"
-                      aria-label={item.label}
-                      aria-current={isActive ? "location" : undefined}
-                      onClick={() => scrollTo(item.id)}
-                      className={rowClass}
-                    >
-                      <RailDash
-                        scale={scale}
-                        isActive={isActive}
-                        reducedMotion={reducedMotion}
-                      />
-                    </button>
-                  )}
-                </TooltipTrigger>
-                <TooltipContent
-                  side="right"
-                  sideOffset={10}
-                  hideArrow={Boolean(item.card)}
-                  style={{ animation: "none" }}
-                  className={cn(
-                    item.card &&
-                      "block w-60 rounded-xl bg-card p-3 text-card-foreground ring-1 ring-inset ring-foreground/10"
-                  )}
-                >
-                  {item.card ? (
-                    <div className="text-left">
-                      <div className="flex items-center gap-1">
-                        {item.card.icon ? (
-                          <span className="flex size-7 shrink-0 items-center justify-center rounded-sm bg-background text-muted-foreground ring-1 ring-inset ring-muted-foreground/10">
-                            {item.card.icon}
-                          </span>
-                        ) : null}
-                        <p className="text-sm font-medium leading-snug">
-                          {item.card.title}
-                        </p>
-                      </div>
-                      {item.card.description ? (
-                        <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-muted-foreground">
-                          {item.card.description}
-                        </p>
+          <div className="relative flex flex-col">
+            {/* Vertical ruler spine */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-y-2 left-0 w-px bg-border/80"
+            />
+
+            {items.map((item, index) => {
+              const isActive = active === item.id;
+              const isLast = index === items.length - 1;
+
+              const rowContent = (
+                <>
+                  {/* Major ruler tick */}
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      "block shrink-0 rounded-r-full transition-[width,background-color] duration-200 ease-[var(--motion-ease-standard)]",
+                      isActive
+                        ? "h-[1.5px] w-4 bg-foreground"
+                        : "h-px w-2.5 bg-muted-foreground/45 group-hover/rail-item:w-3.5 group-hover/rail-item:bg-foreground/70",
+                    )}
+                  />
+
+                  {showLabels ? (
+                    <span className="relative ml-2 inline-flex items-center px-2.5 py-0.5 text-xs tracking-tight">
+                      {isActive ? (
+                        <m.span
+                          layoutId={`rail-pill-${pillLayoutId}`}
+                          transition={pillTransition}
+                          aria-hidden="true"
+                          className="absolute inset-0 -z-10 rounded-full bg-secondary ring-1 ring-inset ring-border"
+                        />
                       ) : null}
-                    </div>
+                      <span
+                        className={cn(
+                          "whitespace-nowrap transition-colors duration-150",
+                          isActive
+                            ? "font-medium text-foreground"
+                            : "font-normal text-muted-foreground/75 group-hover/rail-item:text-foreground",
+                        )}
+                      >
+                        {item.label}
+                      </span>
+                    </span>
+                  ) : null}
+                </>
+              );
+
+              const rowClass = cn(
+                "group/rail-item relative flex cursor-pointer items-center py-0.5 text-left outline-none",
+                "focus-visible:ring-1 focus-visible:ring-ring rounded-sm",
+                !showLabels && "pr-3 py-1",
+              );
+
+              const trigger = item.href ? (
+                <Link
+                  href={item.href}
+                  aria-label={item.label}
+                  aria-current={isActive ? "page" : undefined}
+                  className={rowClass}
+                >
+                  {rowContent}
+                </Link>
+              ) : (
+                <button
+                  type="button"
+                  aria-label={item.label}
+                  aria-current={isActive ? "location" : undefined}
+                  onClick={() => scrollTo(item.id)}
+                  className={rowClass}
+                >
+                  {rowContent}
+                </button>
+              );
+
+              const needsTooltip = !showLabels || Boolean(item.card);
+
+              return (
+                <Fragment key={item.id}>
+                  {needsTooltip ? (
+                    <Tooltip>
+                      <TooltipTrigger asChild>{trigger}</TooltipTrigger>
+                      <TooltipContent
+                        side="right"
+                        sideOffset={8}
+                        hideArrow={Boolean(item.card)}
+                        className={cn(
+                          item.card &&
+                            "block w-60 rounded-xl bg-card p-3 text-card-foreground ring-1 ring-inset ring-foreground/10",
+                        )}
+                      >
+                        {item.card ? (
+                          <div className="text-left">
+                            <div className="flex items-center gap-1">
+                              {item.card.icon ? (
+                                <span className="flex size-7 shrink-0 items-center justify-center rounded-sm bg-background text-muted-foreground ring-1 ring-inset ring-muted-foreground/10">
+                                  {item.card.icon}
+                                </span>
+                              ) : null}
+                              <p className="text-sm font-medium leading-snug">
+                                {item.card.title}
+                              </p>
+                            </div>
+                            {item.card.description ? (
+                              <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-muted-foreground">
+                                {item.card.description}
+                              </p>
+                            ) : null}
+                          </div>
+                        ) : (
+                          <p>{item.label}</p>
+                        )}
+                      </TooltipContent>
+                    </Tooltip>
                   ) : (
-                    <p>{item.label}</p>
+                    trigger
                   )}
-                </TooltipContent>
-              </Tooltip>
-            );
-          })}
+
+                  {/* Minor ruler ticks between sections */}
+                  {!isLast ? (
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none flex flex-col gap-[5px] py-[4px]"
+                    >
+                      {MINOR_TICKS.map((tick) => (
+                        <span
+                          key={tick}
+                          className="block h-px w-1.5 bg-border/80"
+                        />
+                      ))}
+                    </div>
+                  ) : null}
+                </Fragment>
+              );
+            })}
+          </div>
         </nav>
       </TooltipProvider>
     </LazyMotion>
@@ -328,13 +412,12 @@ function SectionRailInner({
 
 export function SectionRail(props: SectionRailProps) {
   const isLg = useSyncExternalStore(
-    subscribeLg,
-    getLgSnapshot,
-    getLgServerSnapshot
+    lgStore.subscribe,
+    lgStore.getSnapshot,
+    lgStore.getServerSnapshot,
   );
 
-  // The viewport rail is display:none below lg; skip mounting its springs,
-  // tooltips, and observers on smaller screens.
+  // The viewport rail is hidden below lg; skip mounting observers on mobile.
   if ((props.variant ?? "viewport") === "viewport" && !isLg) {
     return null;
   }
