@@ -141,7 +141,7 @@ export const siteConfig: PortfolioConfig = {
     about: true,
     projects: true,
     bookshelf: true,
-    certifications: true,
+    certifications: false,
     activity: true,
     experience: true,
     services: false,
