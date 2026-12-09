@@ -77,6 +77,7 @@ export interface PersonalInfo {
   };
   githubUsername: string;
   leetcodeUsername: string;
+  tufUsername: string;
 }
 
 export interface HeroConfig {

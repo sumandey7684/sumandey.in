@@ -1,6 +1,12 @@
 import "server-only";
 
 import { personalClientConfig } from "@/config/site-client";
+import {
+  buildLast365Days,
+  currentStreak,
+  longestStreak,
+  type ActivityDay,
+} from "@/lib/activity-utils";
 
 export type LeetcodeActivity = {
   username: string;
@@ -10,12 +16,11 @@ export type LeetcodeActivity = {
   hard: number;
   currentStreak: number;
   longestStreak: number;
-  days: { date: string; value: number }[];
+  days: ActivityDay[];
 };
 
 const LEETCODE_GRAPHQL_API = "https://leetcode.com/graphql";
 const PLACEHOLDER_USERNAME = "TODO_LEETCODE_USERNAME";
-const DAY_MS = 86_400_000;
 
 const STATS_QUERY = `
   query ($username: String!) {
@@ -64,40 +69,6 @@ type CalendarResponse = {
     } | null;
   };
 };
-
-function currentStreak(days: { date: string; value: number }[]): number {
-  if (days.length === 0) return 0;
-
-  const today = new Date().toISOString().slice(0, 10);
-  const yesterday = new Date(Date.now() - DAY_MS).toISOString().slice(0, 10);
-
-  let index = days.length - 1;
-  if (days[index].date === today && days[index].value <= 0) index -= 1;
-  if (index < 0) return 0;
-  if (days[index].date !== today && days[index].date !== yesterday) return 0;
-  if (days[index].value <= 0) return 0;
-
-  let streak = 0;
-  for (; index >= 0; index -= 1) {
-    if (days[index].value <= 0) break;
-    streak += 1;
-  }
-  return streak;
-}
-
-function longestStreak(days: { date: string; value: number }[]): number {
-  let best = 0;
-  let run = 0;
-  for (const day of days) {
-    if (day.value > 0) {
-      run += 1;
-      if (run > best) best = run;
-    } else {
-      run = 0;
-    }
-  }
-  return best;
-}
 
 function formatUtcDate(timestampSeconds: number): string | null {
   if (!Number.isFinite(timestampSeconds) || timestampSeconds < 0) return null;
@@ -178,27 +149,6 @@ function parseSubmissionCalendar(
   }
 
   return true;
-}
-
-function buildLast365Days(totals: Map<string, number>): {
-  date: string;
-  value: number;
-}[] {
-  const today = new Date();
-  const end = Date.UTC(
-    today.getUTCFullYear(),
-    today.getUTCMonth(),
-    today.getUTCDate(),
-  );
-  const start = end - 364 * DAY_MS;
-  const days: { date: string; value: number }[] = [];
-
-  for (let time = start; time <= end; time += DAY_MS) {
-    const date = new Date(time).toISOString().slice(0, 10);
-    days.push({ date, value: totals.get(date) ?? 0 });
-  }
-
-  return days;
 }
 
 export async function getLeetcodeActivity(): Promise<LeetcodeActivity | null> {

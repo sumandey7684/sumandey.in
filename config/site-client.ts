@@ -21,6 +21,7 @@ export const personalClientConfig: PersonalInfo = {
   },
   githubUsername: "sumandey7684",
   leetcodeUsername: "suman_dey",
+  tufUsername: "sumandey911",
 };
 
 export const bannerClientConfig: PortfolioConfig["banner"] = {
