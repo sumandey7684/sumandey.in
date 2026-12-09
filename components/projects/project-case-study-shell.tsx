@@ -40,6 +40,7 @@ export function ProjectCaseStudyBody({
       <ProjectFeatures features={caseStudy?.features} />
 
       <ProjectArchitectureOverview
+        architectureOverview={caseStudy?.architectureOverview}
         architectureExplanation={caseStudy?.architectureExplanation}
       />
     </div>

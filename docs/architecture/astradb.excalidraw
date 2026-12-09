@@ -11,7 +11,7 @@
       "width": 528.9599999999999,
       "height": 31.200000000000003,
       "angle": 0,
-      "strokeColor": "#1e1e1e",
+      "strokeColor": "#0f172a",
       "backgroundColor": "transparent",
       "fillStyle": "solid",
       "strokeWidth": 2,
@@ -30,13 +30,13 @@
       "link": null,
       "locked": false,
       "text": "AstraDB - Verified System Architecture",
-      "fontSize": 24,
-      "fontFamily": 1,
+      "fontSize": 26,
+      "fontFamily": 2,
       "textAlign": "left",
       "verticalAlign": "top",
       "containerId": null,
       "originalText": "AstraDB - Verified System Architecture",
-      "lineHeight": 1.25
+      "lineHeight": 1.2
     },
     {
       "id": "t_sub",
@@ -46,7 +46,7 @@
       "width": 783,
       "height": 19.5,
       "angle": 0,
-      "strokeColor": "#555555",
+      "strokeColor": "#475569",
       "backgroundColor": "transparent",
       "fillStyle": "solid",
       "strokeWidth": 2,
@@ -65,13 +65,13 @@
       "link": null,
       "locked": false,
       "text": "Single-binary C++17 vector engine (main.cpp + httplib.h), browser UI, and local Ollama RAG",
-      "fontSize": 15,
-      "fontFamily": 1,
+      "fontSize": 15.5,
+      "fontFamily": 2,
       "textAlign": "left",
       "verticalAlign": "top",
       "containerId": null,
       "originalText": "Single-binary C++17 vector engine (main.cpp + httplib.h), browser UI, and local Ollama RAG",
-      "lineHeight": 1.25
+      "lineHeight": 1.3
     },
     {
       "id": "z_ui",
@@ -129,8 +129,8 @@
       "link": null,
       "locked": false,
       "text": "Browser UI (Local)",
-      "fontSize": 15,
-      "fontFamily": 1,
+      "fontSize": 15.5,
+      "fontFamily": 2,
       "textAlign": "left",
       "verticalAlign": "top",
       "containerId": null,
@@ -179,7 +179,7 @@
       "width": 180,
       "height": 62.400000000000006,
       "angle": 0,
-      "strokeColor": "#1e1e1e",
+      "strokeColor": "#0f172a",
       "backgroundColor": "transparent",
       "fillStyle": "solid",
       "strokeWidth": 1,
@@ -198,13 +198,13 @@
       "link": null,
       "locked": false,
       "text": "index.html Web UI\nSearch, Insert,\nBenchmarks, RAG",
-      "fontSize": 16,
-      "fontFamily": 1,
+      "fontSize": 15.5,
+      "fontFamily": 2,
       "textAlign": "center",
       "verticalAlign": "middle",
       "containerId": "ui_app",
       "originalText": "index.html Web UI\nSearch, Insert,\nBenchmarks, RAG",
-      "lineHeight": 1.25
+      "lineHeight": 1.32
     },
     {
       "id": "ui_pca",
@@ -248,7 +248,7 @@
       "width": 180,
       "height": 62.400000000000006,
       "angle": 0,
-      "strokeColor": "#1e1e1e",
+      "strokeColor": "#0f172a",
       "backgroundColor": "transparent",
       "fillStyle": "solid",
       "strokeWidth": 1,
@@ -267,13 +267,13 @@
       "link": null,
       "locked": false,
       "text": "PCA Vector Plot\n2D/3D Projection\n& HNSW Inspector",
-      "fontSize": 16,
-      "fontFamily": 1,
+      "fontSize": 15.5,
+      "fontFamily": 2,
       "textAlign": "center",
       "verticalAlign": "middle",
       "containerId": "ui_pca",
       "originalText": "PCA Vector Plot\n2D/3D Projection\n& HNSW Inspector",
-      "lineHeight": 1.25
+      "lineHeight": 1.32
     },
     {
       "id": "z_cpp",
@@ -331,8 +331,8 @@
       "link": null,
       "locked": false,
       "text": "C++17 Core Process (main.cpp + httplib.h)",
-      "fontSize": 15,
-      "fontFamily": 1,
+      "fontSize": 15.5,
+      "fontFamily": 2,
       "textAlign": "left",
       "verticalAlign": "top",
       "containerId": null,
@@ -381,7 +381,7 @@
       "width": 440,
       "height": 58.5,
       "angle": 0,
-      "strokeColor": "#1e1e1e",
+      "strokeColor": "#0f172a",
       "backgroundColor": "transparent",
       "fillStyle": "solid",
       "strokeWidth": 1,
@@ -400,13 +400,13 @@
       "link": null,
       "locked": false,
       "text": "HTTP REST Server (cpp-httplib)\n/insert  /search  /benchmark  /hnsw-info\n/doc/insert  /doc/search  /doc/ask  /stats",
-      "fontSize": 15,
-      "fontFamily": 1,
+      "fontSize": 15.5,
+      "fontFamily": 2,
       "textAlign": "center",
       "verticalAlign": "middle",
       "containerId": "api_srv",
       "originalText": "HTTP REST Server (cpp-httplib)\n/insert  /search  /benchmark  /hnsw-info\n/doc/insert  /doc/search  /doc/ask  /stats",
-      "lineHeight": 1.25
+      "lineHeight": 1.32
     },
     {
       "id": "idx_hnsw",
@@ -450,7 +450,7 @@
       "width": 120,
       "height": 58.5,
       "angle": 0,
-      "strokeColor": "#1e1e1e",
+      "strokeColor": "#0f172a",
       "backgroundColor": "transparent",
       "fillStyle": "solid",
       "strokeWidth": 1,
@@ -469,13 +469,13 @@
       "link": null,
       "locked": false,
       "text": "HNSW\nMultilayer\nGraph Index",
-      "fontSize": 15,
-      "fontFamily": 1,
+      "fontSize": 15.5,
+      "fontFamily": 2,
       "textAlign": "center",
       "verticalAlign": "middle",
       "containerId": "idx_hnsw",
       "originalText": "HNSW\nMultilayer\nGraph Index",
-      "lineHeight": 1.25
+      "lineHeight": 1.32
     },
     {
       "id": "idx_kd",
@@ -519,7 +519,7 @@
       "width": 120,
       "height": 58.5,
       "angle": 0,
-      "strokeColor": "#1e1e1e",
+      "strokeColor": "#0f172a",
       "backgroundColor": "transparent",
       "fillStyle": "solid",
       "strokeWidth": 1,
@@ -538,13 +538,13 @@
       "link": null,
       "locked": false,
       "text": "KD-Tree\nSpatial\nPartitioning",
-      "fontSize": 15,
-      "fontFamily": 1,
+      "fontSize": 15.5,
+      "fontFamily": 2,
       "textAlign": "center",
       "verticalAlign": "middle",
       "containerId": "idx_kd",
       "originalText": "KD-Tree\nSpatial\nPartitioning",
-      "lineHeight": 1.25
+      "lineHeight": 1.32
     },
     {
       "id": "idx_bf",
@@ -588,7 +588,7 @@
       "width": 120,
       "height": 58.5,
       "angle": 0,
-      "strokeColor": "#1e1e1e",
+      "strokeColor": "#0f172a",
       "backgroundColor": "transparent",
       "fillStyle": "solid",
       "strokeWidth": 1,
@@ -607,13 +607,13 @@
       "link": null,
       "locked": false,
       "text": "Brute-Force\nExact ANN\nBaseline",
-      "fontSize": 15,
-      "fontFamily": 1,
+      "fontSize": 15.5,
+      "fontFamily": 2,
       "textAlign": "center",
       "verticalAlign": "middle",
       "containerId": "idx_bf",
       "originalText": "Brute-Force\nExact ANN\nBaseline",
-      "lineHeight": 1.25
+      "lineHeight": 1.32
     },
     {
       "id": "rag_pipe",
@@ -657,7 +657,7 @@
       "width": 195,
       "height": 58.5,
       "angle": 0,
-      "strokeColor": "#1e1e1e",
+      "strokeColor": "#0f172a",
       "backgroundColor": "transparent",
       "fillStyle": "solid",
       "strokeWidth": 1,
@@ -676,13 +676,13 @@
       "link": null,
       "locked": false,
       "text": "Local RAG Pipeline\nChunking, Top-K\nPrompt Assembly",
-      "fontSize": 15,
-      "fontFamily": 1,
+      "fontSize": 15.5,
+      "fontFamily": 2,
       "textAlign": "center",
       "verticalAlign": "middle",
       "containerId": "rag_pipe",
       "originalText": "Local RAG Pipeline\nChunking, Top-K\nPrompt Assembly",
-      "lineHeight": 1.25
+      "lineHeight": 1.32
     },
     {
       "id": "vec_store",
@@ -726,7 +726,7 @@
       "width": 195,
       "height": 58.5,
       "angle": 0,
-      "strokeColor": "#1e1e1e",
+      "strokeColor": "#0f172a",
       "backgroundColor": "transparent",
       "fillStyle": "solid",
       "strokeWidth": 1,
@@ -745,13 +745,13 @@
       "link": null,
       "locked": false,
       "text": "In-Memory Store\nFloat Vectors,\nDocuments & PCA",
-      "fontSize": 15,
-      "fontFamily": 1,
+      "fontSize": 15.5,
+      "fontFamily": 2,
       "textAlign": "center",
       "verticalAlign": "middle",
       "containerId": "vec_store",
       "originalText": "In-Memory Store\nFloat Vectors,\nDocuments & PCA",
-      "lineHeight": 1.25
+      "lineHeight": 1.32
     },
     {
       "id": "bench",
@@ -795,7 +795,7 @@
       "width": 440,
       "height": 39,
       "angle": 0,
-      "strokeColor": "#1e1e1e",
+      "strokeColor": "#0f172a",
       "backgroundColor": "transparent",
       "fillStyle": "solid",
       "strokeWidth": 1,
@@ -814,13 +814,13 @@
       "link": null,
       "locked": false,
       "text": "Distance Metrics & Benchmark Harness\nCosine / Euclidean Latency & Recall Evaluation",
-      "fontSize": 15,
-      "fontFamily": 1,
+      "fontSize": 15.5,
+      "fontFamily": 2,
       "textAlign": "center",
       "verticalAlign": "middle",
       "containerId": "bench",
       "originalText": "Distance Metrics & Benchmark Harness\nCosine / Euclidean Latency & Recall Evaluation",
-      "lineHeight": 1.25
+      "lineHeight": 1.32
     },
     {
       "id": "z_ext",
@@ -878,8 +878,8 @@
       "link": null,
       "locked": false,
       "text": "Local External Runtime",
-      "fontSize": 15,
-      "fontFamily": 1,
+      "fontSize": 15.5,
+      "fontFamily": 2,
       "textAlign": "left",
       "verticalAlign": "top",
       "containerId": null,
@@ -928,7 +928,7 @@
       "width": 180,
       "height": 58.5,
       "angle": 0,
-      "strokeColor": "#1e1e1e",
+      "strokeColor": "#0f172a",
       "backgroundColor": "transparent",
       "fillStyle": "solid",
       "strokeWidth": 1,
@@ -947,13 +947,13 @@
       "link": null,
       "locked": false,
       "text": "Ollama Embeddings\nnomic-embed-text\nLocal HTTP API",
-      "fontSize": 15,
-      "fontFamily": 1,
+      "fontSize": 15.5,
+      "fontFamily": 2,
       "textAlign": "center",
       "verticalAlign": "middle",
       "containerId": "ol_emb",
       "originalText": "Ollama Embeddings\nnomic-embed-text\nLocal HTTP API",
-      "lineHeight": 1.25
+      "lineHeight": 1.32
     },
     {
       "id": "ol_llm",
@@ -997,7 +997,7 @@
       "width": 180,
       "height": 58.5,
       "angle": 0,
-      "strokeColor": "#1e1e1e",
+      "strokeColor": "#0f172a",
       "backgroundColor": "transparent",
       "fillStyle": "solid",
       "strokeWidth": 1,
@@ -1016,13 +1016,13 @@
       "link": null,
       "locked": false,
       "text": "Ollama LLM\nllama3.2\nRAG Generation",
-      "fontSize": 15,
-      "fontFamily": 1,
+      "fontSize": 15.5,
+      "fontFamily": 2,
       "textAlign": "center",
       "verticalAlign": "middle",
       "containerId": "ol_llm",
       "originalText": "Ollama LLM\nllama3.2\nRAG Generation",
-      "lineHeight": 1.25
+      "lineHeight": 1.32
     },
     {
       "id": "a1",
@@ -1098,13 +1098,13 @@
       "link": null,
       "locked": false,
       "text": "REST / JSON",
-      "fontSize": 13,
-      "fontFamily": 1,
+      "fontSize": 13.5,
+      "fontFamily": 3,
       "textAlign": "center",
       "verticalAlign": "middle",
       "containerId": "a1",
       "originalText": "REST / JSON",
-      "lineHeight": 1.25
+      "lineHeight": 1.2
     },
     {
       "id": "a2",
@@ -1390,21 +1390,21 @@
       "link": null,
       "locked": false,
       "text": "Embed",
-      "fontSize": 13,
-      "fontFamily": 1,
+      "fontSize": 13.5,
+      "fontFamily": 3,
       "textAlign": "center",
       "verticalAlign": "middle",
       "containerId": "a7",
       "originalText": "Embed",
-      "lineHeight": 1.25
+      "lineHeight": 1.2
     },
     {
       "id": "a8",
       "type": "arrow",
       "x": 585,
-      "y": 515,
+      "y": 485,
       "width": 350,
-      "height": -85,
+      "height": -45,
       "angle": 0,
       "strokeColor": "#d97706",
       "backgroundColor": "transparent",
@@ -1435,8 +1435,12 @@
           0
         ],
         [
+          15,
+          -45
+        ],
+        [
           350,
-          -85
+          -45
         ]
       ],
       "lastCommittedPoint": null,
@@ -1448,8 +1452,8 @@
     {
       "id": "a8_lbl",
       "type": "text",
-      "x": 705.4,
-      "y": 462.1,
+      "x": 710,
+      "y": 432,
       "width": 109.2,
       "height": 16.900000000000002,
       "angle": 0,
@@ -1472,19 +1476,19 @@
       "link": null,
       "locked": false,
       "text": "Context prompt",
-      "fontSize": 13,
-      "fontFamily": 1,
+      "fontSize": 13.5,
+      "fontFamily": 3,
       "textAlign": "center",
       "verticalAlign": "middle",
       "containerId": "a8",
       "originalText": "Context prompt",
-      "lineHeight": 1.25
+      "lineHeight": 1.2
     }
   ],
   "appState": {
     "gridSize": 20,
     "viewBackgroundColor": "#ffffff",
-    "currentItemFontFamily": 1
+    "currentItemFontFamily": 2
   },
   "files": {}
 }

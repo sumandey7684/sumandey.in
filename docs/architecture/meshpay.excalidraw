@@ -11,7 +11,7 @@
       "width": 528.9599999999999,
       "height": 31.200000000000003,
       "angle": 0,
-      "strokeColor": "#1e1e1e",
+      "strokeColor": "#0f172a",
       "backgroundColor": "transparent",
       "fillStyle": "solid",
       "strokeWidth": 2,
@@ -30,13 +30,13 @@
       "link": null,
       "locked": false,
       "text": "MeshPay - Verified System Architecture",
-      "fontSize": 24,
-      "fontFamily": 1,
+      "fontSize": 26,
+      "fontFamily": 2,
       "textAlign": "left",
       "verticalAlign": "top",
       "containerId": null,
       "originalText": "MeshPay - Verified System Architecture",
-      "lineHeight": 1.25
+      "lineHeight": 1.2
     },
     {
       "id": "t_sub",
@@ -46,7 +46,7 @@
       "width": 809.0999999999999,
       "height": 19.5,
       "angle": 0,
-      "strokeColor": "#555555",
+      "strokeColor": "#475569",
       "backgroundColor": "transparent",
       "fillStyle": "solid",
       "strokeWidth": 2,
@@ -65,13 +65,13 @@
       "link": null,
       "locked": false,
       "text": "Single-JVM Spring Boot 3.3.5 demo with RSA-OAEP + AES-256-GCM relay and idempotent settlement",
-      "fontSize": 15,
-      "fontFamily": 1,
+      "fontSize": 15.5,
+      "fontFamily": 2,
       "textAlign": "left",
       "verticalAlign": "top",
       "containerId": null,
       "originalText": "Single-JVM Spring Boot 3.3.5 demo with RSA-OAEP + AES-256-GCM relay and idempotent settlement",
-      "lineHeight": 1.25
+      "lineHeight": 1.3
     },
     {
       "id": "z_ui",
@@ -129,8 +129,8 @@
       "link": null,
       "locked": false,
       "text": "Web Dashboard",
-      "fontSize": 15,
-      "fontFamily": 1,
+      "fontSize": 15.5,
+      "fontFamily": 2,
       "textAlign": "left",
       "verticalAlign": "top",
       "containerId": null,
@@ -179,7 +179,7 @@
       "width": 170,
       "height": 58.5,
       "angle": 0,
-      "strokeColor": "#1e1e1e",
+      "strokeColor": "#0f172a",
       "backgroundColor": "transparent",
       "fillStyle": "solid",
       "strokeWidth": 1,
@@ -198,13 +198,13 @@
       "link": null,
       "locked": false,
       "text": "Thymeleaf UI\ndashboard.html\nInject, Relay, Settle",
-      "fontSize": 15,
-      "fontFamily": 1,
+      "fontSize": 15.5,
+      "fontFamily": 2,
       "textAlign": "center",
       "verticalAlign": "middle",
       "containerId": "ui_dash",
       "originalText": "Thymeleaf UI\ndashboard.html\nInject, Relay, Settle",
-      "lineHeight": 1.25
+      "lineHeight": 1.32
     },
     {
       "id": "ctrl",
@@ -248,7 +248,7 @@
       "width": 170,
       "height": 58.5,
       "angle": 0,
-      "strokeColor": "#1e1e1e",
+      "strokeColor": "#0f172a",
       "backgroundColor": "transparent",
       "fillStyle": "solid",
       "strokeWidth": 1,
@@ -267,13 +267,13 @@
       "link": null,
       "locked": false,
       "text": "Controllers\nDashboardController\nApiController",
-      "fontSize": 15,
-      "fontFamily": 1,
+      "fontSize": 15.5,
+      "fontFamily": 2,
       "textAlign": "center",
       "verticalAlign": "middle",
       "containerId": "ctrl",
       "originalText": "Controllers\nDashboardController\nApiController",
-      "lineHeight": 1.25
+      "lineHeight": 1.32
     },
     {
       "id": "z_app",
@@ -331,8 +331,8 @@
       "link": null,
       "locked": false,
       "text": "Spring Boot Single-JVM Backend (Java 17)",
-      "fontSize": 15,
-      "fontFamily": 1,
+      "fontSize": 15.5,
+      "fontFamily": 2,
       "textAlign": "left",
       "verticalAlign": "top",
       "containerId": null,
@@ -381,7 +381,7 @@
       "width": 220,
       "height": 58.5,
       "angle": 0,
-      "strokeColor": "#1e1e1e",
+      "strokeColor": "#0f172a",
       "backgroundColor": "transparent",
       "fillStyle": "solid",
       "strokeWidth": 1,
@@ -400,13 +400,13 @@
       "link": null,
       "locked": false,
       "text": "HybridCryptoService\nRSA-OAEP + AES-256-GCM\nServerKeyHolder",
-      "fontSize": 15,
-      "fontFamily": 1,
+      "fontSize": 15.5,
+      "fontFamily": 3,
       "textAlign": "center",
       "verticalAlign": "middle",
       "containerId": "crypto",
       "originalText": "HybridCryptoService\nRSA-OAEP + AES-256-GCM\nServerKeyHolder",
-      "lineHeight": 1.25
+      "lineHeight": 1.32
     },
     {
       "id": "mesh",
@@ -450,7 +450,7 @@
       "width": 220,
       "height": 58.5,
       "angle": 0,
-      "strokeColor": "#1e1e1e",
+      "strokeColor": "#0f172a",
       "backgroundColor": "transparent",
       "fillStyle": "solid",
       "strokeWidth": 1,
@@ -469,13 +469,13 @@
       "link": null,
       "locked": false,
       "text": "MeshSimulatorService\nVirtualDevice Relays\n(packetId, ttl, createdAt)",
-      "fontSize": 15,
-      "fontFamily": 1,
+      "fontSize": 15.5,
+      "fontFamily": 2,
       "textAlign": "center",
       "verticalAlign": "middle",
       "containerId": "mesh",
       "originalText": "MeshSimulatorService\nVirtualDevice Relays\n(packetId, ttl, createdAt)",
-      "lineHeight": 1.25
+      "lineHeight": 1.32
     },
     {
       "id": "bridge",
@@ -519,7 +519,7 @@
       "width": 220,
       "height": 58.5,
       "angle": 0,
-      "strokeColor": "#1e1e1e",
+      "strokeColor": "#0f172a",
       "backgroundColor": "transparent",
       "fillStyle": "solid",
       "strokeWidth": 1,
@@ -538,13 +538,13 @@
       "link": null,
       "locked": false,
       "text": "BridgeIngestionService\nReceives Deferred\nCiphertext Packets",
-      "fontSize": 15,
-      "fontFamily": 1,
+      "fontSize": 15.5,
+      "fontFamily": 2,
       "textAlign": "center",
       "verticalAlign": "middle",
       "containerId": "bridge",
       "originalText": "BridgeIngestionService\nReceives Deferred\nCiphertext Packets",
-      "lineHeight": 1.25
+      "lineHeight": 1.32
     },
     {
       "id": "idemp",
@@ -588,7 +588,7 @@
       "width": 220,
       "height": 58.5,
       "angle": 0,
-      "strokeColor": "#1e1e1e",
+      "strokeColor": "#0f172a",
       "backgroundColor": "transparent",
       "fillStyle": "solid",
       "strokeWidth": 1,
@@ -607,13 +607,13 @@
       "link": null,
       "locked": false,
       "text": "IdempotencyService\nConcurrentHashMap\nSHA-256(ciphertext)",
-      "fontSize": 15,
-      "fontFamily": 1,
+      "fontSize": 15.5,
+      "fontFamily": 3,
       "textAlign": "center",
       "verticalAlign": "middle",
       "containerId": "idemp",
       "originalText": "IdempotencyService\nConcurrentHashMap\nSHA-256(ciphertext)",
-      "lineHeight": 1.25
+      "lineHeight": 1.32
     },
     {
       "id": "settle",
@@ -657,7 +657,7 @@
       "width": 490,
       "height": 58.5,
       "angle": 0,
-      "strokeColor": "#1e1e1e",
+      "strokeColor": "#0f172a",
       "backgroundColor": "transparent",
       "fillStyle": "solid",
       "strokeWidth": 1,
@@ -676,13 +676,13 @@
       "link": null,
       "locked": false,
       "text": "SettlementService\nDecrypts AES-GCM (INVALID if tampered)\nDebits Payer & Credits Payee Atomically",
-      "fontSize": 15,
-      "fontFamily": 1,
+      "fontSize": 15.5,
+      "fontFamily": 2,
       "textAlign": "center",
       "verticalAlign": "middle",
       "containerId": "settle",
       "originalText": "SettlementService\nDecrypts AES-GCM (INVALID if tampered)\nDebits Payer & Credits Payee Atomically",
-      "lineHeight": 1.25
+      "lineHeight": 1.32
     },
     {
       "id": "z_db",
@@ -740,8 +740,8 @@
       "link": null,
       "locked": false,
       "text": "In-Memory Data",
-      "fontSize": 15,
-      "fontFamily": 1,
+      "fontSize": 15.5,
+      "fontFamily": 2,
       "textAlign": "left",
       "verticalAlign": "top",
       "containerId": null,
@@ -790,7 +790,7 @@
       "width": 170,
       "height": 58.5,
       "angle": 0,
-      "strokeColor": "#1e1e1e",
+      "strokeColor": "#0f172a",
       "backgroundColor": "transparent",
       "fillStyle": "solid",
       "strokeWidth": 1,
@@ -809,13 +809,13 @@
       "link": null,
       "locked": false,
       "text": "H2 Database\nAccountRepository\nSeeded VPA Balances",
-      "fontSize": 15,
-      "fontFamily": 1,
+      "fontSize": 15.5,
+      "fontFamily": 2,
       "textAlign": "center",
       "verticalAlign": "middle",
       "containerId": "h2_acc",
       "originalText": "H2 Database\nAccountRepository\nSeeded VPA Balances",
-      "lineHeight": 1.25
+      "lineHeight": 1.32
     },
     {
       "id": "h2_tx",
@@ -859,7 +859,7 @@
       "width": 170,
       "height": 58.5,
       "angle": 0,
-      "strokeColor": "#1e1e1e",
+      "strokeColor": "#0f172a",
       "backgroundColor": "transparent",
       "fillStyle": "solid",
       "strokeWidth": 1,
@@ -878,13 +878,13 @@
       "link": null,
       "locked": false,
       "text": "H2 Database\nTransactionRepository\nSETTLED / DROPPED",
-      "fontSize": 15,
-      "fontFamily": 1,
+      "fontSize": 15.5,
+      "fontFamily": 2,
       "textAlign": "center",
       "verticalAlign": "middle",
       "containerId": "h2_tx",
       "originalText": "H2 Database\nTransactionRepository\nSETTLED / DROPPED",
-      "lineHeight": 1.25
+      "lineHeight": 1.32
     },
     {
       "id": "a1",
@@ -1002,13 +1002,13 @@
       "link": null,
       "locked": false,
       "text": "Inject",
-      "fontSize": 13,
-      "fontFamily": 1,
+      "fontSize": 13.5,
+      "fontFamily": 3,
       "textAlign": "center",
       "verticalAlign": "middle",
       "containerId": "a2",
       "originalText": "Inject",
-      "lineHeight": 1.25
+      "lineHeight": 1.2
     },
     {
       "id": "a3",
@@ -1126,13 +1126,13 @@
       "link": null,
       "locked": false,
       "text": "Upload",
-      "fontSize": 13,
-      "fontFamily": 1,
+      "fontSize": 13.5,
+      "fontFamily": 3,
       "textAlign": "center",
       "verticalAlign": "middle",
       "containerId": "a4",
       "originalText": "Upload",
-      "lineHeight": 1.25
+      "lineHeight": 1.2
     },
     {
       "id": "a5",
@@ -1250,13 +1250,13 @@
       "link": null,
       "locked": false,
       "text": "Unique hash",
-      "fontSize": 13,
-      "fontFamily": 1,
+      "fontSize": 13.5,
+      "fontFamily": 3,
       "textAlign": "center",
       "verticalAlign": "middle",
       "containerId": "a6",
       "originalText": "Unique hash",
-      "lineHeight": 1.25
+      "lineHeight": 1.2
     },
     {
       "id": "a7",
@@ -1346,7 +1346,7 @@
   "appState": {
     "gridSize": 20,
     "viewBackgroundColor": "#ffffff",
-    "currentItemFontFamily": 1
+    "currentItemFontFamily": 2
   },
   "files": {}
 }

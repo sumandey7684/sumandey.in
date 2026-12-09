@@ -11,7 +11,7 @@
       "width": 654.24,
       "height": 31.200000000000003,
       "angle": 0,
-      "strokeColor": "#1e1e1e",
+      "strokeColor": "#0f172a",
       "backgroundColor": "transparent",
       "fillStyle": "solid",
       "strokeWidth": 2,
@@ -30,13 +30,13 @@
       "link": null,
       "locked": false,
       "text": "ChatWrapped - Verified Client-Side Architecture",
-      "fontSize": 24,
-      "fontFamily": 1,
+      "fontSize": 26,
+      "fontFamily": 2,
       "textAlign": "left",
       "verticalAlign": "top",
       "containerId": null,
       "originalText": "ChatWrapped - Verified Client-Side Architecture",
-      "lineHeight": 1.25
+      "lineHeight": 1.2
     },
     {
       "id": "t_sub",
@@ -46,7 +46,7 @@
       "width": 878.6999999999999,
       "height": 19.5,
       "angle": 0,
-      "strokeColor": "#555555",
+      "strokeColor": "#475569",
       "backgroundColor": "transparent",
       "fillStyle": "solid",
       "strokeWidth": 2,
@@ -65,13 +65,13 @@
       "link": null,
       "locked": false,
       "text": "Local browser-only React 18 + Vite WhatsApp log parser and analytics visualizer (zero server uploads)",
-      "fontSize": 15,
-      "fontFamily": 1,
+      "fontSize": 15.5,
+      "fontFamily": 2,
       "textAlign": "left",
       "verticalAlign": "top",
       "containerId": null,
       "originalText": "Local browser-only React 18 + Vite WhatsApp log parser and analytics visualizer (zero server uploads)",
-      "lineHeight": 1.25
+      "lineHeight": 1.3
     },
     {
       "id": "z_in",
@@ -129,8 +129,8 @@
       "link": null,
       "locked": false,
       "text": "Local File Input",
-      "fontSize": 15,
-      "fontFamily": 1,
+      "fontSize": 15.5,
+      "fontFamily": 2,
       "textAlign": "left",
       "verticalAlign": "top",
       "containerId": null,
@@ -179,7 +179,7 @@
       "width": 200,
       "height": 78,
       "angle": 0,
-      "strokeColor": "#1e1e1e",
+      "strokeColor": "#0f172a",
       "backgroundColor": "transparent",
       "fillStyle": "solid",
       "strokeWidth": 1,
@@ -198,13 +198,13 @@
       "link": null,
       "locked": false,
       "text": "FileUpload.tsx\nWhatsApp Export\n(.txt or .zip)\nStays in Browser",
-      "fontSize": 15,
-      "fontFamily": 1,
+      "fontSize": 14.5,
+      "fontFamily": 2,
       "textAlign": "center",
       "verticalAlign": "middle",
       "containerId": "in_file",
       "originalText": "FileUpload.tsx\nWhatsApp Export\n(.txt or .zip)\nStays in Browser",
-      "lineHeight": 1.25
+      "lineHeight": 1.32
     },
     {
       "id": "in_zip",
@@ -248,7 +248,7 @@
       "width": 200,
       "height": 58.5,
       "angle": 0,
-      "strokeColor": "#1e1e1e",
+      "strokeColor": "#0f172a",
       "backgroundColor": "transparent",
       "fillStyle": "solid",
       "strokeWidth": 1,
@@ -267,13 +267,13 @@
       "link": null,
       "locked": false,
       "text": "JSZip Extraction\nReads chat .txt\nin Memory",
-      "fontSize": 15,
-      "fontFamily": 1,
+      "fontSize": 15.5,
+      "fontFamily": 2,
       "textAlign": "center",
       "verticalAlign": "middle",
       "containerId": "in_zip",
       "originalText": "JSZip Extraction\nReads chat .txt\nin Memory",
-      "lineHeight": 1.25
+      "lineHeight": 1.32
     },
     {
       "id": "z_prs",
@@ -331,8 +331,8 @@
       "link": null,
       "locked": false,
       "text": "Client Parsing & Aggregation",
-      "fontSize": 15,
-      "fontFamily": 1,
+      "fontSize": 15.5,
+      "fontFamily": 2,
       "textAlign": "left",
       "verticalAlign": "top",
       "containerId": null,
@@ -381,7 +381,7 @@
       "width": 280,
       "height": 78,
       "angle": 0,
-      "strokeColor": "#1e1e1e",
+      "strokeColor": "#0f172a",
       "backgroundColor": "transparent",
       "fillStyle": "solid",
       "strokeWidth": 1,
@@ -400,13 +400,13 @@
       "link": null,
       "locked": false,
       "text": "utils/parser.ts\nCustom Regex Parser\nTimestamps, Senders,\nMessage Bodies",
-      "fontSize": 15,
-      "fontFamily": 1,
+      "fontSize": 14.5,
+      "fontFamily": 2,
       "textAlign": "center",
       "verticalAlign": "middle",
       "containerId": "prs_rx",
       "originalText": "utils/parser.ts\nCustom Regex Parser\nTimestamps, Senders,\nMessage Bodies",
-      "lineHeight": 1.25
+      "lineHeight": 1.32
     },
     {
       "id": "prs_ag",
@@ -450,7 +450,7 @@
       "width": 280,
       "height": 78,
       "angle": 0,
-      "strokeColor": "#1e1e1e",
+      "strokeColor": "#0f172a",
       "backgroundColor": "transparent",
       "fillStyle": "solid",
       "strokeWidth": 1,
@@ -469,13 +469,13 @@
       "link": null,
       "locked": false,
       "text": "In-Memory Analytics\nLeaderboards, Peak Hours,\nResponse Delays (Ghost),\nWord Frequencies",
-      "fontSize": 15,
-      "fontFamily": 1,
+      "fontSize": 14.5,
+      "fontFamily": 2,
       "textAlign": "center",
       "verticalAlign": "middle",
       "containerId": "prs_ag",
       "originalText": "In-Memory Analytics\nLeaderboards, Peak Hours,\nResponse Delays (Ghost),\nWord Frequencies",
-      "lineHeight": 1.25
+      "lineHeight": 1.32
     },
     {
       "id": "z_ui",
@@ -533,8 +533,8 @@
       "link": null,
       "locked": false,
       "text": "Interactive Views & Export (App.tsx)",
-      "fontSize": 15,
-      "fontFamily": 1,
+      "fontSize": 15.5,
+      "fontFamily": 2,
       "textAlign": "left",
       "verticalAlign": "top",
       "containerId": null,
@@ -583,7 +583,7 @@
       "width": 325,
       "height": 58.5,
       "angle": 0,
-      "strokeColor": "#1e1e1e",
+      "strokeColor": "#0f172a",
       "backgroundColor": "transparent",
       "fillStyle": "solid",
       "strokeWidth": 1,
@@ -602,13 +602,13 @@
       "link": null,
       "locked": false,
       "text": "Dashboard.tsx & StatCard.tsx\nActivityChart (Recharts) +\nHourlyHeatmap",
-      "fontSize": 15,
-      "fontFamily": 1,
+      "fontSize": 15.5,
+      "fontFamily": 2,
       "textAlign": "center",
       "verticalAlign": "middle",
       "containerId": "v_dash",
       "originalText": "Dashboard.tsx & StatCard.tsx\nActivityChart (Recharts) +\nHourlyHeatmap",
-      "lineHeight": 1.25
+      "lineHeight": 1.32
     },
     {
       "id": "v_str",
@@ -652,7 +652,7 @@
       "width": 325,
       "height": 58.5,
       "angle": 0,
-      "strokeColor": "#1e1e1e",
+      "strokeColor": "#0f172a",
       "backgroundColor": "transparent",
       "fillStyle": "solid",
       "strokeWidth": 1,
@@ -671,13 +671,13 @@
       "link": null,
       "locked": false,
       "text": "StoryView.tsx &\nComparisonView.tsx +\nWordSearch.tsx",
-      "fontSize": 15,
-      "fontFamily": 1,
+      "fontSize": 15.5,
+      "fontFamily": 3,
       "textAlign": "center",
       "verticalAlign": "middle",
       "containerId": "v_str",
       "originalText": "StoryView.tsx &\nComparisonView.tsx +\nWordSearch.tsx",
-      "lineHeight": 1.25
+      "lineHeight": 1.32
     },
     {
       "id": "v_exp",
@@ -721,7 +721,7 @@
       "width": 325,
       "height": 58.5,
       "angle": 0,
-      "strokeColor": "#1e1e1e",
+      "strokeColor": "#0f172a",
       "backgroundColor": "transparent",
       "fillStyle": "solid",
       "strokeWidth": 1,
@@ -740,13 +740,13 @@
       "link": null,
       "locked": false,
       "text": "Shareable Card Export\nhtml2canvas Client-Side\nImage Capture",
-      "fontSize": 15,
-      "fontFamily": 1,
+      "fontSize": 15.5,
+      "fontFamily": 2,
       "textAlign": "center",
       "verticalAlign": "middle",
       "containerId": "v_exp",
       "originalText": "Shareable Card Export\nhtml2canvas Client-Side\nImage Capture",
-      "lineHeight": 1.25
+      "lineHeight": 1.32
     },
     {
       "id": "a1",
@@ -822,13 +822,13 @@
       "link": null,
       "locked": false,
       "text": ".zip",
-      "fontSize": 13,
-      "fontFamily": 1,
+      "fontSize": 13.5,
+      "fontFamily": 3,
       "textAlign": "center",
       "verticalAlign": "middle",
       "containerId": "a1",
       "originalText": ".zip",
-      "lineHeight": 1.25
+      "lineHeight": 1.2
     },
     {
       "id": "a2",
@@ -904,13 +904,13 @@
       "link": null,
       "locked": false,
       "text": ".txt",
-      "fontSize": 13,
-      "fontFamily": 1,
+      "fontSize": 13.5,
+      "fontFamily": 3,
       "textAlign": "center",
       "verticalAlign": "middle",
       "containerId": "a2",
       "originalText": ".txt",
-      "lineHeight": 1.25
+      "lineHeight": 1.2
     },
     {
       "id": "a3",
@@ -1126,7 +1126,7 @@
   "appState": {
     "gridSize": 20,
     "viewBackgroundColor": "#ffffff",
-    "currentItemFontFamily": 1
+    "currentItemFontFamily": 2
   },
   "files": {}
 }

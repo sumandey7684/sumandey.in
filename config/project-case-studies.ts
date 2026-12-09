@@ -89,8 +89,40 @@ export const projectCaseStudiesConfig: ProjectCaseStudiesMap = {
       caption:
         "Single-binary C++17 vector engine (main.cpp + httplib.h), browser UI, and local Ollama RAG runtime.",
     },
-    architectureExplanation:
-      "AstraDB runs as a single C++17 process (main.cpp with cpp-httplib) exposing REST endpoints for vector insertion, search, benchmarking, and document RAG. It maintains in-memory HNSW, KD-Tree, and brute-force indices alongside PCA projections, serves a local index.html UI, and calls a local Ollama runtime for nomic-embed-text embeddings and llama3.2 generation.",
+    architectureOverview: {
+      paragraphs: [
+        "AstraDB is a C++17 vector search engine built around a single-binary local execution model. Its core system combines main.cpp and the header-only cpp-httplib server to expose REST endpoints for vector ingestion, nearest-neighbor search, benchmarking, and document retrieval.",
+        "The system supports approximate and exact similarity queries through custom HNSW multilayer graph, KD-Tree, and brute-force indexing engines backed by in-memory vector storage and PCA projection. Incoming requests route through the embedded HTTP server directly to the selected index and evaluation harness.",
+        "For local retrieval-augmented generation, it integrates with an external Ollama runtime over HTTP, using nomic-embed-text for text embeddings and llama3.2 for grounded response generation.",
+      ],
+      coreComponents: [
+        {
+          category: "Application Layer",
+          summary:
+            "Single-process C++17 REST server in main.cpp powered by httplib.h, handling vector, benchmark, and document API routes.",
+        },
+        {
+          category: "Processing Layer",
+          summary:
+            "Internal HNSW, KD-Tree, and brute-force ANN search algorithms, cosine/Euclidean distance metrics, PCA dimensionality reduction, and the local RAG prompt pipeline.",
+        },
+        {
+          category: "Data Layer",
+          summary:
+            "In-memory storage holding float vectors, indexed graph and tree structures, document chunks, and projection coordinates.",
+        },
+        {
+          category: "Integration Layer",
+          summary:
+            "External local Ollama HTTP runtime supplying nomic-embed-text embeddings and llama3.2 text generation.",
+        },
+        {
+          category: "Presentation Layer",
+          summary:
+            "Bundled index.html browser interface for running searches, benchmarks, RAG queries, and interactive 2D/3D vector inspection.",
+        },
+      ],
+    },
     techStack: ["C++17", "cpp-httplib", "Ollama", "HTML"],
     features: [
       {
@@ -143,8 +175,34 @@ export const projectCaseStudiesConfig: ProjectCaseStudiesMap = {
       caption:
         "Single-JVM Spring Boot 3.3.5 payment mesh with hybrid RSA-OAEP and AES-256-GCM relay and H2 settlement.",
     },
-    architectureExplanation:
-      "MeshPay is a single-JVM Spring Boot 3.3.5 application with a Thymeleaf dashboard and REST controllers. Payments are encrypted via HybridCryptoService (RSA-OAEP + AES-256-GCM), relayed across VirtualDevice instances in MeshSimulatorService, ingested by BridgeIngestionService, deduplicated by SHA-256(ciphertext) in IdempotencyService, and settled atomically into in-memory H2 repositories.",
+    architectureOverview: {
+      paragraphs: [
+        "MeshPay is a Java 17 Spring Boot 3.3.5 payment simulation built around a single-JVM execution model. Its core system uses UpiMeshApplication, REST and MVC controllers, and modular Spring services to simulate offline peer-to-peer payment routing and deferred settlement.",
+        "The system supports confidential packet relay, replay prevention, and atomic ledger settlement through HybridCryptoService (RSA-OAEP and AES-256-GCM), MeshSimulatorService, and IdempotencyService. Encrypted packets hop across simulated VirtualDevice nodes before BridgeIngestionService validates SHA-256 ciphertext hashes and forwards unique payloads to SettlementService.",
+      ],
+      coreComponents: [
+        {
+          category: "Application Layer",
+          summary:
+            "Spring Boot 3.3.5 entry point (UpiMeshApplication) with ApiController, DashboardController, and AppConfig exposing simulation and status endpoints.",
+        },
+        {
+          category: "Processing Layer",
+          summary:
+            "Internal services including HybridCryptoService, ServerKeyHolder, MeshSimulatorService, VirtualDevice, BridgeIngestionService, IdempotencyService, and SettlementService.",
+        },
+        {
+          category: "Data Layer",
+          summary:
+            "In-memory H2 database accessed via AccountRepository and TransactionRepository, paired with an in-process ConcurrentHashMap tracking settled ciphertext hashes.",
+        },
+        {
+          category: "Presentation Layer",
+          summary:
+            "Server-rendered Thymeleaf interface (dashboard.html) for injecting transactions, stepping mesh relays, and inspecting settlement state.",
+        },
+      ],
+    },
     techStack: ["Java 17", "Spring Boot", "H2 Database", "HTML", "JUnit"],
     features: [
       {
@@ -198,8 +256,35 @@ export const projectCaseStudiesConfig: ProjectCaseStudiesMap = {
       caption:
         "Implemented C++17 DPI Engine v2.0 and FastAPI runner alongside the unintegrated Phase 3 React dashboard shell.",
     },
-    architectureExplanation:
-      "DeepTrace separates packet inspection from API orchestration: a FastAPI backend (/analyses, /rules, /health) invokes the stdlib-only C++17 DPI Engine v2.0 (dpi_mt.cpp) as a subprocess to parse PCAP files, shard 5-tuple flows across FastPath workers, extract TLS SNI and HTTP Host headers, apply blocking rules, and emit filtered PCAP and text reports. The React 18 Vite dashboard is currently a Phase 3 fixture-only shell not yet wired to the API.",
+    architectureOverview: {
+      paragraphs: [
+        "DeepTrace is a C++17 and Python network inspection system built around an offline multi-threaded packet processing engine managed by a FastAPI service. Its core system pairs a stdlib-only C++17 DPI binary with FastAPI routers and subprocess orchestration to analyze PCAP captures without decrypting TLS traffic.",
+        "The system supports passive protocol classification and rule-based traffic filtering through PCAP parsing, 5-tuple flow sharding across ThreadSafeQueue workers, TLS Client Hello SNI extraction, and HTTP Host inspection. The FastAPI backend executes the compiled binary via engine_runner.py and parses generated output artifacts into structured JSON responses.",
+        "For local visual exploration, the repository includes a separate React 18 and Vite frontend shell that currently runs on static fixture data (frontend/src/lib/fixtures.ts) and is not yet wired to the FastAPI backend.",
+      ],
+      coreComponents: [
+        {
+          category: "Application Layer",
+          summary:
+            "FastAPI service (backend/app/main.py) with Pydantic models and /analyses, /rules, and /health routers coordinating inspection runs.",
+        },
+        {
+          category: "Processing Layer",
+          summary:
+            "Internal C++17 DPI Engine v2.0 (dpi_mt.cpp, packet_parser.cpp, load_balancer.cpp, fast_path.cpp, sni_extractor.cpp, connection_tracker.cpp, rule_manager.cpp) plus Python runner and parser services (engine_runner.py, pcap_reader.py, report_parser.py).",
+        },
+        {
+          category: "Data Layer",
+          summary:
+            "Local filesystem PCAP inputs, rule configuration files, and generated offline artifacts (filtered .pcap captures and text inspection reports).",
+        },
+        {
+          category: "Presentation Layer",
+          summary:
+            "Phase 3 React 18, TypeScript, Vite, and Tailwind CSS dashboard shell (DashboardPage.tsx, KpiCard.tsx, ChartPanel.tsx) currently backed by static fixtures.",
+        },
+      ],
+    },
     techStack: [
       "C++17",
       "CMake",
@@ -272,8 +357,35 @@ export const projectCaseStudiesConfig: ProjectCaseStudiesMap = {
       caption:
         "Next.js frontend, FastAPI orchestration services, GNews, Gemini SDK, Edge TTS, and FFmpeg MP3 assembly.",
     },
-    architectureExplanation:
-      "Podcast Buddy pairs a Next.js frontend (TopicInput, NewsSources, SummaryPanel, AudioPlayer, TranscriptViewer) with a FastAPI backend. Requests flow through dedicated news, Gemini, script, TTS, and audio services that fetch articles from GNews, summarize and script two-host dialogue, synthesize voices via edge-tts, and merge clips with FFmpeg into downloadable MP3 episodes.",
+    architectureOverview: {
+      paragraphs: [
+        "Podcast Buddy is a Python and TypeScript AI media application built around a decoupled Next.js frontend and FastAPI backend. Its core system uses modular FastAPI routes and service modules to orchestrate live news collection, script generation, voice synthesis, and audio post-processing.",
+        "The system supports topic-driven podcast creation through chained backend services (news_service.py, gemini_service.py, script_service.py, tts_service.py, and audio_service.py). User queries submitted from the frontend trigger article fetching, two-host dialogue scripting, multi-voice clip generation, and final MP3 assembly with synchronized transcripts.",
+        "For content sourcing and media synthesis, it integrates with external APIs and local CLI tools, using the GNews API for live news articles, Google GenAI (Gemini SDK) for summarization and dialogue scripting, Microsoft Edge TTS for speech synthesis, and a local FFmpeg CLI for audio merging.",
+      ],
+      coreComponents: [
+        {
+          category: "Application Layer",
+          summary:
+            "FastAPI backend (backend/app/main.py) exposing /podcast, /news, /gemini, /tts, and /health routes with Pydantic request and response models.",
+        },
+        {
+          category: "Processing Layer",
+          summary:
+            "Internal Python orchestration pipeline (podcast_service.py, news_service.py, gemini_service.py, script_service.py, tts_service.py, audio_service.py) and dialogue prompt templates.",
+        },
+        {
+          category: "Integration Layer",
+          summary:
+            "External GNews API, Google GenAI Gemini SDK, Microsoft Edge TTS service, and local FFmpeg CLI binary for concatenating episode MP3 files.",
+        },
+        {
+          category: "Presentation Layer",
+          summary:
+            "Next.js App Router frontend (TopicInput, TrendingTopics, NewsSources, SummaryPanel, AudioPlayer, TranscriptViewer) communicating via frontend/lib/api.ts.",
+        },
+      ],
+    },
     techStack: ["Python", "TypeScript", "GNews API", "Edge TTS", "FFmpeg", "CSS"],
     features: [
       {
@@ -318,8 +430,40 @@ export const projectCaseStudiesConfig: ProjectCaseStudiesMap = {
       caption:
         "Next.js 14 App Router, server API routes, optional Upstash Redis provenance cache, and external telemetry providers.",
     },
-    architectureExplanation:
-      "RailGaadi uses Next.js 14 App Router pages with React Query, Zustand, MapLibre GL, and Turf.js backed by dedicated API routes (/api/search, /api/train/[id], /api/weather, /api/terrain, /api/analytics/[id], and Web Push notifications). Optional Upstash Redis coordinates caching, rate limits, and daily RailRadar budgets so every response carries explicit dataSource provenance alongside MapTiler/CARTO, OpenWeather, OpenTopography, and OSM layers.",
+    architectureOverview: {
+      paragraphs: [
+        "RailGaadi is a Next.js 14 and TypeScript transit tracking platform built around App Router pages and server-side API route handlers. Its core system coordinates train search, live journey telemetry, geospatial context, and explicit data provenance across every API response.",
+        "The system supports quota-aware tracking and resilient fallbacks through a bundled local train catalogue, request rate limiting, and explicit dataSource tagging (live, cached, fallback, or unavailable). Client views synchronize journey state via React Query and Zustand while rendering interactive routes with MapLibre GL and Turf.js.",
+        "For live telemetry, mapping, and alerts, it integrates with external providers, using the RailRadar API for live train status, MapTiler with CARTO raster fallback for map tiles, OpenWeather, OpenTopography, and Overpass/OSM for environmental context, and Web Push (VAPID) for journey notifications.",
+      ],
+      coreComponents: [
+        {
+          category: "Application Layer",
+          summary:
+            "Next.js 14 App Router server route handlers under app/api/ (/search, /train/[id], /analytics/[id], /weather, /terrain, /notifications/*, and /cron/notifications).",
+        },
+        {
+          category: "Processing Layer",
+          summary:
+            "Internal server modules in lib/ (journey-loader.ts, journey-state.ts, geo.ts, railradar-budget.ts, rate-limit.ts, push-delivery.ts) paired with client hooks (useLiveJourney.ts, useTrainSearch.ts).",
+        },
+        {
+          category: "Data Layer",
+          summary:
+            "Bundled static train catalogue (lib/trains-db.ts), optional external Upstash Redis (lib/redis.ts, lib/cache.ts) for shared caching and daily API budgets, and Zustand stores (favorites, journey, search).",
+        },
+        {
+          category: "Integration Layer",
+          summary:
+            "External RailRadar API, MapTiler vector tiles (with CARTO fallback), OpenWeather API, OpenTopography API, Overpass/OSM, and Web Push (VAPID) delivery.",
+        },
+        {
+          category: "Presentation Layer",
+          summary:
+            "App Router pages (/, /train/[id], /favorites, /share/[id]) with MapLibre GL map layers, halt timelines (Timeline.tsx), and DataSourceBadge.tsx.",
+        },
+      ],
+    },
     techStack: [
       "Next.js 14",
       "TypeScript",
@@ -387,8 +531,29 @@ export const projectCaseStudiesConfig: ProjectCaseStudiesMap = {
       caption:
         "Browser-only Next.js 16 static export executing all PDF transformations locally via pdf-lib, pdfjs-dist, jsPDF, and pdf-encrypt-lite.",
     },
-    architectureExplanation:
-      "PDFly is built as a statically exported Next.js 16 application with 11 tool routes under app/tools/ and zero backend API routes. Files selected in FileUploader stay in browser memory and are processed in lib/pdf-operations.ts using pdf-lib, pdfjs-dist, react-pdf, jsPDF, html2canvas, and @pdfsmaller/pdf-encrypt-lite before exporting directly as local Blob downloads.",
+    architectureOverview: {
+      paragraphs: [
+        "PDFly is a Next.js 16 and TypeScript browser utility built around a client-side static export model with no backend servers or API routes. Its core system routes selected files directly from local file inputs into browser-executed transformation functions.",
+        "The system supports merge, split, compress, rotate, organize, watermark, encryption, decryption, and format conversion through lib/pdf-operations.ts. Documents remain inside browser memory as ArrayBuffers and Blobs, executing on client libraries (pdf-lib, pdfjs-dist, react-pdf, jsPDF, html2canvas, and @pdfsmaller/pdf-encrypt-lite) before triggering local downloads.",
+      ],
+      coreComponents: [
+        {
+          category: "Application Layer",
+          summary:
+            "Statically exported Next.js 16 App Router bundle (app/layout.tsx, app/page.tsx, and tool routes under app/tools/) served without server-side API endpoints.",
+        },
+        {
+          category: "Processing Layer",
+          summary:
+            "Internal client-side PDF engine in lib/pdf-operations.ts combining pdf-lib, pdfjs-dist, react-pdf, jsPDF, html2canvas, and @pdfsmaller/pdf-encrypt-lite in browser memory.",
+        },
+        {
+          category: "Presentation Layer",
+          summary:
+            "Interactive tool views and shared UI components (FileUploader.tsx, ProcessingStatus.tsx, LoadingOverlay.tsx, Navbar.tsx) built with React 19 and Tailwind CSS 4.",
+        },
+      ],
+    },
     techStack: ["Next.js 16", "React 19", "TypeScript 5", "Tailwind CSS 4"],
     features: [
       {
@@ -439,8 +604,34 @@ export const projectCaseStudiesConfig: ProjectCaseStudiesMap = {
       caption:
         "Client-only React + Vite SPA with localStorage draft store, 15 theme templates, live preview, and Markdown export.",
     },
-    architectureExplanation:
-      "ReadmeHub is a client-only React, TypeScript, and Vite application with no backend or telemetry. Guided form inputs, template selection, and editor panels update a central client store (src/lib/store.ts) persisted in browser localStorage, which feeds 15 theme layouts in src/lib/templates.ts to render live previews and exportable README.md output.",
+    architectureOverview: {
+      paragraphs: [
+        "README Hub is a React, TypeScript, and Vite single-page application built around a local-first client execution model with zero backend services or telemetry. Its core system binds guided form inputs and live editor controls to a centralized client state store and Markdown template generator.",
+        "The system supports project and GitHub profile README authoring across 15 distinct layouts through src/lib/store.ts, src/lib/templates.ts, and src/lib/tech-icons.ts. Updates from form or editor views flow directly into live Markdown rendering and one-click clipboard or file export.",
+      ],
+      coreComponents: [
+        {
+          category: "Application Layer",
+          summary:
+            "Client-side React and Vite SPA entry (src/App.tsx) routing between home, template gallery, guided form, and live editor pages.",
+        },
+        {
+          category: "Processing Layer",
+          summary:
+            "Internal template and composition engine (src/lib/templates.ts, src/lib/tech-icons.ts, src/lib/constants.ts) generating structured Markdown across 15 theme layouts.",
+        },
+        {
+          category: "Data Layer",
+          summary:
+            "Client state store (src/lib/store.ts) with browser localStorage persistence for saving and restoring drafts locally.",
+        },
+        {
+          category: "Presentation Layer",
+          summary:
+            "Page views (home.tsx, templates.tsx, form.tsx, editor.tsx) and interactive components (editor-panels.tsx, tech-picker.tsx, preview.tsx, robust-image.tsx) styled with Radix UI and Tailwind CSS.",
+        },
+      ],
+    },
     techStack: ["React", "TypeScript", "Vite", "Tailwind CSS"],
     features: [
       {
@@ -484,8 +675,34 @@ export const projectCaseStudiesConfig: ProjectCaseStudiesMap = {
       caption:
         "Browser-only React + Vite analytics pipeline parsing WhatsApp .txt and .zip exports locally with JSZip, Recharts, and html2canvas.",
     },
-    architectureExplanation:
-      "ChatWrapped runs entirely in the browser as a React 18 and Vite SPA. Exported WhatsApp .txt or .zip files are extracted locally with JSZip, parsed in utils/parser.ts via custom regex rules, aggregated into in-memory chat metrics, and rendered across Dashboard, StoryView, ComparisonView, WordSearch, and Recharts visualizations with optional html2canvas card capture.",
+    architectureOverview: {
+      paragraphs: [
+        "ChatWrapped is a React 18, TypeScript, and Vite analytics application built around a browser-only client execution model with zero server uploads. Its core system ingests exported WhatsApp .txt and .zip chat archives locally and transforms them into interactive summary views.",
+        "The system supports message parsing, sender leaderboards, peak-hour heatmaps, and response-delay metrics through local JSZip archive extraction and custom regex parsing in utils/parser.ts. Parsed messages are aggregated strictly in browser memory and passed directly to chart, story, and export components.",
+      ],
+      coreComponents: [
+        {
+          category: "Application Layer",
+          summary:
+            "Client-side React 18 and Vite SPA (index.tsx, App.tsx) managing file ingestion, active view state, and local processing lifecycle.",
+        },
+        {
+          category: "Processing Layer",
+          summary:
+            "Internal JSZip archive extraction, custom WhatsApp regex parser and metric aggregator in utils/parser.ts, and client-side card capture via html2canvas.",
+        },
+        {
+          category: "Data Layer",
+          summary:
+            "Ephemeral in-memory structured message arrays and computed analytics state (types.ts) scoped strictly to the browser session.",
+        },
+        {
+          category: "Presentation Layer",
+          summary:
+            "Interactive UI and chart views (FileUpload.tsx, Dashboard.tsx, StatCard.tsx, ActivityChart.tsx, HourlyHeatmap.tsx, StoryView.tsx, ComparisonView.tsx, WordSearch.tsx) built with Recharts and Tailwind CSS.",
+        },
+      ],
+    },
     techStack: ["React", "Next.js", "TypeScript", "Tailwind CSS", "Framer Motion"],
     features: [
       {
@@ -536,8 +753,29 @@ export const projectCaseStudiesConfig: ProjectCaseStudiesMap = {
       caption:
         "React 19 + Vite 7 + Tailwind 4 + Framer Motion landing application with build-time prerendering and responsive AVIF/WebP assets.",
     },
-    architectureExplanation:
-      "Tale is a static React 19, TypeScript, Vite 7, and Tailwind CSS 4 landing application with zero backend server. Its build pipeline compiles the component sections (Hero, Journey, Features, Continuity, Dashboard, WebExperience, Trust, Footer) with Framer Motion 12, prerenders static HTML via scripts/prerender.tsx, and serves responsive AVIF/WebP imagery and local fonts.",
+    architectureOverview: {
+      paragraphs: [
+        "Tale is a React 19, TypeScript, and Vite 7 web application built around a build-time static prerendering architecture with zero backend servers. Its core system compiles modular narrative sections into static HTML and optimized media bundles during build execution.",
+        "The system supports fast initial loads and fluid scroll transitions through scripts/prerender.tsx, Framer Motion 12 choreography, and responsive AVIF/WebP assets with local fonts. All application views ship as static files ready for direct CDN delivery.",
+      ],
+      coreComponents: [
+        {
+          category: "Application Layer",
+          summary:
+            "React 19 and Vite 7 SPA entry (src/main.tsx, src/App.tsx) paired with the build-time static HTML prerender script (scripts/prerender.tsx).",
+        },
+        {
+          category: "Processing Layer",
+          summary:
+            "Vite 7, TypeScript 5.9, and Tailwind CSS 4 build pipeline compiling application bundles, prerendered markup, and optimized AVIF/WebP visual assets.",
+        },
+        {
+          category: "Presentation Layer",
+          summary:
+            "Narrative landing sections (Navbar.tsx, Hero.tsx, Journey.tsx, Features.tsx, Continuity.tsx, Dashboard.tsx, WebExperience.tsx, Trust.tsx, Footer.tsx) built with Framer Motion 12 and Radix Slot primitives.",
+        },
+      ],
+    },
     techStack: ["React", "TypeScript", "Vite", "CSS"],
     problemSolution: {
       problem: "Problem statement to be added.",

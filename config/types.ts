@@ -258,6 +258,23 @@ export interface ProjectArchitectureDiagram {
   isPlaceholder?: boolean;
 }
 
+export type ProjectCoreComponentCategory =
+  | "Application Layer"
+  | "Processing Layer"
+  | "Data Layer"
+  | "Integration Layer"
+  | "Presentation Layer";
+
+export interface ProjectCoreComponent {
+  category: ProjectCoreComponentCategory;
+  summary: string;
+}
+
+export interface ProjectArchitectureOverviewData {
+  paragraphs: string[];
+  coreComponents: ProjectCoreComponent[];
+}
+
 export interface ProjectTechStackGroup {
   category: string;
   items: string[];
@@ -331,6 +348,7 @@ export interface ProjectCaseStudy {
   heroVisual?: ProjectHeroVisual;
   architectureDiagram?: ProjectArchitectureDiagram;
   architectureExplanation?: string;
+  architectureOverview?: ProjectArchitectureOverviewData;
   techStack?: string[];
   techStackGroups?: ProjectTechStackGroup[];
   features?: ProjectFeature[];
