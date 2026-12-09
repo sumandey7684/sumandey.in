@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import { SiLeetcode } from "react-icons/si";
 import type {
   LeetcodeBadge,
   LeetcodeBadgeCategory,
@@ -29,6 +30,34 @@ function formatBadgeDate(date: string): string {
   const parsed = new Date(`${date}T00:00:00Z`);
   if (Number.isNaN(parsed.getTime())) return date;
   return BADGE_DATE_FORMAT.format(parsed);
+}
+
+function BadgeIcon({ src, alt }: { src: string; alt: string }) {
+  const [failed, setFailed] = useState(false);
+
+  if (failed) {
+    return (
+      <span
+        aria-hidden="true"
+        className="inline-flex size-7 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground"
+      >
+        <SiLeetcode className="size-4" />
+      </span>
+    );
+  }
+
+  return (
+    <Image
+      src={src}
+      alt={alt}
+      width={28}
+      height={28}
+      loading="lazy"
+      unoptimized
+      onError={() => setFailed(true)}
+      className="size-7 shrink-0 object-contain"
+    />
+  );
 }
 
 function BadgeCategoryCard({
@@ -61,15 +90,7 @@ function BadgeCategoryCard({
                 key={badge.id}
                 className="flex min-w-0 items-center gap-2.5"
               >
-                <Image
-                  src={badge.icon}
-                  alt={badge.displayName}
-                  width={28}
-                  height={28}
-                  loading="lazy"
-                  unoptimized
-                  className="size-7 shrink-0 object-contain"
-                />
+                <BadgeIcon src={badge.icon} alt={badge.displayName} />
                 <div className="flex min-w-0 flex-col">
                   <span className="truncate text-xs font-medium text-foreground">
                     {badge.displayName}

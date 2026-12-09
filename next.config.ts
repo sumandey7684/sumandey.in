@@ -22,7 +22,7 @@ const securityHeaders = [
       "default-src 'self'",
       `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} https://va.vercel-scripts.com https://us-assets.i.posthog.com https://eu-assets.i.posthog.com`,
       "style-src 'self' 'unsafe-inline'",
-      "img-src 'self' data: blob: https://i.scdn.co https://cdn.discordapp.com https://wsrv.nl https://flagcdn.com https://us.i.posthog.com https://eu.i.posthog.com",
+      "img-src 'self' data: blob: https://i.scdn.co https://cdn.discordapp.com https://wsrv.nl https://flagcdn.com https://us.i.posthog.com https://eu.i.posthog.com https://assets.leetcode.com https://leetcode.com",
       "font-src 'self' data:",
       "connect-src 'self' https://api.github.com https://va.vercel-scripts.com https://vitals.vercel-insights.com https://us.i.posthog.com https://us-assets.i.posthog.com https://eu.i.posthog.com https://eu-assets.i.posthog.com",
       "frame-ancestors 'self'",
@@ -44,6 +44,8 @@ const nextConfig: NextConfig = {
       { hostname: "i.scdn.co" },
       { hostname: "cdn.discordapp.com" },
       { hostname: "wsrv.nl" },
+      { hostname: "assets.leetcode.com" },
+      { hostname: "leetcode.com" },
     ],
   },
   experimental: {
