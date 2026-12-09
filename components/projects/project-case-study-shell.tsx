@@ -1,5 +1,8 @@
+import { ProjectFeatures } from "@/components/projects/project-features";
 import { ProjectHeroVisualFrame } from "@/components/projects/project-hero-visual";
 import { ProjectOverviewMeta } from "@/components/projects/project-overview-meta";
+import { ProjectProblemSolutionSection } from "@/components/projects/project-problem-solution";
+import { ProjectTechStack } from "@/components/projects/project-tech-stack";
 import { projectsSectionConfig } from "@/config/projects";
 import type { ProjectCaseStudyNavigation } from "@/lib/projects/case-study";
 import { cn } from "@/lib/utils";
@@ -24,6 +27,17 @@ export function ProjectCaseStudyBody({
       />
 
       <ProjectOverviewMeta project={project} caseStudy={caseStudy} />
+
+      <ProjectTechStack
+        techStack={caseStudy?.techStack}
+        techStackGroups={caseStudy?.techStackGroups}
+      />
+
+      <ProjectProblemSolutionSection
+        problemSolution={caseStudy?.problemSolution}
+      />
+
+      <ProjectFeatures features={caseStudy?.features} />
     </div>
   );
 }
