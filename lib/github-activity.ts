@@ -104,10 +104,6 @@ function longestStreak(days: { date: string; value: number }[]): number {
 
 export async function getGithubActivity(): Promise<GithubActivity | null> {
   const token = process.env.GITHUB_TOKEN;
-  console.info("[github-activity] token presence", {
-    present: Boolean(token),
-    runtime: process.env.VERCEL_ENV ?? process.env.NODE_ENV ?? "unknown",
-  });
   if (!token) return null;
 
   const username = personalClientConfig.githubUsername;
@@ -128,35 +124,22 @@ export async function getGithubActivity(): Promise<GithubActivity | null> {
       signal: AbortSignal.timeout(15000),
     });
 
-    console.info("[github-activity] response received", {
-      status: response.status,
-      contentType: response.headers.get("content-type") ?? "unknown",
-    });
-
     if (!response.ok) {
-      console.error("[github-activity] HTTP failure", { status: response.status });
+      console.error("GitHub activity request failed:", response.status);
       return null;
     }
 
     const json = (await response.json()) as GraphQLResponse;
     if (json.errors?.length) {
-      console.error("[github-activity] GraphQL failure", {
-        errors: json.errors,
-      });
+      console.error("GitHub activity GraphQL errors.");
       return null;
     }
 
     const user = json.data?.user;
     const calendar = user?.contributionsCollection?.contributionCalendar;
     const repositories = user?.repositories;
-    console.info("[github-activity] response shape", {
-      user: Boolean(user),
-      calendar: Boolean(calendar),
-      weeks: calendar?.weeks?.length ?? 0,
-      repositories: Boolean(repositories),
-    });
     if (!calendar?.weeks?.length || !repositories) {
-      console.error("[github-activity] response missing calendar or repositories.");
+      console.error("GitHub activity response missing calendar or repositories.");
       return null;
     }
 
