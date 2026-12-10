@@ -9,6 +9,10 @@ export const sectionNotes: Partial<Record<SectionId, SectionNoteConfig>> = {
     text: "Things I built\nbrick by brick",
     side: "right",
   },
+  education: {
+    text: "Where I studied",
+    side: "right",
+  },
 
   skills: {
     text: "The tools I reach for\nevery day",
