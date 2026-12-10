@@ -33,18 +33,26 @@ function SocialIconNode({
   switch (icon) {
     case "github":
       return (
-        <Image src="/github.svg" alt="GitHub" width={size} height={size} />
+        <Image src="/github.svg" alt="" width={size} height={size} aria-hidden="true" />
       );
     case "x":
-      return <X size={String(size)} color="currentColor" />;
+      return (
+        <span aria-hidden="true" className="inline-flex">
+          <X size={String(size)} color="currentColor" />
+        </span>
+      );
     case "linkedin":
-      return <FaLinkedin size={size} className="fill-[#0A66C2]" />;
+      return <FaLinkedin size={size} className="fill-[#0A66C2]" aria-hidden="true" focusable="false" />;
     case "instagram":
-      return <FaInstagram size={size} />;
+      return <FaInstagram size={size} aria-hidden="true" focusable="false" />;
     case "gmail":
-      return <Gmail size={String(size)} />;
+      return (
+        <span aria-hidden="true" className="inline-flex">
+          <Gmail size={String(size)} />
+        </span>
+      );
     case "leetcode":
-      return <SiLeetcode size={size} />;
+      return <SiLeetcode size={size} aria-hidden="true" focusable="false" />;
     default:
       return null;
   }

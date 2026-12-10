@@ -68,7 +68,7 @@ function FooterSocialLinks() {
           target="_blank"
           rel="noopener noreferrer"
           aria-label={link.label}
-          className="inline-flex size-8 items-center justify-center rounded-full text-muted-foreground transition-colors duration-200 hover:text-foreground motion-safe:transition-transform motion-safe:duration-200 motion-safe:hover:scale-110"
+          className="inline-flex size-8 items-center justify-center rounded-full text-muted-foreground transition-colors duration-200 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-200 motion-safe:hover:scale-110"
         >
           {link.icon === "github" ? (
             <GitHubIcon className="size-4" />
@@ -235,7 +235,6 @@ export function FooterScene({ children }: { children: ReactNode }) {
 
       <div
         ref={earthStageRef}
-        aria-hidden="true"
         data-reveal=""
         data-visible={earthVisible ? "true" : undefined}
         onPointerMove={(event) => {
@@ -253,7 +252,10 @@ export function FooterScene({ children }: { children: ReactNode }) {
         onPointerCancel={resetEarth}
         className={`${styles.earthStage} relative mt-2 h-48 select-none overflow-hidden sm:h-52`}
       >
-        <div className="relative left-1/2 h-full w-[calc(100%+24px)] min-w-180 -translate-x-1/2">
+        <div
+          aria-hidden="true"
+          className="relative left-1/2 h-full w-[calc(100%+24px)] min-w-180 -translate-x-1/2"
+        >
           <div
             ref={earthParallaxRef}
             className={`${styles.earthParallax} h-full origin-bottom`}

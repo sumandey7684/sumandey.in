@@ -6,9 +6,19 @@ import { VerseText } from "@/components/verse-text";
 import { heroConfig } from "@/config/hero";
 import { personalClientConfig } from "@/config/site-client";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { useHaptic } from "react-haptic";
 
 import styles from "./hero.module.css";
+
+function triggerHaptic() {
+  if (typeof navigator === "undefined" || typeof navigator.vibrate !== "function") {
+    return;
+  }
+  try {
+    navigator.vibrate(100);
+  } catch {
+    // Ignore browsers that restrict vibration outside user gestures.
+  }
+}
 
 const locationTimeFormatter = new Intl.DateTimeFormat("en-GB", {
   timeZone: personalClientConfig.location.timeZone,
@@ -19,7 +29,6 @@ const locationTimeFormatter = new Intl.DateTimeFormat("en-GB", {
 });
 
 export function Hero() {
-  const { vibrate } = useHaptic();
   const vibrateAudio = useRef<HTMLAudioElement>(null);
   const [isLocationTooltipOpen, setIsLocationTooltipOpen] = useState(false);
   const [locationTime, setLocationTime] = useState<string | null>(null);
@@ -93,7 +102,7 @@ export function Hero() {
               <span
                 className="inline-block text-xl leading-none"
                 onMouseEnter={() => {
-                  vibrate();
+                  triggerHaptic();
                   handleWaveAudio(true);
                 }}
                 onMouseLeave={() => handleWaveAudio(false)}

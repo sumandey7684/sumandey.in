@@ -40,10 +40,15 @@ import { TbBrain, TbDatabase, TbPrompt, TbSparkles, TbTopologyStar3 } from "reac
 type IconProps = { size: string };
 
 function adapt(
-  Icon: ComponentType<{ size?: string | number; className?: string }>,
+  Icon: ComponentType<{
+    size?: string | number;
+    className?: string;
+    "aria-hidden"?: boolean | "true" | "false";
+    focusable?: string | boolean;
+  }>,
 ): ComponentType<IconProps> {
   return function AdaptedIcon({ size }: IconProps) {
-    return <Icon size={size} />;
+    return <Icon size={size} aria-hidden="true" focusable="false" />;
   };
 }
 
@@ -111,8 +116,12 @@ function SkillChip({ skill }: { skill: SkillItem }) {
     "no-js-visible inline-flex items-center gap-1.5 rounded-lg border border-dashed px-3 py-1 text-sm text-muted-foreground";
 
   return (
-    <div className={chipClasses} aria-label={skill.name}>
-      {Icon ? <Icon size="18" /> : null}
+    <div className={chipClasses}>
+      {Icon ? (
+        <span aria-hidden="true" className="inline-flex shrink-0">
+          <Icon size="18" />
+        </span>
+      ) : null}
       <span className="font-medium">{skill.name}</span>
     </div>
   );

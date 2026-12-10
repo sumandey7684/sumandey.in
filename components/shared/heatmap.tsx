@@ -38,6 +38,14 @@ const LEVEL_CLASS = [
   "bg-blue-400",
 ] as const;
 
+const LEVEL_TEXT_CLASS = [
+  "text-foreground",
+  "text-white",
+  "text-white",
+  "text-slate-950",
+  "text-slate-950",
+] as const;
+
 const MONTH_LABEL = new Intl.DateTimeFormat("en-GB", {
   month: "short",
   timeZone: "UTC",
@@ -92,6 +100,7 @@ function cellDescription(date: string, value: number): string {
 }
 
 function HeatmapCell({
+  cellId,
   date,
   value,
   level,
@@ -99,8 +108,10 @@ function HeatmapCell({
   gridColumnStart,
   gridRowStart,
   isActive,
+  isKeyboardCurrent,
   tooltipId,
 }: {
+  cellId: string;
   date: string;
   value: number;
   level: 0 | 1 | 2 | 3 | 4 | null;
@@ -108,6 +119,7 @@ function HeatmapCell({
   gridColumnStart?: number;
   gridRowStart?: number;
   isActive: boolean;
+  isKeyboardCurrent: boolean;
   tooltipId: string;
 }) {
   const showNumber = showCounts && level !== null && value > 0;
@@ -117,11 +129,13 @@ function HeatmapCell({
     : undefined;
 
   const cellClassName = cn(
-    "inline-flex size-[16px] items-center justify-center rounded-full font-medium text-white outline-none focus-visible:ring-2 focus-visible:ring-ring",
+    "inline-flex size-[16px] select-none items-center justify-center rounded-full font-medium",
     showNumber && value > 99 ? "text-[8px]" : "text-[10px]",
     level === null
       ? "border border-border bg-transparent"
-      : LEVEL_CLASS[level],
+      : [LEVEL_CLASS[level], LEVEL_TEXT_CLASS[level]],
+    isKeyboardCurrent &&
+      "ring-2 ring-ring ring-offset-1 ring-offset-background",
   );
 
   if (level === null) {
@@ -135,9 +149,10 @@ function HeatmapCell({
   }
 
   return (
-    <button
-      type="button"
-      tabIndex={0}
+    <span
+      id={cellId}
+      role="option"
+      aria-selected={isKeyboardCurrent}
       aria-label={description}
       aria-describedby={isActive ? tooltipId : undefined}
       data-heatmap-date={date}
@@ -146,7 +161,7 @@ function HeatmapCell({
       style={placementStyle}
     >
       {showNumber ? value : null}
-    </button>
+    </span>
   );
 }
 
@@ -163,22 +178,29 @@ export function Heatmap({
   showCounts?: boolean;
   layout?: "continuous" | "monthly";
 }) {
-  const tooltipId = useId();
+  const instanceId = useId();
+  const tooltipId = `${instanceId}-tip`;
   const wrapperRef = useRef<HTMLDivElement>(null);
+  const listboxRef = useRef<HTMLDivElement>(null);
   const tooltipRef = useRef<HTMLDivElement>(null);
   const arrowRef = useRef<HTMLSpanElement>(null);
   const [activeTip, setActiveTip] = useState<ActiveTooltip | null>(null);
+  const [activeIndex, setActiveIndex] = useState<number | null>(null);
+  const [isFocused, setIsFocused] = useState(false);
+  const [liveAnnouncement, setLiveAnnouncement] = useState("");
 
-  const showForButton = (button: HTMLButtonElement, sticky: boolean) => {
+  const cellDomId = (date: string) => `${instanceId}-day-${date}`;
+
+  const showForCell = (cell: HTMLElement, sticky: boolean) => {
     const wrapper = wrapperRef.current;
-    const date = button.dataset.heatmapDate;
-    const text = button.dataset.heatmapDesc;
+    const date = cell.dataset.heatmapDate;
+    const text = cell.dataset.heatmapDesc;
     if (!wrapper || !date || !text) return;
 
     const wrapperRect = wrapper.getBoundingClientRect();
-    const buttonRect = button.getBoundingClientRect();
-    const anchorX = buttonRect.left - wrapperRect.left + buttonRect.width / 2;
-    const anchorY = buttonRect.top - wrapperRect.top - TOOLTIP_OFFSET_Y;
+    const cellRect = cell.getBoundingClientRect();
+    const anchorX = cellRect.left - wrapperRect.left + cellRect.width / 2;
+    const anchorY = cellRect.top - wrapperRect.top - TOOLTIP_OFFSET_Y;
 
     setActiveTip((current) => {
       if (sticky && current?.sticky && current.date === date) {
@@ -236,55 +258,6 @@ export function Heatmap({
     };
   }, [activeTip?.sticky]);
 
-  const findCellButton = (target: EventTarget | null): HTMLButtonElement | null => {
-    if (!(target instanceof Element)) return null;
-    return target.closest<HTMLButtonElement>("button[data-heatmap-desc]");
-  };
-
-  const handlePointerOver = (event: PointerEvent<HTMLDivElement>) => {
-    if (event.pointerType !== "mouse") return;
-    const button = findCellButton(event.target);
-    if (!button) return;
-    showForButton(button, false);
-  };
-
-  const handlePointerLeave = (event: PointerEvent<HTMLDivElement>) => {
-    if (event.pointerType !== "mouse") return;
-    setActiveTip((current) => (current?.sticky ? current : null));
-  };
-
-  const handlePointerDown = (event: PointerEvent<HTMLDivElement>) => {
-    if (event.pointerType !== "touch") return;
-    const button = findCellButton(event.target);
-    if (!button) {
-      setActiveTip(null);
-      return;
-    }
-    showForButton(button, true);
-  };
-
-  const handleFocusCapture = (event: FocusEvent<HTMLDivElement>) => {
-    const button = findCellButton(event.target);
-    if (!button) return;
-    showForButton(button, false);
-  };
-
-  const handleBlurCapture = (event: FocusEvent<HTMLDivElement>) => {
-    if (
-      event.relatedTarget instanceof Node &&
-      event.currentTarget.contains(event.relatedTarget)
-    ) {
-      return;
-    }
-    setActiveTip(null);
-  };
-
-  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.key === "Escape" && activeTip) {
-      setActiveTip(null);
-    }
-  };
-
   const weekCount = Number.isFinite(weeks)
     ? Math.max(1, Math.floor(weeks))
     : 53;
@@ -301,9 +274,7 @@ export function Heatmap({
     if (!latest || day.date > latest) latest = day.date;
   }
 
-  const end = toUtcDate(
-    latest ?? new Date().toISOString().slice(0, 10),
-  );
+  const end = toUtcDate(latest ?? new Date().toISOString().slice(0, 10));
   const lastWeekSunday = addUtcDays(end, -end.getUTCDay());
   const gridStart = addUtcDays(lastWeekSunday, -(weekCount - 1) * 7);
   const endKey = formatUtc(end);
@@ -314,6 +285,207 @@ export function Heatmap({
   const q1 = quartile(nonZero, 0.25);
   const q2 = quartile(nonZero, 0.5);
   const q3 = quartile(nonZero, 0.75);
+
+  const CELL_SIZE = 16;
+  const CELL_GAP = 2;
+  const MONTH_GAP = 3;
+  const MONTH_PAD_X = 4;
+
+  const monthGroups =
+    layout === "monthly"
+      ? Array.from({ length: 12 }, (_, offset) => {
+          const endYear = end.getUTCFullYear();
+          const endMonth = end.getUTCMonth();
+          const monthStart = new Date(
+            Date.UTC(endYear, endMonth - (11 - offset), 1),
+          );
+          const year = monthStart.getUTCFullYear();
+          const month = monthStart.getUTCMonth();
+          const firstWeekday = monthStart.getUTCDay();
+          const daysInMonth = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+          const monthWeeks = Math.ceil((firstWeekday + daysInMonth) / 7);
+          const gridWidth =
+            monthWeeks * CELL_SIZE + Math.max(0, monthWeeks - 1) * CELL_GAP;
+          const monthWidth = gridWidth + MONTH_PAD_X * 2;
+          const monthKey = `${year}-${String(month + 1).padStart(2, "0")}`;
+
+          const monthCells = Array.from({ length: daysInMonth }, (_, dayIndex) => {
+            const date = formatUtc(new Date(Date.UTC(year, month, dayIndex + 1)));
+            const afterEnd = date > endKey;
+            const value = afterEnd ? 0 : (valuesByDate.get(date) ?? 0);
+            const level = afterEnd ? null : levelForValue(value, q1, q2, q3);
+            return { date, value, level };
+          });
+
+          return {
+            key: monthKey,
+            label: MONTH_LABEL.format(monthStart),
+            firstWeekday,
+            daysInMonth,
+            monthWeeks,
+            gridWidth,
+            monthWidth,
+            cells: monthCells,
+          };
+        })
+      : [];
+
+  const continuousCells =
+    layout === "continuous"
+      ? Array.from({ length: weekCount * 7 }, (_, index) => {
+          const date = formatUtc(addUtcDays(gridStart, index));
+          const afterEnd = date > endKey;
+          const value = afterEnd ? 0 : (valuesByDate.get(date) ?? 0);
+          const level = afterEnd ? null : levelForValue(value, q1, q2, q3);
+          return { date, value, level, column: Math.floor(index / 7) };
+        })
+      : [];
+
+  const datedCells =
+    layout === "monthly"
+      ? monthGroups.flatMap((group) =>
+          group.cells
+            .filter((cell) => cell.level !== null)
+            .map((cell) => ({
+              date: cell.date,
+              description: cellDescription(cell.date, cell.value),
+            })),
+        )
+      : continuousCells
+          .filter((cell) => cell.level !== null)
+          .map((cell) => ({
+            date: cell.date,
+            description: cellDescription(cell.date, cell.value),
+          }));
+
+  const safeActiveIndex =
+    activeIndex !== null && activeIndex >= 0 && activeIndex < datedCells.length
+      ? activeIndex
+      : null;
+  const activeDate =
+    safeActiveIndex !== null ? datedCells[safeActiveIndex].date : null;
+  const activeDescendantId =
+    isFocused && activeDate ? cellDomId(activeDate) : undefined;
+
+  const activateDayAtIndex = (index: number, shouldScroll: boolean) => {
+    if (datedCells.length === 0) return;
+    const clampedIndex = Math.max(0, Math.min(datedCells.length - 1, index));
+    const entry = datedCells[clampedIndex];
+    setActiveIndex(clampedIndex);
+    setLiveAnnouncement(entry.description);
+
+    const cellEl = listboxRef.current?.querySelector<HTMLElement>(
+      `[data-heatmap-date="${entry.date}"]`,
+    );
+    if (!cellEl) return;
+    if (shouldScroll) {
+      cellEl.scrollIntoView({ block: "nearest", inline: "nearest" });
+    }
+    showForCell(cellEl, false);
+  };
+
+  const findCellElement = (target: EventTarget | null): HTMLElement | null => {
+    if (!(target instanceof Element)) return null;
+    return target.closest<HTMLElement>("[data-heatmap-desc]");
+  };
+
+  const handlePointerOver = (event: PointerEvent<HTMLDivElement>) => {
+    if (event.pointerType !== "mouse") return;
+    const cell = findCellElement(event.target);
+    if (!cell) return;
+    showForCell(cell, false);
+  };
+
+  const handlePointerLeave = (event: PointerEvent<HTMLDivElement>) => {
+    if (event.pointerType !== "mouse") return;
+    setActiveTip((current) => (current?.sticky ? current : null));
+  };
+
+  const handlePointerDown = (event: PointerEvent<HTMLDivElement>) => {
+    const cell = findCellElement(event.target);
+    if (event.pointerType === "touch") {
+      if (!cell) {
+        setActiveTip(null);
+        return;
+      }
+      const date = cell.dataset.heatmapDate;
+      const desc = cell.dataset.heatmapDesc;
+      if (date) {
+        const idx = datedCells.findIndex((item) => item.date === date);
+        if (idx >= 0) setActiveIndex(idx);
+      }
+      if (desc) setLiveAnnouncement(desc);
+      showForCell(cell, true);
+      return;
+    }
+
+    if (cell?.dataset.heatmapDate) {
+      const idx = datedCells.findIndex(
+        (item) => item.date === cell.dataset.heatmapDate,
+      );
+      if (idx >= 0) setActiveIndex(idx);
+    }
+  };
+
+  const handleListboxFocus = () => {
+    setIsFocused(true);
+    if (datedCells.length === 0) return;
+    const targetIndex =
+      safeActiveIndex !== null ? safeActiveIndex : datedCells.length - 1;
+    activateDayAtIndex(targetIndex, true);
+  };
+
+  const handleListboxBlur = (event: FocusEvent<HTMLDivElement>) => {
+    if (
+      event.relatedTarget instanceof Node &&
+      event.currentTarget.contains(event.relatedTarget)
+    ) {
+      return;
+    }
+    setIsFocused(false);
+    setActiveTip((current) => (current?.sticky ? current : null));
+  };
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (datedCells.length === 0) return;
+
+    if (event.key === "Escape") {
+      if (activeTip) {
+        setActiveTip(null);
+      }
+      return;
+    }
+
+    const current =
+      safeActiveIndex !== null ? safeActiveIndex : datedCells.length - 1;
+    let nextIndex: number | null = null;
+
+    switch (event.key) {
+      case "ArrowDown":
+        nextIndex = Math.min(datedCells.length - 1, current + 1);
+        break;
+      case "ArrowUp":
+        nextIndex = Math.max(0, current - 1);
+        break;
+      case "ArrowRight":
+        nextIndex = Math.min(datedCells.length - 1, current + 7);
+        break;
+      case "ArrowLeft":
+        nextIndex = Math.max(0, current - 7);
+        break;
+      case "Home":
+        nextIndex = 0;
+        break;
+      case "End":
+        nextIndex = datedCells.length - 1;
+        break;
+      default:
+        return;
+    }
+
+    event.preventDefault();
+    activateDayAtIndex(nextIndex, true);
+  };
 
   const tooltipNode = activeTip ? (
     <div
@@ -335,48 +507,13 @@ export function Heatmap({
     </div>
   ) : null;
 
+  const liveRegion = (
+    <span className="sr-only" aria-live="polite" aria-atomic="true">
+      {liveAnnouncement}
+    </span>
+  );
+
   if (layout === "monthly") {
-    const CELL_SIZE = 16;
-    const CELL_GAP = 2;
-    const MONTH_GAP = 3;
-    const MONTH_PAD_X = 4;
-    const endYear = end.getUTCFullYear();
-    const endMonth = end.getUTCMonth();
-
-    const monthGroups = Array.from({ length: 12 }, (_, offset) => {
-      const monthStart = new Date(
-        Date.UTC(endYear, endMonth - (11 - offset), 1),
-      );
-      const year = monthStart.getUTCFullYear();
-      const month = monthStart.getUTCMonth();
-      const firstWeekday = monthStart.getUTCDay();
-      const daysInMonth = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
-      const monthWeeks = Math.ceil((firstWeekday + daysInMonth) / 7);
-      const gridWidth =
-        monthWeeks * CELL_SIZE + Math.max(0, monthWeeks - 1) * CELL_GAP;
-      const monthWidth = gridWidth + MONTH_PAD_X * 2;
-      const monthKey = `${year}-${String(month + 1).padStart(2, "0")}`;
-
-      const monthCells = Array.from({ length: daysInMonth }, (_, dayIndex) => {
-        const date = formatUtc(new Date(Date.UTC(year, month, dayIndex + 1)));
-        const afterEnd = date > endKey;
-        const value = afterEnd ? 0 : (valuesByDate.get(date) ?? 0);
-        const level = afterEnd ? null : levelForValue(value, q1, q2, q3);
-        return { date, value, level };
-      });
-
-      return {
-        key: monthKey,
-        label: MONTH_LABEL.format(monthStart),
-        firstWeekday,
-        daysInMonth,
-        monthWeeks,
-        gridWidth,
-        monthWidth,
-        cells: monthCells,
-      };
-    });
-
     return (
       <div
         ref={wrapperRef}
@@ -384,24 +521,32 @@ export function Heatmap({
         onPointerOver={handlePointerOver}
         onPointerLeave={handlePointerLeave}
         onPointerDown={handlePointerDown}
-        onFocusCapture={handleFocusCapture}
-        onBlurCapture={handleBlurCapture}
-        onKeyDown={handleKeyDown}
       >
         {tooltipNode}
+        {liveRegion}
         <div
-          role="img"
+          ref={listboxRef}
+          role="listbox"
+          tabIndex={0}
           aria-label={label}
-          className="min-w-0 overflow-x-auto pb-1"
+          aria-orientation="horizontal"
+          aria-activedescendant={activeDescendantId}
+          className="min-w-0 overflow-x-auto rounded-sm pb-1 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          onFocus={handleListboxFocus}
+          onBlur={handleListboxBlur}
+          onKeyDown={handleKeyDown}
           onScroll={() => setActiveTip(null)}
         >
           <div
+            role="none"
             className="inline-flex items-start"
             style={{ columnGap: `${MONTH_GAP}px` }}
           >
             {monthGroups.map((group) => (
               <div
                 key={group.key}
+                role="group"
+                aria-label={group.label}
                 data-month={group.key}
                 data-days={group.daysInMonth}
                 data-weeks={group.monthWeeks}
@@ -418,6 +563,7 @@ export function Heatmap({
                   {group.label}
                 </span>
                 <div
+                  role="none"
                   className="grid grid-flow-col"
                   style={{
                     width: `${group.gridWidth}px`,
@@ -431,6 +577,7 @@ export function Heatmap({
                     return (
                       <HeatmapCell
                         key={cell.date}
+                        cellId={cellDomId(cell.date)}
                         date={cell.date}
                         value={cell.value}
                         level={cell.level}
@@ -438,6 +585,7 @@ export function Heatmap({
                         gridColumnStart={Math.floor(slot / 7) + 1}
                         gridRowStart={(slot % 7) + 1}
                         isActive={activeTip?.date === cell.date}
+                        isKeyboardCurrent={isFocused && activeDate === cell.date}
                         tooltipId={tooltipId}
                       />
                     );
@@ -465,18 +613,8 @@ export function Heatmap({
     );
   }
 
-  const cells = Array.from({ length: weekCount * 7 }, (_, index) => {
-    const date = formatUtc(addUtcDays(gridStart, index));
-    const afterEnd = date > endKey;
-    const value = afterEnd ? 0 : (valuesByDate.get(date) ?? 0);
-    const level = afterEnd
-      ? null
-      : levelForValue(value, q1, q2, q3);
-    return { date, value, level, column: Math.floor(index / 7) };
-  });
-
   const months: { label: string; column: number }[] = [];
-  for (const [index, cell] of cells.entries()) {
+  for (const [index, cell] of continuousCells.entries()) {
     if (cell.level === null) continue;
     const dayOfMonth = cell.date.slice(8, 10);
     if (index === 0 || dayOfMonth === "01") {
@@ -501,18 +639,24 @@ export function Heatmap({
       onPointerOver={handlePointerOver}
       onPointerLeave={handlePointerLeave}
       onPointerDown={handlePointerDown}
-      onFocusCapture={handleFocusCapture}
-      onBlurCapture={handleBlurCapture}
-      onKeyDown={handleKeyDown}
     >
       {tooltipNode}
+      {liveRegion}
       <div
-        role="img"
+        ref={listboxRef}
+        role="listbox"
+        tabIndex={0}
         aria-label={label}
-        className="min-w-0 overflow-x-auto"
+        aria-orientation="horizontal"
+        aria-activedescendant={activeDescendantId}
+        className="min-w-0 overflow-x-auto rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        onFocus={handleListboxFocus}
+        onBlur={handleListboxBlur}
+        onKeyDown={handleKeyDown}
         onScroll={() => setActiveTip(null)}
       >
         <div
+          role="none"
           className="inline-grid"
           style={{
             gridTemplateColumns: `repeat(${weekCount}, 16px)`,
@@ -539,19 +683,22 @@ export function Heatmap({
           </div>
 
           <div
+            role="none"
             className="col-span-full grid grid-flow-col grid-rows-7 gap-[2px]"
             style={{
               gridTemplateColumns: `repeat(${weekCount}, 16px)`,
             }}
           >
-            {cells.map((cell) => (
+            {continuousCells.map((cell) => (
               <HeatmapCell
                 key={cell.date}
+                cellId={cellDomId(cell.date)}
                 date={cell.date}
                 value={cell.value}
                 level={cell.level}
                 showCounts={showCounts}
                 isActive={activeTip?.date === cell.date}
+                isKeyboardCurrent={isFocused && activeDate === cell.date}
                 tooltipId={tooltipId}
               />
             ))}

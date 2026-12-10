@@ -348,7 +348,7 @@ function WorkRow({
               href={liveUrl}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label={`Open ${name} live site (opens in a new tab)`}
+              aria-label={`Open ${name} Live URL (opens in a new tab)`}
               className={workPillClassName}
             >
               <Globe className="size-3.5" aria-hidden />

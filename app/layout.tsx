@@ -199,6 +199,9 @@ export default function RootLayout({
         </noscript>
         <ThemeProvider>
           <TooltipProvider>
+            <a href="#main-content" className="skip-to-content">
+              Skip to main content
+            </a>
             <div data-site-chrome="" className="contents">
               <SiteHeader />
               <FrameGutters />

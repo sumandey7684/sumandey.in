@@ -139,12 +139,20 @@ function GitHubNavLink() {
           href={bannerClientConfig.openSourceUrl}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label={navigationConfig.githubLabel}
+          aria-label={
+            starCount !== null
+              ? `${navigationConfig.githubLabel}, ${starCount} ${starCount === "1" ? "star" : "stars"}`
+              : navigationConfig.githubLabel
+          }
           className={`group ${styles.githubLink} outline-none`}
         >
           <span className={styles.githubFace}>
             <GitHubStarIcon />
-            {starCount !== null && <span className="font-mono text-[10px]">{starCount}</span>}
+            {starCount !== null && (
+              <span aria-hidden="true" className="font-mono text-[10px]">
+                {starCount}
+              </span>
+            )}
           </span>
         </Link>
       </TooltipTrigger>

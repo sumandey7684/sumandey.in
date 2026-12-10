@@ -13,10 +13,15 @@ import {
 type IconProps = { size: string };
 
 function adapt(
-  Icon: ComponentType<{ size?: string | number; className?: string }>,
+  Icon: ComponentType<{
+    size?: string | number;
+    className?: string;
+    "aria-hidden"?: boolean | "true" | "false";
+    focusable?: string | boolean;
+  }>,
 ): ComponentType<IconProps> {
   return function AdaptedIcon({ size }: IconProps) {
-    return <Icon size={size} />;
+    return <Icon size={size} aria-hidden="true" focusable="false" />;
   };
 }
 
@@ -54,8 +59,12 @@ function StackChip({ label }: { label: string }) {
   const badge = stackBadgeMap[label];
 
   return (
-    <div className={chipClasses} aria-label={label}>
-      {Icon ? <Icon size="18" /> : null}
+    <div className={chipClasses}>
+      {Icon ? (
+        <span aria-hidden="true" className="inline-flex shrink-0">
+          <Icon size="18" />
+        </span>
+      ) : null}
       {!Icon && badge ? <LetterBadge letters={badge} /> : null}
       <span className="font-medium">{label}</span>
     </div>
