@@ -7,7 +7,7 @@ import {
 } from "@/lib/ai/sse";
 import type { ProviderMessage } from "@/lib/ai/types";
 
-export const DEFAULT_GEMINI_MODEL = "gemini-3.5-flash";
+export const DEFAULT_GEMINI_MODEL = "gemini-3-flash-preview";
 const GEMINI_API_BASE =
   "https://generativelanguage.googleapis.com/v1beta/models";
 
@@ -19,6 +19,8 @@ export interface ProviderStreamOptions {
   signal?: AbortSignal;
   maxOutputTokens?: number;
   fetchImpl?: typeof fetch;
+  onActivity?: () => void;
+  onStreamEnd?: () => void;
 }
 
 interface GeminiPart {
@@ -26,12 +28,15 @@ interface GeminiPart {
   thought?: boolean;
 }
 
+interface GeminiCandidate {
+  content?: {
+    parts?: GeminiPart[];
+  };
+  finishReason?: string;
+}
+
 interface GeminiStreamChunk {
-  candidates?: Array<{
-    content?: {
-      parts?: GeminiPart[];
-    };
-  }>;
+  candidates?: GeminiCandidate[];
   error?: {
     message?: string;
   };
@@ -51,6 +56,8 @@ export async function streamGeminiChat(
     signal,
     maxOutputTokens = DEFAULT_MAX_OUTPUT_TOKENS,
     fetchImpl = fetch,
+    onActivity,
+    onStreamEnd,
   } = options;
 
   const normalized = normalizeConversationMessages(messages);
@@ -103,37 +110,95 @@ export async function streamGeminiChat(
   const body = response.body;
 
   async function* generate(): AsyncGenerator<string> {
-    for await (const event of iterateSseEvents(body, signal)) {
-      const payload = event.data.trim();
-      if (!payload || payload === "[DONE]") {
-        continue;
-      }
+    let lastFinishReason: string | undefined;
 
-      let parsed: GeminiStreamChunk;
-      try {
-        parsed = JSON.parse(payload) as GeminiStreamChunk;
-      } catch {
-        continue;
-      }
+    try {
+      for await (const event of iterateSseEvents(body, signal, onActivity)) {
+        const payload = event.data.trim();
+        if (!payload || payload === "[DONE]") {
+          continue;
+        }
 
-      if (parsed.error) {
-        throw new AIProviderError({
-          message: "Gemini encountered an error while streaming the response.",
-          status: 502,
-          code: "upstream_error",
-          provider: "gemini",
-        });
-      }
+        let parsed: GeminiStreamChunk;
+        try {
+          parsed = JSON.parse(payload) as GeminiStreamChunk;
+        } catch {
+          continue;
+        }
 
-      const parts = parsed.candidates?.[0]?.content?.parts;
-      if (!parts) continue;
+        if (parsed.error) {
+          throw new AIProviderError({
+            message: "Gemini encountered an error while streaming the response.",
+            status: 502,
+            code: "upstream_error",
+            provider: "gemini",
+          });
+        }
 
-      for (const part of parts) {
-        if (part.thought) continue;
-        if (typeof part.text === "string" && part.text.length > 0) {
-          yield part.text;
+        const candidate = parsed.candidates?.[0];
+        if (!candidate) continue;
+
+        const parts = candidate.content?.parts;
+        if (parts) {
+          for (const part of parts) {
+            if (part.thought) continue;
+            if (typeof part.text === "string" && part.text.length > 0) {
+              yield part.text;
+            }
+          }
+        }
+
+        if (
+          typeof candidate.finishReason === "string" &&
+          candidate.finishReason.length > 0
+        ) {
+          lastFinishReason = candidate.finishReason;
         }
       }
+    } finally {
+      onStreamEnd?.();
+    }
+
+    if (signal?.aborted) {
+      const reason = signal.reason;
+      if (reason instanceof Error) {
+        throw reason;
+      }
+      throw new DOMException("The request was aborted.", "AbortError");
+    }
+
+    if (!lastFinishReason) {
+      throw new AIProviderError({
+        message:
+          "Gemini ended the response before confirming completion. Please try again.",
+        status: 502,
+        code: "upstream_error",
+        provider: "gemini",
+      });
+    }
+
+    if (lastFinishReason === "MAX_TOKENS") {
+      throw new AIProviderError({
+        message:
+          "The response reached Gemini's output limit and may be incomplete. You can retry or ask a more focused follow-up.",
+        status: 200,
+        code: "max_tokens",
+        provider: "gemini",
+      });
+    }
+
+    if (
+      lastFinishReason &&
+      lastFinishReason !== "STOP" &&
+      lastFinishReason !== "FINISH_REASON_UNSPECIFIED"
+    ) {
+      throw new AIProviderError({
+        message:
+          "Gemini stopped generating before completing the response. Please try again.",
+        status: 502,
+        code: "upstream_error",
+        provider: "gemini",
+      });
     }
   }
 

@@ -12,6 +12,8 @@ import {
 import { createRateLimiter, getClientIp } from "@/lib/ai/rate-limit";
 import {
   AIProviderError,
+  createTextStreamResponse,
+  DEFAULT_MAX_OUTPUT_TOKENS,
   iterateSseEvents,
   normalizeConversationMessages,
 } from "@/lib/ai/sse";
@@ -233,7 +235,7 @@ describe("Gemini streaming adapter", () => {
       return makeSseResponse([
         'data: {"candidates":[{"content":{"parts":[{"text":"thinking...","thought":true}]}}]}\n\n',
         'data: {"candidates":[{"content":{"parts":[{"text":"PDFly is "}]}}]}\n\n',
-        'data: {"candidates":[{"content":{"parts":[{"text":"deployed."}]}}]}\n\n',
+        'data: {"candidates":[{"content":{"parts":[{"text":"deployed."}]},"finishReason":"STOP"}]}\n\n',
       ]);
     };
 
@@ -251,6 +253,7 @@ describe("Gemini streaming adapter", () => {
     const parsedBody = JSON.parse(String(capturedInit?.body));
     assert.equal(parsedBody.contents[1].role, "model");
     assert.equal(parsedBody.system_instruction.parts[0].text, "SYSTEM");
+    assert.equal(parsedBody.generationConfig.maxOutputTokens, 4096);
 
     const errorFetch: typeof fetch = async () =>
       new Response("invalid secret test-gemini-key", { status: 401 });
@@ -268,6 +271,122 @@ describe("Gemini streaming adapter", () => {
         err.status === 502 &&
         err.code === "upstream_auth" &&
         !err.message.includes("test-gemini-key"),
+    );
+  });
+
+  it("preserves partial text and reports MAX_TOKENS", async () => {
+    const gen = await streamGeminiChat({
+      apiKey: "test-gemini-key",
+      systemPrompt: "SYSTEM",
+      messages: sampleHistory,
+      fetchImpl: async () =>
+        makeSseResponse([
+          'data: {"candidates":[{"content":{"parts":[{"text":"RailGaadi and PDFly"}]}}]}\n\n',
+          'data: {"candidates":[{"finishReason":"MAX_TOKENS"}]}\n\n',
+        ]),
+    });
+
+    await assert.rejects(
+      () => collect(gen),
+      (err: unknown) =>
+        err instanceof AIProviderError && err.code === "max_tokens",
+    );
+
+    const partials: string[] = [];
+    const secondGen = await streamGeminiChat({
+      apiKey: "test-gemini-key",
+      systemPrompt: "SYSTEM",
+      messages: sampleHistory,
+      fetchImpl: async () =>
+        makeSseResponse([
+          'data: {"candidates":[{"content":{"parts":[{"text":"RailGaadi and PDFly"}]}}]}\n\n',
+          'data: {"candidates":[{"finishReason":"MAX_TOKENS"}]}\n\n',
+        ]),
+    });
+    try {
+      for await (const chunk of secondGen) partials.push(chunk);
+    } catch (error) {
+      assert.ok(error instanceof AIProviderError);
+    }
+    assert.equal(partials.join(""), "RailGaadi and PDFly");
+  });
+
+  it("rejects unexpected and missing finish reasons", async () => {
+    for (const finishReason of ["SAFETY", undefined]) {
+      const gen = await streamGeminiChat({
+        apiKey: "test-gemini-key",
+        systemPrompt: "SYSTEM",
+        messages: sampleHistory,
+        fetchImpl: async () =>
+          makeSseResponse([
+            `data: {"candidates":[${finishReason ? `{"finishReason":"${finishReason}"}` : "{}"}]}\n\n`,
+          ]),
+      });
+      await assert.rejects(
+        () => collect(gen),
+        (err: unknown) =>
+          err instanceof AIProviderError && err.code === "upstream_error",
+      );
+    }
+  });
+
+  it("uses the 4096-token default and emits terminal stream markers", async () => {
+    assert.equal(DEFAULT_MAX_OUTPUT_TOKENS, 4096);
+
+    async function* maxTokensChunks() {
+      yield "partial answer";
+      throw new AIProviderError({
+        message: "incomplete",
+        status: 200,
+        code: "max_tokens",
+        provider: "gemini",
+      });
+    }
+
+    const response = createTextStreamResponse(maxTokensChunks());
+    assert.equal(
+      await new Response(response).text(),
+      "partial answer\u001e__PORTFOLIO_AI_STATUS__:max_tokens\u001f",
+    );
+
+    async function* normalChunks() {
+      yield "complete";
+    }
+    assert.equal(
+      await new Response(createTextStreamResponse(normalChunks())).text(),
+      "complete",
+    );
+
+    async function* timeoutChunks() {
+      yield "partial";
+      throw new DOMException("timed out", "TimeoutError");
+    }
+    assert.equal(
+      await new Response(createTextStreamResponse(timeoutChunks())).text(),
+      "partial\u001e__PORTFOLIO_AI_STATUS__:error:Gemini timed out while responding. Please try again.\u001f",
+    );
+
+    async function* upstreamChunks() {
+      yield "partial";
+      throw new AIProviderError({
+        message: "Gemini upstream failed",
+        status: 502,
+        code: "upstream_error",
+        provider: "gemini",
+      });
+    }
+    assert.equal(
+      await new Response(createTextStreamResponse(upstreamChunks())).text(),
+      "partial\u001e__PORTFOLIO_AI_STATUS__:error:Gemini upstream failed\u001f",
+    );
+
+    async function* abortedChunks() {
+      yield "partial";
+      throw new DOMException("aborted", "AbortError");
+    }
+    assert.equal(
+      await new Response(createTextStreamResponse(abortedChunks())).text(),
+      "partial",
     );
   });
 });

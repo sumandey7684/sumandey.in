@@ -6,7 +6,7 @@ import { getPortfolioSystemPrompt } from "@/lib/ai/prompt";
 import {
   AIProviderError,
   createTextStreamResponse,
-  createUpstreamSignal,
+  createUpstreamTimeout,
   DEFAULT_UPSTREAM_TIMEOUT_MS,
 } from "@/lib/ai/sse";
 import {
@@ -80,7 +80,10 @@ export async function streamPortfolioChat(
   const systemPrompt = getPortfolioSystemPrompt();
 
   const cancelController = new AbortController();
-  const baseSignal = createUpstreamSignal(requestSignal, timeoutMs);
+  const upstreamTimeout = createUpstreamTimeout(timeoutMs);
+  const baseSignal = requestSignal
+    ? AbortSignal.any([requestSignal, upstreamTimeout.signal])
+    : upstreamTimeout.signal;
   const upstreamSignal = AbortSignal.any([
     baseSignal,
     cancelController.signal,
@@ -94,14 +97,19 @@ export async function streamPortfolioChat(
       messages,
       signal: upstreamSignal,
       fetchImpl,
+      onActivity: upstreamTimeout.touch,
+      onStreamEnd: upstreamTimeout.cleanup,
     });
 
     const stream = createTextStreamResponse(chunks, () => {
+      upstreamTimeout.cleanup();
       cancelController.abort();
     });
 
     return { stream, provider, model };
   } catch (error) {
+    upstreamTimeout.cleanup();
+
     if (error instanceof AIProviderError) {
       throw error;
     }

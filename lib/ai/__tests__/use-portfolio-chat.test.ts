@@ -9,6 +9,7 @@ import {
   readChatErrorMessage,
   toProviderMessages,
 } from "@/components/ai/use-portfolio-chat";
+import { formatStreamStatusMarker } from "@/lib/ai/sse";
 import { validateChatRequest } from "@/lib/ai/validation";
 
 const currentDir = path.dirname(fileURLToPath(import.meta.url));
@@ -61,8 +62,9 @@ describe("use-portfolio-chat client helpers", () => {
       received.push(chunk);
     });
 
-    assert.equal(total, "AstraDB -> HNSW — Café");
-    assert.equal(received.join(""), total);
+    assert.equal(total.text, "AstraDB -> HNSW — Café");
+    assert.equal(total.finishReason, "stop");
+    assert.equal(received.join(""), total.text);
 
     const abortController = new AbortController();
     const infiniteStream = new ReadableStream<Uint8Array>({
@@ -80,8 +82,60 @@ describe("use-portfolio-chat client helpers", () => {
       },
       abortController.signal,
     );
-    assert.equal(abortedResult, "First chunk ");
+    assert.equal(abortedResult.text, "First chunk ");
+    assert.equal(abortedResult.finishReason, "aborted");
     assert.deepEqual(partial, ["First chunk "]);
+  });
+
+  it("strips a marker split across arbitrary chunks and preserves partial text", async () => {
+    const marker = formatStreamStatusMarker("max_tokens");
+    const source = new ReadableStream<Uint8Array>({
+      start(controller) {
+        const encoder = new TextEncoder();
+        controller.enqueue(encoder.encode("RailGaadi and PDFly"));
+        controller.enqueue(encoder.encode(marker.slice(0, 8)));
+        controller.enqueue(encoder.encode(marker.slice(8, -1)));
+        controller.enqueue(encoder.encode(marker.slice(-1)));
+        controller.close();
+      },
+    });
+    const received: string[] = [];
+    const result = await consumePortfolioChatStream(source, (chunk) => {
+      received.push(chunk);
+    });
+    assert.equal(result.text, "RailGaadi and PDFly");
+    assert.equal(result.finishReason, "max_tokens");
+    assert.equal(received.join(""), result.text);
+    assert.equal(received.join("").includes("PORTFOLIO_AI_STATUS"), false);
+  });
+
+  it("preserves error-marker text and treats incomplete markers as normal text", async () => {
+    const errorMarker = formatStreamStatusMarker("error", "Gemini upstream failed");
+    const errorStream = new ReadableStream<Uint8Array>({
+      start(controller) {
+        const encoder = new TextEncoder();
+        controller.enqueue(encoder.encode("partial" + errorMarker));
+        controller.close();
+      },
+    });
+    const errorResult = await consumePortfolioChatStream(errorStream, () => {});
+    assert.equal(errorResult.text, "partial");
+    assert.equal(errorResult.finishReason, "error");
+    assert.equal(errorResult.errorMessage, "Gemini upstream failed");
+
+    const incomplete = formatStreamStatusMarker("max_tokens").slice(0, -1);
+    const incompleteStream = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(new TextEncoder().encode("safe " + incomplete));
+        controller.close();
+      },
+    });
+    const incompleteResult = await consumePortfolioChatStream(
+      incompleteStream,
+      () => {},
+    );
+    assert.equal(incompleteResult.finishReason, "stop");
+    assert.equal(incompleteResult.text, "safe " + incomplete);
   });
 
   it("extracts safe error messages from JSON responses and status fallbacks", async () => {

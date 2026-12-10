@@ -116,7 +116,7 @@ export async function POST(request: Request): Promise<Response> {
     return jsonError(
       502,
       "upstream_error",
-      "The selected AI provider could not complete the request. Please try again or switch providers.",
+      "Gemini could not complete the request. Please try again.",
     );
   }
 }
