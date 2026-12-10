@@ -10,19 +10,9 @@ import {
   type ReactNode,
 } from "react";
 import dynamic from "next/dynamic";
-import {
-  AI_PROVIDER_LIST,
-  AIProviderIcon,
-} from "@/components/ai/provider-icons";
+import { GeminiBrandIcon } from "@/components/ai/provider-icons";
 import { SiteSticker } from "@/components/shared/site-sticker";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
 import { footerClientConfig as footerConfig } from "@/config/site-client";
-import type { AIProviderId } from "@/lib/ai/types";
 import X from "@/public/x-icon";
 import styles from "./footer-scene.module.css";
 
@@ -96,40 +86,20 @@ function FooterSocialLinks() {
   );
 }
 
-function FooterAIProviders({
-  onSelectProvider,
-}: {
-  onSelectProvider: (provider: AIProviderId) => void;
-}) {
+function FooterAskAIButton({ onOpen }: { onOpen: () => void }) {
   return (
-    <TooltipProvider delayDuration={250}>
-      <div
-        role="group"
-        aria-label="Ask AI about Suman"
-        className="inline-flex h-9 items-center gap-0.5 rounded-full bg-secondary px-2 ring-1 ring-inset ring-border"
-      >
-        {AI_PROVIDER_LIST.map((item) => (
-          <Tooltip key={item.id}>
-            <TooltipTrigger asChild>
-              <button
-                type="button"
-                aria-label={`Ask ${item.label} about Suman`}
-                onClick={(event) => {
-                  event.stopPropagation();
-                  onSelectProvider(item.id);
-                }}
-                className="inline-flex size-8 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors duration-200 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-200 motion-safe:hover:scale-110"
-              >
-                <AIProviderIcon provider={item.id} className="size-4" />
-              </button>
-            </TooltipTrigger>
-            <TooltipContent side="top" sideOffset={6}>
-              Ask {item.label}
-            </TooltipContent>
-          </Tooltip>
-        ))}
-      </div>
-    </TooltipProvider>
+    <button
+      type="button"
+      aria-label="Ask AI about Suman"
+      onClick={(event) => {
+        event.stopPropagation();
+        onOpen();
+      }}
+      className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full bg-secondary px-3 text-xs font-medium text-muted-foreground ring-1 ring-inset ring-border transition-colors duration-200 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-200 motion-safe:hover:scale-[1.03]"
+    >
+      <GeminiBrandIcon className="size-4" />
+      <span>Ask AI</span>
+    </button>
   );
 }
 
@@ -156,10 +126,8 @@ export function FooterScene({ children }: { children: ReactNode }) {
   const [earthMounted, setEarthMounted] = useState(false);
   const [chatMounted, setChatMounted] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
-  const [activeProvider, setActiveProvider] = useState<AIProviderId>("gemini");
 
-  const handleSelectProvider = useCallback((provider: AIProviderId) => {
-    setActiveProvider(provider);
+  const handleOpenChat = useCallback(() => {
     setChatMounted(true);
     setChatOpen(true);
   }, []);
@@ -296,17 +264,12 @@ export function FooterScene({ children }: { children: ReactNode }) {
           style={{ "--item-delay": "480ms" } as CSSProperties}
         >
           <FooterSocialLinks />
-          <FooterAIProviders onSelectProvider={handleSelectProvider} />
+          <FooterAskAIButton onOpen={handleOpenChat} />
         </div>
       </div>
 
       {chatMounted ? (
-        <PortfolioChatModal
-          open={chatOpen}
-          onOpenChange={setChatOpen}
-          provider={activeProvider}
-          onProviderChange={setActiveProvider}
-        />
+        <PortfolioChatModal open={chatOpen} onOpenChange={setChatOpen} />
       ) : null}
 
       <div

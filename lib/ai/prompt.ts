@@ -6,7 +6,7 @@ import {
 let cachedSystemPrompt: string | null = null;
 
 /**
- * Builds the shared, grounded system prompt used across all three AI providers.
+ * Builds the grounded system prompt for the Gemini portfolio assistant.
  * Derived directly from the centralized portfolio knowledge base.
  */
 export function getPortfolioSystemPrompt(): string {

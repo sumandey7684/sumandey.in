@@ -18,14 +18,13 @@ const hookSourcePath = path.resolve(
 );
 
 describe("use-portfolio-chat client helpers", () => {
-  it("normalizes client messages into payloads accepted by P2 validateChatRequest across provider switches", () => {
+  it("normalizes client messages into payloads accepted by validateChatRequest for gemini", () => {
     const clientHistory = [
       { id: "u1", role: "user" as const, content: "  Tell me about AstraDB  " },
       {
         id: "a1",
         role: "assistant" as const,
         content: "AstraDB is a C++17 vector search engine.",
-        provider: "gemini" as const,
       },
       { id: "u2", role: "user" as const, content: "What stack does MeshPay use?" },
     ];
@@ -37,13 +36,11 @@ describe("use-portfolio-chat client helpers", () => {
       { role: "user", content: "What stack does MeshPay use?" },
     ]);
 
-    for (const provider of ["gemini", "openai", "claude"] as const) {
-      const validation = validateChatRequest({
-        provider,
-        messages: providerMessages,
-      });
-      assert.equal(validation.ok, true);
-    }
+    const validation = validateChatRequest({
+      provider: "gemini",
+      messages: providerMessages,
+    });
+    assert.equal(validation.ok, true);
   });
 
   it("streams UTF-8 text chunks including split multi-byte characters and stops cleanly on abort", async () => {
@@ -89,12 +86,12 @@ describe("use-portfolio-chat client helpers", () => {
 
   it("extracts safe error messages from JSON responses and status fallbacks", async () => {
     const jsonResp = new Response(
-      JSON.stringify({ error: "Claude is temporarily overloaded." }),
-      { status: 503, headers: { "Content-Type": "application/json" } },
+      JSON.stringify({ error: "Gemini is temporarily rate limited." }),
+      { status: 429, headers: { "Content-Type": "application/json" } },
     );
     assert.equal(
       await readChatErrorMessage(jsonResp),
-      "Claude is temporarily overloaded.",
+      "Gemini is temporarily rate limited.",
     );
 
     const rateResp = new Response("Too many requests", { status: 429 });
@@ -104,14 +101,14 @@ describe("use-portfolio-chat client helpers", () => {
   it("preserves prior history on retry while dropping only a trailing incomplete assistant turn", () => {
     const withTrailingUser = [
       { id: "u1", role: "user" as const, content: "First" },
-      { id: "a1", role: "assistant" as const, content: "Reply 1", provider: "openai" as const },
+      { id: "a1", role: "assistant" as const, content: "Reply 1" },
       { id: "u2", role: "user" as const, content: "Second" },
     ];
     assert.equal(getRetryableConversation(withTrailingUser)?.length, 3);
 
     const withPartialAssistant = [
       ...withTrailingUser,
-      { id: "a2", role: "assistant" as const, content: "Partial...", provider: "claude" as const },
+      { id: "a2", role: "assistant" as const, content: "Partial..." },
     ];
     const retried = getRetryableConversation(withPartialAssistant);
     assert.equal(retried?.length, 3);

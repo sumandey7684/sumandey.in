@@ -1,10 +1,6 @@
 "use client";
 
-import {
-  AI_PROVIDER_LIST,
-  AI_PROVIDER_META,
-  AIProviderIcon,
-} from "@/components/ai/provider-icons";
+import { GeminiBrandIcon } from "@/components/ai/provider-icons";
 import { usePortfolioChat } from "@/components/ai/use-portfolio-chat";
 import { Button } from "@/components/ui/button";
 import {
@@ -14,8 +10,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import type { AIProviderId, ChatMessage } from "@/lib/ai/types";
-import { cn } from "@/lib/utils";
+import type { ChatMessage } from "@/lib/ai/types";
 import {
   AlertCircle,
   ArrowUp,
@@ -36,8 +31,6 @@ import remarkGfm from "remark-gfm";
 export interface PortfolioChatModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  provider: AIProviderId;
-  onProviderChange: (provider: AIProviderId) => void;
 }
 
 const STARTER_PROMPTS = [
@@ -167,18 +160,12 @@ function MessageRow({ message, isActiveStreaming }: MessageRowProps) {
     );
   }
 
-  const providerMeta = message.provider
-    ? AI_PROVIDER_META[message.provider]
-    : null;
-
   return (
     <div className="space-y-1.5">
       <div className="flex items-center gap-2 text-muted-foreground">
-        {message.provider ? (
-          <AIProviderIcon provider={message.provider} className="size-3.5" />
-        ) : null}
+        <GeminiBrandIcon className="size-3.5" />
         <span className="font-mono text-[11px] text-muted-foreground">
-          {providerMeta ? providerMeta.label : "Assistant"}
+          Assistant
         </span>
       </div>
 
@@ -201,7 +188,7 @@ function MessageRow({ message, isActiveStreaming }: MessageRowProps) {
 }
 
 /**
- * Shared, centered portfolio AI chat modal modeled on `ProjectCaseStudyModal`.
+ * Centered Gemini portfolio AI chat modal modeled on `ProjectCaseStudyModal`.
  *
  * Uses the existing Radix Dialog primitive, dashed hairline section dividers,
  * quiet semantic surface tokens, and session-only in-memory conversation state.
@@ -209,8 +196,6 @@ function MessageRow({ message, isActiveStreaming }: MessageRowProps) {
 export function PortfolioChatModal({
   open,
   onOpenChange,
-  provider,
-  onProviderChange,
 }: PortfolioChatModalProps) {
   const {
     messages,
@@ -219,25 +204,18 @@ export function PortfolioChatModal({
     error,
     canRetry,
     statusAnnouncement,
-    setProvider,
     sendMessage,
     stopGeneration,
     retryLast,
     clearConversation,
-  } = usePortfolioChat({
-    provider,
-    onProviderChange,
-  });
+  } = usePortfolioChat();
 
   const [draft, setDraft] = useState("");
   const [confirmClear, setConfirmClear] = useState(false);
 
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const transcriptRef = useRef<HTMLDivElement>(null);
-  const providerButtonsRef = useRef<Array<HTMLButtonElement | null>>([]);
   const isNearBottomRef = useRef(true);
-
-  const activeProviderMeta = AI_PROVIDER_META[provider];
 
   const handleOpenChange = useCallback(
     (nextOpen: boolean) => {
@@ -252,7 +230,6 @@ export function PortfolioChatModal({
     [isBusy, onOpenChange, stopGeneration],
   );
 
-  // Auto-size the multiline composer up to 120px.
   useEffect(() => {
     const node = textareaRef.current;
     if (!node) return;
@@ -260,14 +237,12 @@ export function PortfolioChatModal({
     node.style.height = `${Math.min(node.scrollHeight, 120)}px`;
   }, [draft, open]);
 
-  // Keep transcript pinned to bottom while streaming unless the visitor scrolled up.
   useEffect(() => {
     const node = transcriptRef.current;
     if (!node || !isNearBottomRef.current) return;
     node.scrollTop = node.scrollHeight;
   }, [messages, status, error]);
 
-  // Focus composer shortly after opening the modal on desktop/keyboard activation.
   useEffect(() => {
     if (!open) return;
     const frameId = window.requestAnimationFrame(() => {
@@ -317,30 +292,6 @@ export function PortfolioChatModal({
     [handleSubmit],
   );
 
-  const handleProviderKeyDown = useCallback(
-    (event: KeyboardEvent<HTMLButtonElement>, currentIndex: number) => {
-      const total = AI_PROVIDER_LIST.length;
-      let nextIndex: number | null = null;
-
-      if (event.key === "ArrowRight" || event.key === "ArrowDown") {
-        nextIndex = (currentIndex + 1) % total;
-      } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
-        nextIndex = (currentIndex - 1 + total) % total;
-      } else if (event.key === "Home") {
-        nextIndex = 0;
-      } else if (event.key === "End") {
-        nextIndex = total - 1;
-      }
-
-      if (nextIndex === null) return;
-      event.preventDefault();
-      const target = AI_PROVIDER_LIST[nextIndex];
-      setProvider(target.id);
-      providerButtonsRef.current[nextIndex]?.focus();
-    },
-    [setProvider],
-  );
-
   const handleConfirmClear = useCallback(() => {
     clearConversation();
     setConfirmClear(false);
@@ -364,14 +315,11 @@ export function PortfolioChatModal({
       >
         <DialogHeader className="shrink-0 space-y-1 border-b border-dashed border-border px-4 py-3.5 pr-12 sm:px-6 sm:py-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2.5">
+            <div className="flex items-center gap-2">
+              <GeminiBrandIcon className="size-4" />
               <DialogTitle className="text-base font-medium tracking-tight text-foreground">
                 Portfolio assistant
               </DialogTitle>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-2 py-0.5 font-mono text-[11px] text-muted-foreground ring-1 ring-inset ring-border">
-                <AIProviderIcon provider={provider} className="size-3" />
-                <span>{activeProviderMeta.label}</span>
-              </span>
             </div>
 
             {messages.length > 0 ? (
@@ -418,47 +366,6 @@ export function PortfolioChatModal({
           </DialogDescription>
         </DialogHeader>
 
-        <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-dashed border-border px-4 py-2 sm:px-6">
-          <div
-            role="radiogroup"
-            aria-label="Select AI provider"
-            className="grid w-full grid-cols-3 gap-1 sm:inline-flex sm:w-auto sm:items-center"
-          >
-            {AI_PROVIDER_LIST.map((item, index) => {
-              const selected = item.id === provider;
-              return (
-                <button
-                  key={item.id}
-                  ref={(node) => {
-                    providerButtonsRef.current[index] = node;
-                  }}
-                  type="button"
-                  role="radio"
-                  aria-checked={selected}
-                  tabIndex={selected ? 0 : -1}
-                  onClick={() => setProvider(item.id)}
-                  onKeyDown={(event) => handleProviderKeyDown(event, index)}
-                  className={cn(
-                    "inline-flex min-h-9 cursor-pointer items-center justify-center gap-1.5 rounded-lg px-2.5 text-xs font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:min-h-8 sm:px-3",
-                    selected
-                      ? "bg-secondary text-foreground ring-1 ring-inset ring-border"
-                      : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
-                  )}
-                >
-                  <AIProviderIcon provider={item.id} className="size-3.5" />
-                  <span>{item.shortLabel}</span>
-                </button>
-              );
-            })}
-          </div>
-
-          <span className="hidden font-mono text-[11px] tabular-nums text-muted-foreground sm:inline">
-            {messages.length > 0
-              ? `${messages.length} ${messages.length === 1 ? "message" : "messages"}`
-              : "Session only"}
-          </span>
-        </div>
-
         <div
           ref={transcriptRef}
           onScroll={handleTranscriptScroll}
@@ -474,9 +381,9 @@ export function PortfolioChatModal({
                   Grounded in verified portfolio data
                 </p>
                 <p className="text-sm leading-relaxed text-muted-foreground">
-                  Switch between Gemini, OpenAI, and Claude at any point
-                  without losing context. Conversation history stays in memory
-                  for this session and resets when you refresh.
+                  Ask anything about Suman Dey&apos;s projects, architecture
+                  trade-offs, internship work, and stack. Conversation history
+                  stays in memory for this session and resets when you refresh.
                 </p>
               </div>
 
@@ -523,10 +430,8 @@ export function PortfolioChatModal({
 
               {isWaitingForFirstToken ? (
                 <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                  <AIProviderIcon provider={provider} className="size-3.5" />
-                  <span className="font-mono text-[11px]">
-                    Thinking with {activeProviderMeta.label}
-                  </span>
+                  <GeminiBrandIcon className="size-3.5" />
+                  <span className="font-mono text-[11px]">Thinking</span>
                   <span
                     aria-hidden="true"
                     className="inline-block size-1.5 rounded-full bg-muted-foreground/70 animate-pulse motion-reduce:animate-none"
@@ -536,17 +441,17 @@ export function PortfolioChatModal({
 
               {!error && canRetry ? (
                 <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-muted/40 px-3.5 py-2.5 text-xs text-muted-foreground ring-1 ring-inset ring-border">
-                  <span>Ready to send your last message with {activeProviderMeta.label}</span>
+                  <span>Last message has no reply yet</span>
                   <Button
                     type="button"
                     variant="outline"
                     size="xs"
                     onClick={() => void retryLast()}
-                    aria-label={`Send last message with ${activeProviderMeta.label}`}
+                    aria-label="Retry last message"
                     className="shrink-0 bg-background text-foreground"
                   >
                     <RotateCcw aria-hidden="true" className="size-3" />
-                    <span>Send with {activeProviderMeta.label}</span>
+                    <span>Retry</span>
                   </Button>
                 </div>
               ) : null}
@@ -569,7 +474,7 @@ export function PortfolioChatModal({
                       variant="outline"
                       size="xs"
                       onClick={() => void retryLast()}
-                      aria-label={`Retry with ${activeProviderMeta.label}`}
+                      aria-label="Retry message"
                       className="shrink-0 bg-background text-foreground"
                     >
                       <RotateCcw aria-hidden="true" className="size-3" />
@@ -582,7 +487,12 @@ export function PortfolioChatModal({
           )}
         </div>
 
-        <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+        <div
+          className="sr-only"
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
+        >
           {statusAnnouncement}
         </div>
 
@@ -600,7 +510,7 @@ export function PortfolioChatModal({
               value={draft}
               onChange={(event) => setDraft(event.target.value)}
               onKeyDown={handleComposerKeyDown}
-              placeholder={`Ask ${activeProviderMeta.label} about Suman's work`}
+              placeholder="Ask about Suman's work"
               aria-label="Message the portfolio assistant"
               disabled={isBusy}
               className="max-h-30 min-h-9 flex-1 resize-none bg-transparent px-1.5 py-1.5 text-sm leading-relaxed text-foreground placeholder:text-muted-foreground focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"

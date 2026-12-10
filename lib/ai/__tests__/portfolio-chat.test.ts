@@ -1,10 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import {
-  ANTHROPIC_API_VERSION,
-  DEFAULT_CLAUDE_MODEL,
-  streamClaudeChat,
-} from "@/lib/ai/providers/claude";
+import { getPortfolioSystemPrompt } from "@/lib/ai/prompt";
 import {
   DEFAULT_GEMINI_MODEL,
   streamGeminiChat,
@@ -13,11 +9,6 @@ import {
   resolveProviderApiKey,
   resolveProviderModel,
 } from "@/lib/ai/providers/index";
-import { getPortfolioSystemPrompt } from "@/lib/ai/prompt";
-import {
-  DEFAULT_OPENAI_MODEL,
-  streamOpenAIChat,
-} from "@/lib/ai/providers/openai";
 import { createRateLimiter, getClientIp } from "@/lib/ai/rate-limit";
 import {
   AIProviderError,
@@ -55,49 +46,49 @@ async function collect(generator: AsyncIterable<string>): Promise<string> {
 }
 
 describe("validateChatRequest", () => {
-  it("accepts valid multi-turn requests for all three providers", () => {
-    for (const provider of ["gemini", "openai", "claude"] as const) {
-      const result = validateChatRequest({
-        provider,
-        messages: [
-          { role: "user", content: "Tell me about AstraDB" },
-          { role: "assistant", content: "AstraDB is a C++17 vector database." },
-          { role: "user", content: "Is it deployed?" },
-        ],
-      });
-      assert.equal(result.ok, true);
-      if (result.ok) {
-        assert.equal(result.data.provider, provider);
-        assert.equal(result.data.messages.length, 3);
-      }
+  it("accepts valid multi-turn requests for gemini and defaults omitted provider to gemini", () => {
+    const explicit = validateChatRequest({
+      provider: "gemini",
+      messages: [
+        { role: "user", content: "Tell me about AstraDB" },
+        { role: "assistant", content: "AstraDB is a C++17 vector database." },
+        { role: "user", content: "Is it deployed?" },
+      ],
+    });
+    assert.equal(explicit.ok, true);
+    if (explicit.ok) {
+      assert.equal(explicit.data.provider, "gemini");
+      assert.equal(explicit.data.messages.length, 3);
+    }
+
+    const omitted = validateChatRequest({
+      messages: [{ role: "user", content: "Summarize Suman's stack" }],
+    });
+    assert.equal(omitted.ok, true);
+    if (omitted.ok) {
+      assert.equal(omitted.data.provider, "gemini");
     }
   });
 
-  it("rejects unsupported providers (including removed grok), empty messages, trailing assistant, and oversized payloads", () => {
+  it("rejects unsupported providers (openai, claude, grok, unknown), empty messages, trailing assistant, and oversized payloads", () => {
+    for (const unsupported of ["openai", "claude", "grok", "unknown"]) {
+      assert.equal(
+        validateChatRequest({
+          provider: unsupported,
+          messages: [{ role: "user", content: "hi" }],
+        }).ok,
+        false,
+      );
+    }
+
     assert.equal(
-      validateChatRequest({
-        provider: "unknown",
-        messages: [{ role: "user", content: "hi" }],
-      }).ok,
+      validateChatRequest({ provider: "gemini", messages: [] }).ok,
       false,
     );
 
     assert.equal(
       validateChatRequest({
-        provider: "grok",
-        messages: [{ role: "user", content: "hi" }],
-      }).ok,
-      false,
-    );
-
-    assert.equal(
-      validateChatRequest({ provider: "openai", messages: [] }).ok,
-      false,
-    );
-
-    assert.equal(
-      validateChatRequest({
-        provider: "claude",
+        provider: "gemini",
         messages: [
           { role: "user", content: "hi" },
           { role: "assistant", content: "hello" },
@@ -108,7 +99,7 @@ describe("validateChatRequest", () => {
 
     assert.equal(
       validateChatRequest({
-        provider: "openai",
+        provider: "gemini",
         messages: [{ role: "user", content: "a".repeat(MAX_MESSAGE_LENGTH + 1) }],
       }).ok,
       false,
@@ -145,7 +136,7 @@ describe("normalizeConversationMessages & SSE parser", () => {
 
   it("parses SSE events across split chunk boundaries and CRLF line endings", async () => {
     const res = makeSseResponse([
-      ": keep-alive\r\nevent: content_block_delta\r\ndata: {\"a\":",
+      ": keep-alive\r\nevent: message\r\ndata: {\"a\":",
       "1}\r\n\r\ndata: hello\n\n",
     ]);
     assert.ok(res.body);
@@ -154,7 +145,7 @@ describe("normalizeConversationMessages & SSE parser", () => {
       events.push(evt);
     }
     assert.deepEqual(events, [
-      { event: "content_block_delta", data: '{"a":1}' },
+      { event: "message", data: '{"a":1}' },
       { event: "message", data: "hello" },
     ]);
   });
@@ -187,8 +178,8 @@ describe("createRateLimiter & getClientIp", () => {
   });
 });
 
-describe("Provider config helpers", () => {
-  it("returns 503 AIProviderError when a provider key is missing", () => {
+describe("Gemini provider config helpers", () => {
+  it("returns 503 AIProviderError when GEMINI_API_KEY is missing", () => {
     assert.throws(
       () => resolveProviderApiKey("gemini", {}),
       (err: unknown) =>
@@ -198,13 +189,11 @@ describe("Provider config helpers", () => {
     );
   });
 
-  it("uses verified defaults and respects model env overrides", () => {
+  it("uses verified Gemini default and respects GEMINI_MODEL override", () => {
     assert.equal(resolveProviderModel("gemini", {}), DEFAULT_GEMINI_MODEL);
-    assert.equal(resolveProviderModel("openai", {}), DEFAULT_OPENAI_MODEL);
-    assert.equal(resolveProviderModel("claude", {}), DEFAULT_CLAUDE_MODEL);
     assert.equal(
-      resolveProviderModel("openai", { OPENAI_MODEL: "gpt-6-luna" }),
-      "gpt-6-luna",
+      resolveProviderModel("gemini", { GEMINI_MODEL: "gemini-2.5-flash" }),
+      "gemini-2.5-flash",
     );
   });
 
@@ -227,14 +216,14 @@ describe("Provider config helpers", () => {
   });
 });
 
-describe("Isolated provider streaming adapters", () => {
+describe("Gemini streaming adapter", () => {
   const sampleHistory = [
     { role: "user" as const, content: "Hi" },
     { role: "assistant" as const, content: "Hello!" },
     { role: "user" as const, content: "Tell me about PDFly" },
   ];
 
-  it("streams Gemini SSE text deltas and skips thought parts", async () => {
+  it("streams Gemini SSE text deltas, skips thought parts, and maps upstream 401 safely", async () => {
     let capturedUrl = "";
     let capturedInit: RequestInit | undefined;
 
@@ -262,67 +251,14 @@ describe("Isolated provider streaming adapters", () => {
     const parsedBody = JSON.parse(String(capturedInit?.body));
     assert.equal(parsedBody.contents[1].role, "model");
     assert.equal(parsedBody.system_instruction.parts[0].text, "SYSTEM");
-  });
-
-  it("streams OpenAI chat completion SSE deltas with max_completion_tokens", async () => {
-    let capturedInit: RequestInit | undefined;
-
-    const mockFetch: typeof fetch = async (_input, init) => {
-      capturedInit = init;
-      return makeSseResponse([
-        'data: {"choices":[{"delta":{"role":"assistant"}}]}\n\n',
-        'data: {"choices":[{"delta":{"content":"AstraDB "}}]}\n\n',
-        'data: {"choices":[{"delta":{"content":"uses HNSW."}}]}\n\n',
-        "data: [DONE]\n\n",
-      ]);
-    };
-
-    const gen = await streamOpenAIChat({
-      apiKey: "test-openai-key",
-      systemPrompt: "SYSTEM",
-      messages: sampleHistory,
-      fetchImpl: mockFetch,
-    });
-
-    assert.equal(await collect(gen), "AstraDB uses HNSW.");
-    const parsedBody = JSON.parse(String(capturedInit?.body));
-    assert.equal(parsedBody.model, DEFAULT_OPENAI_MODEL);
-    assert.equal(parsedBody.max_completion_tokens, 1024);
-    assert.equal(parsedBody.messages[0].role, "system");
-  });
-
-  it("streams Claude Messages API text deltas and ignores thinking deltas", async () => {
-    let capturedInit: RequestInit | undefined;
-
-    const mockFetch: typeof fetch = async (_input, init) => {
-      capturedInit = init;
-      return makeSseResponse([
-        'event: content_block_delta\ndata: {"type":"content_block_delta","index":0,"delta":{"type":"thinking_delta","thinking":"hidden"}}\n\n',
-        'event: content_block_delta\ndata: {"type":"content_block_delta","index":1,"delta":{"type":"text_delta","text":"MeshPay "}}\n\n',
-        'event: content_block_delta\ndata: {"type":"content_block_delta","index":1,"delta":{"type":"text_delta","text":"runs on Spring Boot."}}\n\n',
-        'event: message_stop\ndata: {"type":"message_stop"}\n\n',
-      ]);
-    };
-
-    const gen = await streamClaudeChat({
-      apiKey: "test-claude-key",
-      systemPrompt: "SYSTEM",
-      messages: sampleHistory,
-      fetchImpl: mockFetch,
-    });
-
-    assert.equal(await collect(gen), "MeshPay runs on Spring Boot.");
-    const headers = capturedInit?.headers as Record<string, string>;
-    assert.equal(headers.Authorization, "Bearer test-claude-key");
-    assert.equal(headers["anthropic-version"], ANTHROPIC_API_VERSION);
 
     const errorFetch: typeof fetch = async () =>
-      new Response("invalid secret test-openai-key", { status: 401 });
+      new Response("invalid secret test-gemini-key", { status: 401 });
 
     await assert.rejects(
       () =>
-        streamOpenAIChat({
-          apiKey: "test-openai-key",
+        streamGeminiChat({
+          apiKey: "test-gemini-key",
           systemPrompt: "SYSTEM",
           messages: sampleHistory,
           fetchImpl: errorFetch,
@@ -331,7 +267,7 @@ describe("Isolated provider streaming adapters", () => {
         err instanceof AIProviderError &&
         err.status === 502 &&
         err.code === "upstream_auth" &&
-        !err.message.includes("test-openai-key"),
+        !err.message.includes("test-gemini-key"),
     );
   });
 });

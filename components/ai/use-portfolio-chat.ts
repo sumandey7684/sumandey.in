@@ -1,10 +1,6 @@
 "use client";
 
-import type {
-  AIProviderId,
-  ChatMessage,
-  ProviderMessage,
-} from "@/lib/ai/types";
+import type { ChatMessage, ProviderMessage } from "@/lib/ai/types";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 export const PORTFOLIO_CHAT_ENDPOINT = "/api/portfolio-chat";
@@ -12,14 +8,10 @@ export const PORTFOLIO_CHAT_ENDPOINT = "/api/portfolio-chat";
 export type PortfolioChatStatus = "idle" | "submitting" | "streaming";
 
 export interface UsePortfolioChatOptions {
-  provider: AIProviderId;
-  onProviderChange?: (provider: AIProviderId) => void;
   fetchImpl?: typeof fetch;
 }
 
 export interface UsePortfolioChatReturn {
-  provider: AIProviderId;
-  setProvider: (nextProvider: AIProviderId) => void;
   messages: readonly ChatMessage[];
   status: PortfolioChatStatus;
   isBusy: boolean;
@@ -40,7 +32,7 @@ function createMessageId(prefix: "user" | "assistant"): string {
 }
 
 /**
- * Converts client chat messages into the provider-independent P2 request format.
+ * Converts client chat messages into the normalized `/api/portfolio-chat` request format.
  */
 export function toProviderMessages(
   messages: readonly ChatMessage[],
@@ -61,8 +53,8 @@ export async function readChatErrorMessage(response: Response): Promise<string> 
     response.status === 429
       ? "Too many requests. Wait a moment before sending another message."
       : response.status === 503
-        ? "This provider is currently unavailable. Try switching providers."
-        : "Unable to complete the response. Try again or switch providers.";
+        ? "The assistant is temporarily unavailable. Try again shortly."
+        : "Unable to complete the response. Please try again.";
 
   try {
     const contentType = response.headers.get("content-type") ?? "";
@@ -142,25 +134,21 @@ export function getRetryableConversation(
 }
 
 /**
- * In-memory React chat hook for the portfolio assistant.
+ * In-memory React chat hook for the Gemini portfolio assistant.
  *
  * Lifecycle guarantees:
- * - Conversation history lives strictly in React state (no localStorage, sessionStorage, cookies, or DB).
- * - Switching providers preserves existing conversation history during the current page session.
+ * - Conversation history lives strictly in React state (no browser storage, cookies, or DB).
  * - Refreshing or leaving the page resets all conversation history automatically.
  */
 export function usePortfolioChat({
-  provider,
-  onProviderChange,
   fetchImpl = fetch,
-}: UsePortfolioChatOptions): UsePortfolioChatReturn {
+}: UsePortfolioChatOptions = {}): UsePortfolioChatReturn {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [status, setStatus] = useState<PortfolioChatStatus>("idle");
   const [error, setError] = useState<string | null>(null);
   const [statusAnnouncement, setStatusAnnouncement] = useState("");
 
   const messagesRef = useRef<ChatMessage[]>(messages);
-  const providerRef = useRef<AIProviderId>(provider);
   const abortControllerRef = useRef<AbortController | null>(null);
   const activeRequestIdRef = useRef(0);
   const isBusyRef = useRef(false);
@@ -169,24 +157,6 @@ export function usePortfolioChat({
   useEffect(() => {
     messagesRef.current = messages;
   }, [messages]);
-
-  useEffect(() => {
-    const previousProvider = providerRef.current;
-    providerRef.current = provider;
-
-    if (previousProvider !== provider) {
-      // Abort any in-flight stream from the previous provider to prevent cross-provider races,
-      // while preserving all existing messages in memory.
-      if (abortControllerRef.current) {
-        activeRequestIdRef.current += 1;
-        abortControllerRef.current.abort();
-        abortControllerRef.current = null;
-        isBusyRef.current = false;
-        setStatus("idle");
-      }
-      setError(null);
-    }
-  }, [provider]);
 
   useEffect(() => {
     mountedRef.current = true;
@@ -199,19 +169,8 @@ export function usePortfolioChat({
     };
   }, []);
 
-  const setProvider = useCallback(
-    (nextProvider: AIProviderId) => {
-      if (nextProvider === providerRef.current) return;
-      onProviderChange?.(nextProvider);
-    },
-    [onProviderChange],
-  );
-
   const executeRequest = useCallback(
-    async (
-      conversationHistory: ChatMessage[],
-      targetProvider: AIProviderId,
-    ): Promise<void> => {
+    async (conversationHistory: ChatMessage[]): Promise<void> => {
       if (isBusyRef.current) return;
 
       const payloadMessages = toProviderMessages(conversationHistory);
@@ -233,7 +192,7 @@ export function usePortfolioChat({
       messagesRef.current = conversationHistory;
       setError(null);
       setStatus("submitting");
-      setStatusAnnouncement(`Waiting for ${targetProvider} response`);
+      setStatusAnnouncement("Waiting for assistant response");
 
       const assistantMessageId = createMessageId("assistant");
       let hasInsertedAssistantMessage = false;
@@ -248,7 +207,7 @@ export function usePortfolioChat({
             "Content-Type": "application/json",
           },
           body: JSON.stringify({
-            provider: targetProvider,
+            provider: "gemini",
             messages: payloadMessages,
           }),
           signal: controller.signal,
@@ -265,7 +224,7 @@ export function usePortfolioChat({
         }
 
         if (!response.body) {
-          const message = "The provider returned an empty response. Try again.";
+          const message = "The assistant returned an empty response. Try again.";
           setError(message);
           setStatusAnnouncement(message);
           return;
@@ -284,7 +243,6 @@ export function usePortfolioChat({
                 id: assistantMessageId,
                 role: "assistant",
                 content: chunk,
-                provider: targetProvider,
                 createdAt: Date.now(),
               };
               setMessages((prev) => [...prev, assistantMessage]);
@@ -305,15 +263,14 @@ export function usePortfolioChat({
         if (!isCurrentRequest()) return;
 
         if (!controller.signal.aborted && fullText.trim().length === 0) {
-          const emptyMsg =
-            "No response text was received. Try again or switch providers.";
+          const emptyMsg = "No response text was received. Please try again.";
           setError(emptyMsg);
           setStatusAnnouncement(emptyMsg);
           return;
         }
 
         if (!controller.signal.aborted) {
-          setStatusAnnouncement(`Response from ${targetProvider} complete`);
+          setStatusAnnouncement("Response complete");
         }
       } catch (err) {
         if (!isCurrentRequest()) return;
@@ -356,7 +313,7 @@ export function usePortfolioChat({
       };
 
       const nextHistory = [...messagesRef.current, userMessage];
-      await executeRequest(nextHistory, providerRef.current);
+      await executeRequest(nextHistory);
     },
     [executeRequest],
   );
@@ -375,7 +332,7 @@ export function usePortfolioChat({
     if (isBusyRef.current) return;
     const retryable = getRetryableConversation(messagesRef.current);
     if (!retryable) return;
-    await executeRequest(retryable, providerRef.current);
+    await executeRequest(retryable);
   }, [executeRequest]);
 
   const clearConversation = useCallback(() => {
@@ -400,8 +357,6 @@ export function usePortfolioChat({
     (error !== null || lastMessage?.role === "user");
 
   return {
-    provider,
-    setProvider,
     messages,
     status,
     isBusy: status !== "idle",

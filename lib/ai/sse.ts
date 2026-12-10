@@ -94,7 +94,7 @@ export function createUpstreamSignal(
 
 /**
  * Normalizes conversation history across provider switches:
- * - Drops leading assistant messages (required by Anthropic and Gemini).
+ * - Drops leading assistant messages (required by Gemini).
  * - Merges consecutive messages from the same role with double newlines.
  */
 export function normalizeConversationMessages(

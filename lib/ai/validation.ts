@@ -29,11 +29,15 @@ export function validateChatRequest(body: unknown): ValidationResult {
 
   const record = body as Record<string, unknown>;
 
-  if (!isAIProviderId(record.provider)) {
-    return {
-      ok: false,
-      error: `Invalid provider. Expected one of: ${AI_PROVIDER_IDS.join(", ")}.`,
-    };
+  let provider: AIProviderId = "gemini";
+  if (record.provider !== undefined) {
+    if (!isAIProviderId(record.provider)) {
+      return {
+        ok: false,
+        error: `Invalid provider. Expected: ${AI_PROVIDER_IDS.join(", ")}.`,
+      };
+    }
+    provider = record.provider;
   }
 
   if (!Array.isArray(record.messages) || record.messages.length === 0) {
@@ -108,7 +112,7 @@ export function validateChatRequest(body: unknown): ValidationResult {
   return {
     ok: true,
     data: {
-      provider: record.provider,
+      provider,
       messages: sanitizedMessages,
     },
   };

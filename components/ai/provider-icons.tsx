@@ -1,63 +1,21 @@
 "use client";
 
-import {
-  ClaudeIcon,
-  GeminiIcon,
-  OpenAIIcon,
-} from "@/components/ui/model-picker";
-import type { AIProviderId } from "@/lib/ai/types";
+import { GeminiIcon } from "@/components/ui/model-picker";
 import { cn } from "@/lib/utils";
 
-export interface AIProviderDisplayMeta {
-  id: AIProviderId;
-  label: string;
-  shortLabel: string;
-  vendor: string;
-}
-
-export const AI_PROVIDER_LIST: readonly AIProviderDisplayMeta[] = [
-  {
-    id: "gemini",
-    label: "Gemini",
-    shortLabel: "Gemini",
-    vendor: "Google",
-  },
-  {
-    id: "openai",
-    label: "OpenAI",
-    shortLabel: "OpenAI",
-    vendor: "OpenAI",
-  },
-  {
-    id: "claude",
-    label: "Claude",
-    shortLabel: "Claude",
-    vendor: "Anthropic",
-  },
-] as const;
-
-export const AI_PROVIDER_META: Readonly<
-  Record<AIProviderId, AIProviderDisplayMeta>
-> = {
-  gemini: AI_PROVIDER_LIST[0],
-  openai: AI_PROVIDER_LIST[1],
-  claude: AI_PROVIDER_LIST[2],
-};
-
-interface AIProviderIconProps {
-  provider: AIProviderId;
+interface GeminiBrandIconProps {
   className?: string;
 }
 
-export function AIProviderIcon({ provider, className }: AIProviderIconProps) {
-  const iconClass = cn("size-4 shrink-0", className);
-
-  switch (provider) {
-    case "gemini":
-      return <GeminiIcon aria-hidden="true" focusable="false" className={iconClass} />;
-    case "openai":
-      return <OpenAIIcon aria-hidden="true" focusable="false" className={iconClass} />;
-    case "claude":
-      return <ClaudeIcon aria-hidden="true" focusable="false" className={iconClass} />;
-  }
+/**
+ * Official multicolor Gemini mark reused across the footer trigger and chat modal.
+ */
+export function GeminiBrandIcon({ className }: GeminiBrandIconProps) {
+  return (
+    <GeminiIcon
+      aria-hidden="true"
+      focusable="false"
+      className={cn("size-4 shrink-0", className)}
+    />
+  );
 }
