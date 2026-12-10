@@ -7,10 +7,13 @@
  */
 
 import { experience } from "@/config/experience";
+import { heroConfig } from "@/config/hero";
+import { getProjectCaseStudy } from "@/config/project-case-studies";
+import { siteConfig } from "@/config/site";
 import { siteUrl } from "@/config/site-client";
 import { skillsConfig, skillsSectionConfig } from "@/config/skills";
-import { siteConfig } from "@/config/site";
 import { socialsConfig } from "@/config/socials";
+import { getEnabledProjects } from "@/lib/projects/case-study";
 
 /** House rule: no em dashes anywhere in generated copy. */
 function dedash(input: string): string {
@@ -20,6 +23,15 @@ function dedash(input: string): string {
 /** Collapse to a single line for use inside a link list. */
 function oneLine(input: string): string {
   return dedash(input).replace(/\s+/g, " ").trim();
+}
+
+function introLine(): string {
+  const { personal } = siteConfig;
+  const primary = experience[0];
+  const roleLine = primary
+    ? `${oneLine(primary.role)} at ${oneLine(primary.company)}, based in ${personal.location.label}.`
+    : `Software developer based in ${personal.location.label}.`;
+  return `${roleLine} ${oneLine(heroConfig.description)}`;
 }
 
 function stackLines(): string[] {
@@ -32,6 +44,55 @@ function stackLines(): string[] {
       ? `- ${category.label}: ${names.join(", ")}`
       : `- ${category.label}: none listed`;
   });
+}
+
+function projectIndexLines(): string[] {
+  return getEnabledProjects().map((project) => {
+    const caseStudy = getProjectCaseStudy(project.id);
+    const canonicalUrl = `${siteUrl}/project/${project.id}`;
+    const tech = caseStudy?.techStack?.length
+      ? ` Tech: ${caseStudy.techStack.join(", ")}.`
+      : "";
+    const links: string[] = [];
+    if (project.githubUrl) links.push(`GitHub: ${project.githubUrl}`);
+    if (project.liveUrl) links.push(`Live: ${project.liveUrl}`);
+    const linkSuffix = links.length > 0 ? ` (${links.join(" | ")})` : "";
+    return `- [${oneLine(project.title)}](${canonicalUrl}): ${oneLine(project.description)}${tech}${linkSuffix}`;
+  });
+}
+
+function projectFullBlocks(): string[] {
+  const blocks: string[] = [];
+  for (const project of getEnabledProjects()) {
+    const caseStudy = getProjectCaseStudy(project.id);
+    const canonicalUrl = `${siteUrl}/project/${project.id}`;
+    blocks.push(
+      `### ${oneLine(project.title)} (${project.year})`,
+      "",
+      `${oneLine(project.tagline)}.`,
+      "",
+      dedash(project.description),
+      "",
+      `- Canonical URL: ${canonicalUrl}`,
+    );
+    if (caseStudy?.metadata?.category) {
+      blocks.push(`- Category: ${oneLine(caseStudy.metadata.category)}`);
+    }
+    if (caseStudy?.techStack?.length) {
+      blocks.push(`- Technologies: ${caseStudy.techStack.join(", ")}`);
+    }
+    if (project.githubUrl) {
+      blocks.push(`- GitHub: ${project.githubUrl}`);
+    }
+    if (project.liveUrl) {
+      blocks.push(`- Live site: ${project.liveUrl}`);
+    }
+    if (caseStudy?.metadata?.lastUpdated) {
+      blocks.push(`- Last updated: ${caseStudy.metadata.lastUpdated}`);
+    }
+    blocks.push("");
+  }
+  return blocks;
 }
 
 function contactLines(): string[] {
@@ -47,9 +108,8 @@ function contactLines(): string[] {
 }
 
 /**
- * `llms.txt`: a short, link-dense index. Follows the llmstxt.org shape, an H1,
+ * `llms.txt`: a short, link-dense index. Follows the llmstxt.org shape: an H1,
  * a blockquote summary, then `##` sections of `- [name](url): description`.
- * Projects stay on the home Work section only and are not listed here.
  */
 export function buildLlmsTxt(): string {
   const { meta, personal, about } = siteConfig;
@@ -59,15 +119,11 @@ export function buildLlmsTxt(): string {
     "",
     `> ${oneLine(meta.description)}`,
     "",
-    `Independent full-stack developer based in ${personal.location.label}. Builds SaaS products end to end: from the first rough idea to product flows, data models, deployment, and the moment real people use them.`,
+    introLine(),
     "",
     "## About",
     "",
     oneLine(about.body),
-    "",
-    "## Stack",
-    "",
-    ...stackLines(),
     "",
     "## Experience",
     "",
@@ -76,41 +132,45 @@ export function buildLlmsTxt(): string {
         `- ${oneLine(e.role)}, ${oneLine(e.company)} (${oneLine(e.duration)}): ${oneLine(e.highlights[0] ?? "")}`,
     ),
     "",
+    "## Projects",
+    "",
+    ...projectIndexLines(),
+    "",
+    "## Stack",
+    "",
+    ...stackLines(),
+    "",
     "## Contact",
     "",
     ...contactLines(),
     "",
     "## Optional",
     "",
-    `- [Full plain-text version of this site](${siteUrl}/llms-full.txt): about and site copy in one file`,
+    `- [Full plain-text version of this site](${siteUrl}/llms-full.txt): portfolio overview, experience, projects, stack, and contact in one file`,
     `- [Sitemap](${siteUrl}/sitemap.xml)`,
-    `- [Source code](${siteConfig.banner.openSourceUrl}): this site is open source`,
+    `- [Source code](${siteConfig.banner.openSourceUrl}): portfolio source repository`,
   ];
 
   return `${sections.join("\n")}\n`;
 }
 
 /**
- * `llms-full.txt`: the whole site inlined. No links to follow, no truncation,
- * so a model can answer from this file alone.
+ * `llms-full.txt`: the whole portfolio inlined so a model can answer from this
+ * file alone without fetching additional pages.
  */
 export async function buildLlmsFullTxt(): Promise<string> {
-  const { meta, personal, about, services, workflow, contact } = siteConfig;
+  const { meta, personal, about } = siteConfig;
 
   const sections: string[] = [
     `# ${personal.fullName}`,
     "",
     `> ${oneLine(meta.description)}`,
     "",
-    `Independent full-stack developer based in ${personal.location.label}. Builds SaaS products end to end: from the first rough idea to product flows, data models, deployment, and the moment real people use them.`,
+    introLine(),
     "",
     "## About",
     "",
     dedash(about.body),
-    "",
-    "## Stack",
-    "",
-    ...stackLines(),
     "",
     "## Experience",
     "",
@@ -120,27 +180,29 @@ export async function buildLlmsFullTxt(): Promise<string> {
     sections.push(
       `### ${oneLine(item.role)}, ${oneLine(item.company)} (${oneLine(item.duration)})`,
       "",
+      `- Location: ${oneLine(item.location)} (${oneLine(item.workType)})`,
+      `- Company URL: ${item.companyUrl}`,
       ...(item.highlights ?? []).map((h) => `- ${dedash(h)}`),
+      `- Stack: ${item.stack.join(", ")}`,
       "",
     );
   }
 
-  sections.push("## Services", "");
-  for (const item of services.items) {
-    sections.push(`- ${dedash(item)}`);
-  }
+  sections.push("## Projects", "", ...projectFullBlocks());
 
-  sections.push("", "## How a project runs", "");
-  for (const item of workflow.items) {
-    sections.push(`- ${oneLine(item.label)}: ${dedash(item.description)}`);
-  }
+  sections.push("## Stack", "", ...stackLines(), "");
 
-  sections.push("", "## Engagement", "");
-  for (const tier of contact.pricing) {
-    sections.push(`- ${oneLine(tier.label)}: ${oneLine(tier.value)}. ${dedash(tier.note)}`);
-  }
+  sections.push("## Contact", "", ...contactLines(), "");
 
-  sections.push("", "## Contact", "", ...contactLines(), "");
+  sections.push(
+    "## Links",
+    "",
+    `- Portfolio: ${siteUrl}`,
+    `- Index: ${siteUrl}/llms.txt`,
+    `- Sitemap: ${siteUrl}/sitemap.xml`,
+    `- Source code: ${siteConfig.banner.openSourceUrl}`,
+    "",
+  );
 
   return `${sections.join("\n").replace(/\n{3,}/g, "\n\n").trimEnd()}\n`;
 }
