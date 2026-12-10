@@ -4,6 +4,7 @@ import {
   useEffect,
   useId,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   type FocusEvent,
@@ -103,6 +104,7 @@ function HeatmapCell({
   cellId,
   date,
   value,
+  description,
   level,
   showCounts,
   gridColumnStart,
@@ -114,6 +116,7 @@ function HeatmapCell({
   cellId: string;
   date: string;
   value: number;
+  description: string;
   level: 0 | 1 | 2 | 3 | 4 | null;
   showCounts: boolean;
   gridColumnStart?: number;
@@ -123,7 +126,6 @@ function HeatmapCell({
   tooltipId: string;
 }) {
   const showNumber = showCounts && level !== null && value > 0;
-  const description = cellDescription(date, value);
   const placementStyle = gridRowStart
     ? { gridColumnStart: gridColumnStart ?? 1, gridRowStart }
     : undefined;
@@ -184,6 +186,7 @@ export function Heatmap({
   const listboxRef = useRef<HTMLDivElement>(null);
   const tooltipRef = useRef<HTMLDivElement>(null);
   const arrowRef = useRef<HTMLSpanElement>(null);
+  const ignoreScrollRef = useRef(false);
   const [activeTip, setActiveTip] = useState<ActiveTooltip | null>(null);
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const [isFocused, setIsFocused] = useState(false);
@@ -258,105 +261,157 @@ export function Heatmap({
     };
   }, [activeTip?.sticky]);
 
-  const weekCount = Number.isFinite(weeks)
-    ? Math.max(1, Math.floor(weeks))
-    : 53;
-
-  const valuesByDate = new Map<string, number>();
-  let latest: string | null = null;
-  for (const day of days) {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(day.date)) continue;
-    const value =
-      typeof day.value === "number" && Number.isFinite(day.value)
-        ? Math.max(0, day.value)
-        : 0;
-    valuesByDate.set(day.date, value);
-    if (!latest || day.date > latest) latest = day.date;
-  }
-
-  const end = toUtcDate(latest ?? new Date().toISOString().slice(0, 10));
-  const lastWeekSunday = addUtcDays(end, -end.getUTCDay());
-  const gridStart = addUtcDays(lastWeekSunday, -(weekCount - 1) * 7);
-  const endKey = formatUtc(end);
-
-  const nonZero = [...valuesByDate.values()]
-    .filter((value) => value > 0)
-    .sort((a, b) => a - b);
-  const q1 = quartile(nonZero, 0.25);
-  const q2 = quartile(nonZero, 0.5);
-  const q3 = quartile(nonZero, 0.75);
-
   const CELL_SIZE = 16;
   const CELL_GAP = 2;
   const MONTH_GAP = 3;
   const MONTH_PAD_X = 4;
 
-  const monthGroups =
-    layout === "monthly"
-      ? Array.from({ length: 12 }, (_, offset) => {
-          const endYear = end.getUTCFullYear();
-          const endMonth = end.getUTCMonth();
-          const monthStart = new Date(
-            Date.UTC(endYear, endMonth - (11 - offset), 1),
-          );
-          const year = monthStart.getUTCFullYear();
-          const month = monthStart.getUTCMonth();
-          const firstWeekday = monthStart.getUTCDay();
-          const daysInMonth = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
-          const monthWeeks = Math.ceil((firstWeekday + daysInMonth) / 7);
-          const gridWidth =
-            monthWeeks * CELL_SIZE + Math.max(0, monthWeeks - 1) * CELL_GAP;
-          const monthWidth = gridWidth + MONTH_PAD_X * 2;
-          const monthKey = `${year}-${String(month + 1).padStart(2, "0")}`;
+  const { weekCount, monthGroups, continuousCells, datedCells, months } =
+    useMemo(() => {
+      const normalizedWeeks = Number.isFinite(weeks)
+        ? Math.max(1, Math.floor(weeks))
+        : 53;
 
-          const monthCells = Array.from({ length: daysInMonth }, (_, dayIndex) => {
-            const date = formatUtc(new Date(Date.UTC(year, month, dayIndex + 1)));
-            const afterEnd = date > endKey;
-            const value = afterEnd ? 0 : (valuesByDate.get(date) ?? 0);
-            const level = afterEnd ? null : levelForValue(value, q1, q2, q3);
-            return { date, value, level };
-          });
+      const valuesByDate = new Map<string, number>();
+      let latest: string | null = null;
+      for (const day of days) {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(day.date)) continue;
+        const value =
+          typeof day.value === "number" && Number.isFinite(day.value)
+            ? Math.max(0, day.value)
+            : 0;
+        valuesByDate.set(day.date, value);
+        if (!latest || day.date > latest) latest = day.date;
+      }
 
-          return {
-            key: monthKey,
-            label: MONTH_LABEL.format(monthStart),
-            firstWeekday,
-            daysInMonth,
-            monthWeeks,
-            gridWidth,
-            monthWidth,
-            cells: monthCells,
-          };
-        })
-      : [];
+      const end = toUtcDate(latest ?? new Date().toISOString().slice(0, 10));
+      const lastWeekSunday = addUtcDays(end, -end.getUTCDay());
+      const gridStart = addUtcDays(lastWeekSunday, -(normalizedWeeks - 1) * 7);
+      const endKey = formatUtc(end);
 
-  const continuousCells =
-    layout === "continuous"
-      ? Array.from({ length: weekCount * 7 }, (_, index) => {
-          const date = formatUtc(addUtcDays(gridStart, index));
-          const afterEnd = date > endKey;
-          const value = afterEnd ? 0 : (valuesByDate.get(date) ?? 0);
-          const level = afterEnd ? null : levelForValue(value, q1, q2, q3);
-          return { date, value, level, column: Math.floor(index / 7) };
-        })
-      : [];
+      const nonZero = [...valuesByDate.values()]
+        .filter((value) => value > 0)
+        .sort((a, b) => a - b);
+      const q1 = quartile(nonZero, 0.25);
+      const q2 = quartile(nonZero, 0.5);
+      const q3 = quartile(nonZero, 0.75);
 
-  const datedCells =
-    layout === "monthly"
-      ? monthGroups.flatMap((group) =>
-          group.cells
-            .filter((cell) => cell.level !== null)
-            .map((cell) => ({
-              date: cell.date,
-              description: cellDescription(cell.date, cell.value),
-            })),
-        )
-      : continuousCells
-          .filter((cell) => cell.level !== null)
-          .map((cell) => ({
-            date: cell.date,
-            description: cellDescription(cell.date, cell.value),
-          }));
+      const computedMonthGroups =
+        layout === "monthly"
+          ? Array.from({ length: 12 }, (_, offset) => {
+              const endYear = end.getUTCFullYear();
+              const endMonth = end.getUTCMonth();
+              const monthStart = new Date(
+                Date.UTC(endYear, endMonth - (11 - offset), 1),
+              );
+              const year = monthStart.getUTCFullYear();
+              const month = monthStart.getUTCMonth();
+              const firstWeekday = monthStart.getUTCDay();
+              const daysInMonth = new Date(
+                Date.UTC(year, month + 1, 0),
+              ).getUTCDate();
+              const monthWeeks = Math.ceil((firstWeekday + daysInMonth) / 7);
+              const gridWidth =
+                monthWeeks * CELL_SIZE +
+                Math.max(0, monthWeeks - 1) * CELL_GAP;
+              const monthWidth = gridWidth + MONTH_PAD_X * 2;
+              const monthKey = `${year}-${String(month + 1).padStart(2, "0")}`;
+
+              const monthCells = Array.from(
+                { length: daysInMonth },
+                (_, dayIndex) => {
+                  const date = formatUtc(
+                    new Date(Date.UTC(year, month, dayIndex + 1)),
+                  );
+                  const afterEnd = date > endKey;
+                  const value = afterEnd ? 0 : (valuesByDate.get(date) ?? 0);
+                  const level = afterEnd
+                    ? null
+                    : levelForValue(value, q1, q2, q3);
+                  const description = afterEnd
+                    ? ""
+                    : cellDescription(date, value);
+                  return { date, value, level, description };
+                },
+              );
+
+              return {
+                key: monthKey,
+                label: MONTH_LABEL.format(monthStart),
+                firstWeekday,
+                daysInMonth,
+                monthWeeks,
+                gridWidth,
+                monthWidth,
+                cells: monthCells,
+              };
+            })
+          : [];
+
+      const computedContinuousCells =
+        layout === "continuous"
+          ? Array.from({ length: normalizedWeeks * 7 }, (_, index) => {
+              const date = formatUtc(addUtcDays(gridStart, index));
+              const afterEnd = date > endKey;
+              const value = afterEnd ? 0 : (valuesByDate.get(date) ?? 0);
+              const level = afterEnd ? null : levelForValue(value, q1, q2, q3);
+              const description = afterEnd ? "" : cellDescription(date, value);
+              return {
+                date,
+                value,
+                level,
+                description,
+                column: Math.floor(index / 7),
+              };
+            })
+          : [];
+
+      const computedDatedCells =
+        layout === "monthly"
+          ? computedMonthGroups.flatMap((group) =>
+              group.cells
+                .filter((cell) => cell.level !== null)
+                .map((cell) => ({
+                  date: cell.date,
+                  description: cell.description,
+                })),
+            )
+          : computedContinuousCells
+              .filter((cell) => cell.level !== null)
+              .map((cell) => ({
+                date: cell.date,
+                description: cell.description,
+              }));
+
+      const computedMonths: { label: string; column: number }[] = [];
+      if (layout === "continuous") {
+        for (const [index, cell] of computedContinuousCells.entries()) {
+          if (cell.level === null) continue;
+          const dayOfMonth = cell.date.slice(8, 10);
+          if (index === 0 || dayOfMonth === "01") {
+            const column = cell.column;
+            if (
+              computedMonths.length > 0 &&
+              column - computedMonths[computedMonths.length - 1].column < 2
+            ) {
+              continue;
+            }
+            computedMonths.push({
+              label: MONTH_LABEL.format(toUtcDate(cell.date)),
+              column,
+            });
+          }
+        }
+      }
+
+      return {
+        weekCount: normalizedWeeks,
+        monthGroups: computedMonthGroups,
+        continuousCells: computedContinuousCells,
+        datedCells: computedDatedCells,
+        months: computedMonths,
+      };
+    }, [days, weeks, layout]);
 
   const safeActiveIndex =
     activeIndex !== null && activeIndex >= 0 && activeIndex < datedCells.length
@@ -379,7 +434,14 @@ export function Heatmap({
     );
     if (!cellEl) return;
     if (shouldScroll) {
+      ignoreScrollRef.current = true;
       cellEl.scrollIntoView({ block: "nearest", inline: "nearest" });
+      showForCell(cellEl, false);
+      window.requestAnimationFrame(() => {
+        ignoreScrollRef.current = false;
+        showForCell(cellEl, false);
+      });
+      return;
     }
     showForCell(cellEl, false);
   };
@@ -535,7 +597,10 @@ export function Heatmap({
           onFocus={handleListboxFocus}
           onBlur={handleListboxBlur}
           onKeyDown={handleKeyDown}
-          onScroll={() => setActiveTip(null)}
+          onScroll={() => {
+            if (ignoreScrollRef.current) return;
+            setActiveTip(null);
+          }}
         >
           <div
             role="none"
@@ -580,6 +645,7 @@ export function Heatmap({
                         cellId={cellDomId(cell.date)}
                         date={cell.date}
                         value={cell.value}
+                        description={cell.description}
                         level={cell.level}
                         showCounts={showCounts}
                         gridColumnStart={Math.floor(slot / 7) + 1}
@@ -613,25 +679,6 @@ export function Heatmap({
     );
   }
 
-  const months: { label: string; column: number }[] = [];
-  for (const [index, cell] of continuousCells.entries()) {
-    if (cell.level === null) continue;
-    const dayOfMonth = cell.date.slice(8, 10);
-    if (index === 0 || dayOfMonth === "01") {
-      const column = cell.column;
-      if (
-        months.length > 0 &&
-        column - months[months.length - 1].column < 2
-      ) {
-        continue;
-      }
-      months.push({
-        label: MONTH_LABEL.format(toUtcDate(cell.date)),
-        column,
-      });
-    }
-  }
-
   return (
     <div
       ref={wrapperRef}
@@ -653,7 +700,10 @@ export function Heatmap({
         onFocus={handleListboxFocus}
         onBlur={handleListboxBlur}
         onKeyDown={handleKeyDown}
-        onScroll={() => setActiveTip(null)}
+        onScroll={() => {
+          if (ignoreScrollRef.current) return;
+          setActiveTip(null);
+        }}
       >
         <div
           role="none"
@@ -695,6 +745,7 @@ export function Heatmap({
                 cellId={cellDomId(cell.date)}
                 date={cell.date}
                 value={cell.value}
+                description={cell.description}
                 level={cell.level}
                 showCounts={showCounts}
                 isActive={activeTip?.date === cell.date}

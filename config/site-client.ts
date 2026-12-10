@@ -36,8 +36,8 @@ export const bannerClientConfig: PortfolioConfig["banner"] = {
 };
 
 export const footerClientConfig: FooterConfig = {
-  quote: "The soul becomes dyed with the color of its thoughts.",
-  attribution: "Marcus Aurelius",
+  quote: "Talk is cheap. Show me the code.",
+  attribution: "Linus Torvalds",
   credit: "Made with <3 and lots of coffee.",
   artwork: {
     src: "/images/footer-garden-strip.webp",
