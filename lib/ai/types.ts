@@ -1,4 +1,4 @@
-export const AI_PROVIDER_IDS = ["gemini", "openai", "claude", "grok"] as const;
+export const AI_PROVIDER_IDS = ["gemini", "openai", "claude"] as const;
 
 export type AIProviderId = (typeof AI_PROVIDER_IDS)[number];
 
@@ -32,8 +32,7 @@ export interface ChatRequest {
 export type AIProviderEnvVar =
   | "GEMINI_API_KEY"
   | "OPENAI_API_KEY"
-  | "ANTHROPIC_API_KEY"
-  | "XAI_API_KEY";
+  | "ANTHROPIC_API_KEY";
 
 /**
  * Metadata describing a supported AI provider.
@@ -59,10 +58,5 @@ export const AI_PROVIDERS: Readonly<Record<AIProviderId, AIProviderConfig>> = {
     id: "claude",
     label: "Claude",
     envVar: "ANTHROPIC_API_KEY",
-  },
-  grok: {
-    id: "grok",
-    label: "Grok",
-    envVar: "XAI_API_KEY",
   },
 };

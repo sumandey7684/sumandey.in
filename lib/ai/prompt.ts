@@ -6,7 +6,7 @@ import {
 let cachedSystemPrompt: string | null = null;
 
 /**
- * Builds the shared, grounded system prompt used across all four AI providers.
+ * Builds the shared, grounded system prompt used across all three AI providers.
  * Derived directly from the centralized portfolio knowledge base.
  */
 export function getPortfolioSystemPrompt(): string {

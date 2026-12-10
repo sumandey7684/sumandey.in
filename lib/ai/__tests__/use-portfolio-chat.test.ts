@@ -37,7 +37,7 @@ describe("use-portfolio-chat client helpers", () => {
       { role: "user", content: "What stack does MeshPay use?" },
     ]);
 
-    for (const provider of ["gemini", "openai", "claude", "grok"] as const) {
+    for (const provider of ["gemini", "openai", "claude"] as const) {
       const validation = validateChatRequest({
         provider,
         messages: providerMessages,

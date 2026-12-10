@@ -422,7 +422,7 @@ export function PortfolioChatModal({
           <div
             role="radiogroup"
             aria-label="Select AI provider"
-            className="grid w-full grid-cols-4 gap-1 sm:inline-flex sm:w-auto sm:items-center"
+            className="grid w-full grid-cols-3 gap-1 sm:inline-flex sm:w-auto sm:items-center"
           >
             {AI_PROVIDER_LIST.map((item, index) => {
               const selected = item.id === provider;
@@ -474,7 +474,7 @@ export function PortfolioChatModal({
                   Grounded in verified portfolio data
                 </p>
                 <p className="text-sm leading-relaxed text-muted-foreground">
-                  Switch between Gemini, OpenAI, Claude, and Grok at any point
+                  Switch between Gemini, OpenAI, and Claude at any point
                   without losing context. Conversation history stays in memory
                   for this session and resets when you refresh.
                 </p>

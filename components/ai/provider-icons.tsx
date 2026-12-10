@@ -1,6 +1,5 @@
 "use client";
 
-import { GrokIcon } from "@/components/ui/ask-ai";
 import {
   ClaudeIcon,
   GeminiIcon,
@@ -35,12 +34,6 @@ export const AI_PROVIDER_LIST: readonly AIProviderDisplayMeta[] = [
     shortLabel: "Claude",
     vendor: "Anthropic",
   },
-  {
-    id: "grok",
-    label: "Grok",
-    shortLabel: "Grok",
-    vendor: "xAI",
-  },
 ] as const;
 
 export const AI_PROVIDER_META: Readonly<
@@ -49,7 +42,6 @@ export const AI_PROVIDER_META: Readonly<
   gemini: AI_PROVIDER_LIST[0],
   openai: AI_PROVIDER_LIST[1],
   claude: AI_PROVIDER_LIST[2],
-  grok: AI_PROVIDER_LIST[3],
 };
 
 interface AIProviderIconProps {
@@ -67,7 +59,5 @@ export function AIProviderIcon({ provider, className }: AIProviderIconProps) {
       return <OpenAIIcon aria-hidden="true" focusable="false" className={iconClass} />;
     case "claude":
       return <ClaudeIcon aria-hidden="true" focusable="false" className={iconClass} />;
-    case "grok":
-      return <GrokIcon aria-hidden="true" focusable="false" className={iconClass} />;
   }
 }

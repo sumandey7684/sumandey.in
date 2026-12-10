@@ -9,7 +9,6 @@ import {
   DEFAULT_GEMINI_MODEL,
   streamGeminiChat,
 } from "@/lib/ai/providers/gemini";
-import { DEFAULT_GROK_MODEL, streamGrokChat } from "@/lib/ai/providers/grok";
 import {
   resolveProviderApiKey,
   resolveProviderModel,
@@ -56,8 +55,8 @@ async function collect(generator: AsyncIterable<string>): Promise<string> {
 }
 
 describe("validateChatRequest", () => {
-  it("accepts valid multi-turn requests for all four providers", () => {
-    for (const provider of ["gemini", "openai", "claude", "grok"] as const) {
+  it("accepts valid multi-turn requests for all three providers", () => {
+    for (const provider of ["gemini", "openai", "claude"] as const) {
       const result = validateChatRequest({
         provider,
         messages: [
@@ -74,10 +73,18 @@ describe("validateChatRequest", () => {
     }
   });
 
-  it("rejects invalid provider, empty messages, trailing assistant, and oversized payloads", () => {
+  it("rejects unsupported providers (including removed grok), empty messages, trailing assistant, and oversized payloads", () => {
     assert.equal(
       validateChatRequest({
         provider: "unknown",
+        messages: [{ role: "user", content: "hi" }],
+      }).ok,
+      false,
+    );
+
+    assert.equal(
+      validateChatRequest({
+        provider: "grok",
         messages: [{ role: "user", content: "hi" }],
       }).ok,
       false,
@@ -101,7 +108,7 @@ describe("validateChatRequest", () => {
 
     assert.equal(
       validateChatRequest({
-        provider: "grok",
+        provider: "openai",
         messages: [{ role: "user", content: "a".repeat(MAX_MESSAGE_LENGTH + 1) }],
       }).ok,
       false,
@@ -195,7 +202,6 @@ describe("Provider config helpers", () => {
     assert.equal(resolveProviderModel("gemini", {}), DEFAULT_GEMINI_MODEL);
     assert.equal(resolveProviderModel("openai", {}), DEFAULT_OPENAI_MODEL);
     assert.equal(resolveProviderModel("claude", {}), DEFAULT_CLAUDE_MODEL);
-    assert.equal(resolveProviderModel("grok", {}), DEFAULT_GROK_MODEL);
     assert.equal(
       resolveProviderModel("openai", { OPENAI_MODEL: "gpt-6-luna" }),
       "gpt-6-luna",
@@ -309,37 +315,14 @@ describe("Isolated provider streaming adapters", () => {
     const headers = capturedInit?.headers as Record<string, string>;
     assert.equal(headers.Authorization, "Bearer test-claude-key");
     assert.equal(headers["anthropic-version"], ANTHROPIC_API_VERSION);
-  });
-
-  it("streams Grok chat completion SSE deltas and maps upstream 401 safely", async () => {
-    let capturedUrl = "";
-
-    const mockFetch: typeof fetch = async (input) => {
-      capturedUrl = String(input);
-      return makeSseResponse([
-        'data: {"choices":[{"delta":{"content":"RailGaadi "}}]}\n\n',
-        'data: {"choices":[{"delta":{"content":"tracks Indian trains."}}]}\n\n',
-        "data: [DONE]\n\n",
-      ]);
-    };
-
-    const gen = await streamGrokChat({
-      apiKey: "test-grok-key",
-      systemPrompt: "SYSTEM",
-      messages: sampleHistory,
-      fetchImpl: mockFetch,
-    });
-
-    assert.equal(await collect(gen), "RailGaadi tracks Indian trains.");
-    assert.equal(capturedUrl, "https://api.x.ai/v1/chat/completions");
 
     const errorFetch: typeof fetch = async () =>
-      new Response("invalid secret test-grok-key", { status: 401 });
+      new Response("invalid secret test-openai-key", { status: 401 });
 
     await assert.rejects(
       () =>
-        streamGrokChat({
-          apiKey: "test-grok-key",
+        streamOpenAIChat({
+          apiKey: "test-openai-key",
           systemPrompt: "SYSTEM",
           messages: sampleHistory,
           fetchImpl: errorFetch,
@@ -348,7 +331,7 @@ describe("Isolated provider streaming adapters", () => {
         err instanceof AIProviderError &&
         err.status === 502 &&
         err.code === "upstream_auth" &&
-        !err.message.includes("test-grok-key"),
+        !err.message.includes("test-openai-key"),
     );
   });
 });

@@ -7,7 +7,6 @@ import {
   streamGeminiChat,
   type ProviderStreamOptions,
 } from "@/lib/ai/providers/gemini";
-import { DEFAULT_GROK_MODEL, streamGrokChat } from "@/lib/ai/providers/grok";
 import {
   DEFAULT_OPENAI_MODEL,
   streamOpenAIChat,
@@ -33,21 +32,18 @@ const PROVIDER_ADAPTERS: Readonly<Record<AIProviderId, ProviderAdapter>> = {
   gemini: streamGeminiChat,
   openai: streamOpenAIChat,
   claude: streamClaudeChat,
-  grok: streamGrokChat,
 };
 
 const MODEL_ENV_OVERRIDES: Readonly<Record<AIProviderId, string>> = {
   gemini: "GEMINI_MODEL",
   openai: "OPENAI_MODEL",
   claude: "ANTHROPIC_MODEL",
-  grok: "XAI_MODEL",
 };
 
 export const DEFAULT_PROVIDER_MODELS: Readonly<Record<AIProviderId, string>> = {
   gemini: DEFAULT_GEMINI_MODEL,
   openai: DEFAULT_OPENAI_MODEL,
   claude: DEFAULT_CLAUDE_MODEL,
-  grok: DEFAULT_GROK_MODEL,
 };
 
 export function resolveProviderModel(
