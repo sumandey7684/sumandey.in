@@ -3,15 +3,24 @@ import { siteConfig } from "@/config/site";
 import { getEnabledProjects } from "@/lib/projects/case-study";
 import type { MetadataRoute } from "next";
 
+const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+function verifiedIsoDate(value: string | undefined): string | undefined {
+  return value && ISO_DATE_RE.test(value) ? value : undefined;
+}
+
 export default function sitemap(): MetadataRoute.Sitemap {
+  const baseUrl = siteConfig.meta.url.replace(/\/+$/, "");
   const enabledProjects = getEnabledProjects();
 
   const projectEntries: MetadataRoute.Sitemap = enabledProjects.map(
     (project) => {
-      const lastUpdated = getProjectCaseStudy(project.id)?.metadata?.lastUpdated;
+      const lastModified = verifiedIsoDate(
+        getProjectCaseStudy(project.id)?.metadata?.lastUpdated,
+      );
       return {
-        url: `${siteConfig.meta.url}/project/${project.id}`,
-        ...(lastUpdated ? { lastModified: lastUpdated } : {}),
+        url: `${baseUrl}/project/${project.id}`,
+        ...(lastModified ? { lastModified } : {}),
         changeFrequency: "monthly",
         priority: 0.8,
       };
@@ -26,13 +35,17 @@ export default function sitemap(): MetadataRoute.Sitemap {
     .sort()
     .at(-1);
 
-  const baseEntries: MetadataRoute.Sitemap = siteConfig.meta.sitemap.map(
-    (item) => ({
-      ...item,
-      ...(latestProjectDate ? { lastModified: latestProjectDate } : {}),
-    }),
-  );
+  const homeEntry: MetadataRoute.Sitemap[number] = {
+    url: baseUrl,
+    ...(latestProjectDate ? { lastModified: latestProjectDate } : {}),
+    changeFrequency: "monthly",
+    priority: 1,
+  };
 
-  return [...baseEntries, ...projectEntries];
+  const seen = new Set<string>();
+  return [homeEntry, ...projectEntries].filter((entry) => {
+    if (seen.has(entry.url)) return false;
+    seen.add(entry.url);
+    return true;
+  });
 }
-
