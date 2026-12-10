@@ -1,12 +1,15 @@
 "use client";
 
-import { useState } from "react";
 import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type FocusEvent,
+  type KeyboardEvent,
+  type PointerEvent,
+} from "react";
 import { cn } from "@/lib/utils";
 
 export type HeatmapDay = {
@@ -14,7 +17,18 @@ export type HeatmapDay = {
   value: number;
 };
 
+type ActiveTooltip = {
+  date: string;
+  text: string;
+  anchorX: number;
+  anchorY: number;
+  sticky: boolean;
+};
+
 const DAY_MS = 86_400_000;
+const TOOLTIP_OFFSET_Y = 6;
+const TOOLTIP_PADDING_X = 8;
+const TOOLTIP_ARROW_INSET = 12;
 
 const LEVEL_CLASS = [
   "bg-muted",
@@ -82,15 +96,25 @@ function HeatmapCell({
   value,
   level,
   showCounts,
+  gridColumnStart,
+  gridRowStart,
+  isActive,
+  tooltipId,
 }: {
   date: string;
   value: number;
   level: 0 | 1 | 2 | 3 | 4 | null;
   showCounts: boolean;
+  gridColumnStart?: number;
+  gridRowStart?: number;
+  isActive: boolean;
+  tooltipId: string;
 }) {
-  const [open, setOpen] = useState(false);
   const showNumber = showCounts && level !== null && value > 0;
   const description = cellDescription(date, value);
+  const placementStyle = gridRowStart
+    ? { gridColumnStart: gridColumnStart ?? 1, gridRowStart }
+    : undefined;
 
   const cellClassName = cn(
     "inline-flex size-[16px] items-center justify-center rounded-full font-medium text-white outline-none focus-visible:ring-2 focus-visible:ring-ring",
@@ -101,35 +125,28 @@ function HeatmapCell({
   );
 
   if (level === null) {
-    return <span aria-hidden="true" className={cellClassName} />;
+    return (
+      <span
+        aria-hidden="true"
+        className={cellClassName}
+        style={placementStyle}
+      />
+    );
   }
 
   return (
-    <Tooltip open={open} onOpenChange={setOpen}>
-      <TooltipTrigger asChild>
-        <button
-          type="button"
-          tabIndex={0}
-          aria-label={description}
-          className={cellClassName}
-          onPointerDown={(event) => {
-            if (event.pointerType === "touch") {
-              setOpen(true);
-            }
-          }}
-        >
-          {showNumber ? value : null}
-        </button>
-      </TooltipTrigger>
-      <TooltipContent
-        side="top"
-        sideOffset={6}
-        collisionPadding={8}
-        className="border border-border bg-popover px-3 py-1.5 text-sm text-popover-foreground shadow-md"
-      >
-        {description}
-      </TooltipContent>
-    </Tooltip>
+    <button
+      type="button"
+      tabIndex={0}
+      aria-label={description}
+      aria-describedby={isActive ? tooltipId : undefined}
+      data-heatmap-date={date}
+      data-heatmap-desc={description}
+      className={cellClassName}
+      style={placementStyle}
+    >
+      {showNumber ? value : null}
+    </button>
   );
 }
 
@@ -146,6 +163,128 @@ export function Heatmap({
   showCounts?: boolean;
   layout?: "continuous" | "monthly";
 }) {
+  const tooltipId = useId();
+  const wrapperRef = useRef<HTMLDivElement>(null);
+  const tooltipRef = useRef<HTMLDivElement>(null);
+  const arrowRef = useRef<HTMLSpanElement>(null);
+  const [activeTip, setActiveTip] = useState<ActiveTooltip | null>(null);
+
+  const showForButton = (button: HTMLButtonElement, sticky: boolean) => {
+    const wrapper = wrapperRef.current;
+    const date = button.dataset.heatmapDate;
+    const text = button.dataset.heatmapDesc;
+    if (!wrapper || !date || !text) return;
+
+    const wrapperRect = wrapper.getBoundingClientRect();
+    const buttonRect = button.getBoundingClientRect();
+    const anchorX = buttonRect.left - wrapperRect.left + buttonRect.width / 2;
+    const anchorY = buttonRect.top - wrapperRect.top - TOOLTIP_OFFSET_Y;
+
+    setActiveTip((current) => {
+      if (sticky && current?.sticky && current.date === date) {
+        return null;
+      }
+      return { date, text, anchorX, anchorY, sticky };
+    });
+  };
+
+  useLayoutEffect(() => {
+    if (!activeTip) return;
+    const wrapper = wrapperRef.current;
+    const tip = tooltipRef.current;
+    if (!wrapper || !tip) return;
+
+    const containerWidth = wrapper.clientWidth;
+    const tipWidth = tip.offsetWidth;
+    const half = tipWidth / 2;
+    const minLeft = Math.min(containerWidth / 2, TOOLTIP_PADDING_X + half);
+    const maxLeft = Math.max(
+      containerWidth / 2,
+      containerWidth - TOOLTIP_PADDING_X - half,
+    );
+    const clamped = Math.min(maxLeft, Math.max(minLeft, activeTip.anchorX));
+    tip.style.left = `${clamped}px`;
+
+    const arrow = arrowRef.current;
+    if (arrow) {
+      const arrowLeft = Math.min(
+        tipWidth - TOOLTIP_ARROW_INSET,
+        Math.max(TOOLTIP_ARROW_INSET, activeTip.anchorX - clamped + half),
+      );
+      arrow.style.left = `${arrowLeft}px`;
+    }
+  }, [activeTip]);
+
+  useEffect(() => {
+    if (!activeTip?.sticky) return;
+
+    const handleOutsidePointerDown = (event: globalThis.PointerEvent) => {
+      if (
+        wrapperRef.current &&
+        event.target instanceof Node &&
+        !wrapperRef.current.contains(event.target)
+      ) {
+        setActiveTip(null);
+      }
+    };
+
+    document.addEventListener("pointerdown", handleOutsidePointerDown, {
+      passive: true,
+    });
+    return () => {
+      document.removeEventListener("pointerdown", handleOutsidePointerDown);
+    };
+  }, [activeTip?.sticky]);
+
+  const findCellButton = (target: EventTarget | null): HTMLButtonElement | null => {
+    if (!(target instanceof Element)) return null;
+    return target.closest<HTMLButtonElement>("button[data-heatmap-desc]");
+  };
+
+  const handlePointerOver = (event: PointerEvent<HTMLDivElement>) => {
+    if (event.pointerType !== "mouse") return;
+    const button = findCellButton(event.target);
+    if (!button) return;
+    showForButton(button, false);
+  };
+
+  const handlePointerLeave = (event: PointerEvent<HTMLDivElement>) => {
+    if (event.pointerType !== "mouse") return;
+    setActiveTip((current) => (current?.sticky ? current : null));
+  };
+
+  const handlePointerDown = (event: PointerEvent<HTMLDivElement>) => {
+    if (event.pointerType !== "touch") return;
+    const button = findCellButton(event.target);
+    if (!button) {
+      setActiveTip(null);
+      return;
+    }
+    showForButton(button, true);
+  };
+
+  const handleFocusCapture = (event: FocusEvent<HTMLDivElement>) => {
+    const button = findCellButton(event.target);
+    if (!button) return;
+    showForButton(button, false);
+  };
+
+  const handleBlurCapture = (event: FocusEvent<HTMLDivElement>) => {
+    if (
+      event.relatedTarget instanceof Node &&
+      event.currentTarget.contains(event.relatedTarget)
+    ) {
+      return;
+    }
+    setActiveTip(null);
+  };
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === "Escape" && activeTip) {
+      setActiveTip(null);
+    }
+  };
+
   const weekCount = Number.isFinite(weeks)
     ? Math.max(1, Math.floor(weeks))
     : 53;
@@ -176,6 +315,26 @@ export function Heatmap({
   const q2 = quartile(nonZero, 0.5);
   const q3 = quartile(nonZero, 0.75);
 
+  const tooltipNode = activeTip ? (
+    <div
+      ref={tooltipRef}
+      id={tooltipId}
+      role="tooltip"
+      className="pointer-events-none absolute z-50 w-max max-w-[calc(100%-16px)] -translate-x-1/2 -translate-y-full rounded-md border border-border bg-popover px-3 py-1.5 text-sm text-popover-foreground shadow-md"
+      style={{
+        left: `${activeTip.anchorX}px`,
+        top: `${activeTip.anchorY}px`,
+      }}
+    >
+      {activeTip.text}
+      <span
+        ref={arrowRef}
+        aria-hidden="true"
+        className="absolute top-full z-50 size-2.5 -translate-x-1/2 translate-y-[calc(-50%_-_2px)] rotate-45 rounded-[2px] bg-foreground"
+      />
+    </div>
+  ) : null;
+
   if (layout === "monthly") {
     const CELL_SIZE = 16;
     const CELL_GAP = 2;
@@ -193,7 +352,6 @@ export function Heatmap({
       const firstWeekday = monthStart.getUTCDay();
       const daysInMonth = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
       const monthWeeks = Math.ceil((firstWeekday + daysInMonth) / 7);
-      const trailingSpacers = monthWeeks * 7 - (firstWeekday + daysInMonth);
       const gridWidth =
         monthWeeks * CELL_SIZE + Math.max(0, monthWeeks - 1) * CELL_GAP;
       const monthWidth = gridWidth + MONTH_PAD_X * 2;
@@ -213,7 +371,6 @@ export function Heatmap({
         firstWeekday,
         daysInMonth,
         monthWeeks,
-        trailingSpacers,
         gridWidth,
         monthWidth,
         cells: monthCells,
@@ -221,90 +378,90 @@ export function Heatmap({
     });
 
     return (
-      <TooltipProvider delayDuration={150}>
-        <div className="flex w-full min-w-0 flex-col gap-2">
+      <div
+        ref={wrapperRef}
+        className="relative flex w-full min-w-0 flex-col gap-2"
+        onPointerOver={handlePointerOver}
+        onPointerLeave={handlePointerLeave}
+        onPointerDown={handlePointerDown}
+        onFocusCapture={handleFocusCapture}
+        onBlurCapture={handleBlurCapture}
+        onKeyDown={handleKeyDown}
+      >
+        {tooltipNode}
+        <div
+          role="img"
+          aria-label={label}
+          className="min-w-0 overflow-x-auto pb-1"
+          onScroll={() => setActiveTip(null)}
+        >
           <div
-            role="img"
-            aria-label={label}
-            className="min-w-0 overflow-x-auto pb-1"
+            className="inline-flex items-start"
+            style={{ columnGap: `${MONTH_GAP}px` }}
           >
-            <div
-              className="inline-flex items-start"
-              style={{ columnGap: `${MONTH_GAP}px` }}
-            >
-              {monthGroups.map((group) => (
+            {monthGroups.map((group) => (
+              <div
+                key={group.key}
+                data-month={group.key}
+                data-days={group.daysInMonth}
+                data-weeks={group.monthWeeks}
+                className="flex shrink-0 flex-col gap-1"
+                style={{
+                  width: `${group.monthWidth}px`,
+                  paddingInline: `${MONTH_PAD_X}px`,
+                }}
+              >
+                <span
+                  aria-hidden="true"
+                  className="h-4 w-full text-center font-mono text-[11px] leading-4 text-muted-foreground"
+                >
+                  {group.label}
+                </span>
                 <div
-                  key={group.key}
-                  data-month={group.key}
-                  data-days={group.daysInMonth}
-                  data-weeks={group.monthWeeks}
-                  className="flex shrink-0 flex-col gap-1"
+                  className="grid grid-flow-col"
                   style={{
-                    width: `${group.monthWidth}px`,
-                    paddingInline: `${MONTH_PAD_X}px`,
+                    width: `${group.gridWidth}px`,
+                    gridTemplateColumns: `repeat(${group.monthWeeks}, ${CELL_SIZE}px)`,
+                    gridTemplateRows: `repeat(7, ${CELL_SIZE}px)`,
+                    gap: `${CELL_GAP}px`,
                   }}
                 >
-                  <span
-                    aria-hidden="true"
-                    className="h-4 w-full text-center font-mono text-[11px] leading-4 text-muted-foreground"
-                  >
-                    {group.label}
-                  </span>
-                  <div
-                    className="grid grid-flow-col"
-                    style={{
-                      width: `${group.gridWidth}px`,
-                      gridTemplateColumns: `repeat(${group.monthWeeks}, ${CELL_SIZE}px)`,
-                      gridTemplateRows: `repeat(7, ${CELL_SIZE}px)`,
-                      gap: `${CELL_GAP}px`,
-                    }}
-                  >
-                    {Array.from({ length: group.firstWeekday }, (_, idx) => (
-                      <span
-                        key={`lead-${group.key}-${idx}`}
-                        aria-hidden="true"
-                        data-spacer="leading"
-                        className="pointer-events-none size-[16px]"
-                      />
-                    ))}
-                    {group.cells.map((cell) => (
+                  {group.cells.map((cell, dayIndex) => {
+                    const slot = group.firstWeekday + dayIndex;
+                    return (
                       <HeatmapCell
                         key={cell.date}
                         date={cell.date}
                         value={cell.value}
                         level={cell.level}
                         showCounts={showCounts}
+                        gridColumnStart={Math.floor(slot / 7) + 1}
+                        gridRowStart={(slot % 7) + 1}
+                        isActive={activeTip?.date === cell.date}
+                        tooltipId={tooltipId}
                       />
-                    ))}
-                    {Array.from({ length: group.trailingSpacers }, (_, idx) => (
-                      <span
-                        key={`trail-${group.key}-${idx}`}
-                        aria-hidden="true"
-                        data-spacer="trailing"
-                        className="pointer-events-none size-[16px]"
-                      />
-                    ))}
-                  </div>
+                    );
+                  })}
                 </div>
-              ))}
-            </div>
-          </div>
-
-          <div
-            className="flex items-center justify-end gap-1.5 font-mono text-[10px] text-muted-foreground"
-            aria-hidden="true"
-          >
-            <span>Less</span>
-            {LEVEL_CLASS.map((className, level) => (
-              <span
-                key={level}
-                className={cn("size-2.5 rounded-full", className)}
-              />
+              </div>
             ))}
-            <span>More</span>
           </div>
         </div>
-      </TooltipProvider>
+
+        <div
+          className="flex items-center justify-end gap-1.5 font-mono text-[10px] text-muted-foreground"
+          aria-hidden="true"
+        >
+          <span>Less</span>
+          {LEVEL_CLASS.map((className, level) => (
+            <span
+              key={level}
+              className={cn("size-2.5 rounded-full", className)}
+            />
+          ))}
+          <span>More</span>
+        </div>
+      </div>
     );
   }
 
@@ -338,72 +495,83 @@ export function Heatmap({
   }
 
   return (
-    <TooltipProvider delayDuration={150}>
-      <div className="flex w-full min-w-0 flex-col gap-2">
+    <div
+      ref={wrapperRef}
+      className="relative flex w-full min-w-0 flex-col gap-2"
+      onPointerOver={handlePointerOver}
+      onPointerLeave={handlePointerLeave}
+      onPointerDown={handlePointerDown}
+      onFocusCapture={handleFocusCapture}
+      onBlurCapture={handleBlurCapture}
+      onKeyDown={handleKeyDown}
+    >
+      {tooltipNode}
+      <div
+        role="img"
+        aria-label={label}
+        className="min-w-0 overflow-x-auto"
+        onScroll={() => setActiveTip(null)}
+      >
         <div
-          role="img"
-          aria-label={label}
-          className="min-w-0 overflow-x-auto"
+          className="inline-grid"
+          style={{
+            gridTemplateColumns: `repeat(${weekCount}, 16px)`,
+            columnGap: "2px",
+          }}
         >
           <div
-            className="inline-grid"
+            aria-hidden="true"
+            className="col-span-full mb-1 grid h-4 items-end whitespace-nowrap font-mono text-[11px] text-muted-foreground"
             style={{
               gridTemplateColumns: `repeat(${weekCount}, 16px)`,
               columnGap: "2px",
             }}
           >
-            <div
-              aria-hidden="true"
-              className="col-span-full mb-1 grid h-4 items-end whitespace-nowrap font-mono text-[11px] text-muted-foreground"
-              style={{
-                gridTemplateColumns: `repeat(${weekCount}, 16px)`,
-                columnGap: "2px",
-              }}
-            >
-              {months.map((month) => (
-                <span
-                  key={`${month.column}-${month.label}`}
-                  className="whitespace-nowrap"
-                  style={{ gridColumn: month.column + 1 }}
-                >
-                  {month.label}
-                </span>
-              ))}
-            </div>
+            {months.map((month) => (
+              <span
+                key={`${month.column}-${month.label}`}
+                className="whitespace-nowrap"
+                style={{ gridColumn: month.column + 1 }}
+              >
+                {month.label}
+              </span>
+            ))}
+          </div>
 
-            <div
-              className="col-span-full grid grid-flow-col grid-rows-7 gap-[2px]"
-              style={{
-                gridTemplateColumns: `repeat(${weekCount}, 16px)`,
-              }}
-            >
-              {cells.map((cell) => (
-                <HeatmapCell
-                  key={cell.date}
-                  date={cell.date}
-                  value={cell.value}
-                  level={cell.level}
-                  showCounts={showCounts}
-                />
-              ))}
-            </div>
+          <div
+            className="col-span-full grid grid-flow-col grid-rows-7 gap-[2px]"
+            style={{
+              gridTemplateColumns: `repeat(${weekCount}, 16px)`,
+            }}
+          >
+            {cells.map((cell) => (
+              <HeatmapCell
+                key={cell.date}
+                date={cell.date}
+                value={cell.value}
+                level={cell.level}
+                showCounts={showCounts}
+                isActive={activeTip?.date === cell.date}
+                tooltipId={tooltipId}
+              />
+            ))}
           </div>
         </div>
-
-        <div
-          className="flex items-center justify-end gap-1.5 font-mono text-[10px] text-muted-foreground"
-          aria-hidden="true"
-        >
-          <span>Less</span>
-          {LEVEL_CLASS.map((className, level) => (
-            <span
-              key={level}
-              className={cn("size-2.5 rounded-full", className)}
-            />
-          ))}
-          <span>More</span>
-        </div>
       </div>
-    </TooltipProvider>
+
+      <div
+        className="flex items-center justify-end gap-1.5 font-mono text-[10px] text-muted-foreground"
+        aria-hidden="true"
+      >
+        <span>Less</span>
+        {LEVEL_CLASS.map((className, level) => (
+          <span
+            key={level}
+            className={cn("size-2.5 rounded-full", className)}
+          />
+        ))}
+        <span>More</span>
+      </div>
+    </div>
   );
 }

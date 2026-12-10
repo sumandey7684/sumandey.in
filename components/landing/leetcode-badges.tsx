@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { SiLeetcode } from "react-icons/si";
+import { cn } from "@/lib/utils";
 import type {
   LeetcodeBadge,
   LeetcodeBadgeCategory,
@@ -83,7 +83,16 @@ function BadgeRow({ badge }: { badge: LeetcodeBadge }) {
 
 export function LeetcodeBadges({ badges }: { badges: LeetcodeBadge[] }) {
   const [activeCategory, setActiveCategory] = useState<ActiveCategory>(null);
-  const reducedMotion = useReducedMotion();
+  const [entering, setEntering] = useState(false);
+  const frameRef = useRef<number>(0);
+
+  useEffect(() => {
+    return () => {
+      if (frameRef.current) {
+        window.cancelAnimationFrame(frameRef.current);
+      }
+    };
+  }, []);
 
   if (badges.length === 0) return null;
 
@@ -101,14 +110,38 @@ export function LeetcodeBadges({ badges }: { badges: LeetcodeBadge[] }) {
     list.sort((a, b) => b.creationDate.localeCompare(a.creationDate));
   }
 
+  const selectCategory = (next: ActiveCategory) => {
+    if (frameRef.current) {
+      window.cancelAnimationFrame(frameRef.current);
+      frameRef.current = 0;
+    }
+
+    setActiveCategory(next);
+
+    if (
+      typeof window === "undefined" ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      setEntering(false);
+      return;
+    }
+
+    setEntering(true);
+    frameRef.current = window.requestAnimationFrame(() => {
+      frameRef.current = window.requestAnimationFrame(() => {
+        frameRef.current = 0;
+        setEntering(false);
+      });
+    });
+  };
+
   const activeCard = activeCategory
     ? CATEGORY_CARDS.find((card) => card.id === activeCategory) ?? null
     : null;
   const activeBadges = activeCard ? (grouped.get(activeCard.category) ?? []) : [];
 
-  const transition = reducedMotion
-    ? { duration: 0 }
-    : { duration: 0.2, ease: [0.22, 1, 0.36, 1] as const };
+  const transitionClass =
+    "origin-left transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none";
 
   return (
     <div
@@ -122,122 +155,119 @@ export function LeetcodeBadges({ badges }: { badges: LeetcodeBadge[] }) {
         LeetCode Badges
       </p>
 
-      <AnimatePresence mode="wait" initial={false}>
-        {activeCard ? (
-          <motion.div
-            key={`expanded-${activeCard.id}`}
-            initial={reducedMotion ? false : { opacity: 0, scaleX: 0.96 }}
-            animate={{ opacity: 1, scaleX: 1 }}
-            exit={reducedMotion ? { opacity: 0 } : { opacity: 0, scaleX: 0.96 }}
-            transition={transition}
-            style={{ transformOrigin: "left center" }}
-            className="flex min-w-0 flex-col gap-3.5 rounded-lg bg-background p-4 ring-1 ring-inset ring-border"
-          >
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-baseline gap-2">
-                <h4 className="text-xs font-medium tracking-tight text-foreground">
-                  {activeCard.title}
-                </h4>
-                <span className="font-mono text-[11px] text-muted-foreground">
-                  {activeBadges.length}
-                </span>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-3">
-                {CATEGORY_CARDS.filter((card) => card.id !== activeCard.id).map(
-                  (card) => {
-                    const count = grouped.get(card.category)?.length ?? 0;
-                    return (
-                      <button
-                        key={card.id}
-                        type="button"
-                        onClick={() => setActiveCategory(card.id)}
-                        className="font-mono text-[11px] text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                      >
-                        {card.title} ({count})
-                      </button>
-                    );
-                  },
-                )}
-                <button
-                  type="button"
-                  onClick={() => setActiveCategory(null)}
-                  aria-expanded={true}
-                  className="font-mono text-[11px] font-medium text-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                  Show less
-                </button>
-              </div>
+      {activeCard ? (
+        <div
+          key={`expanded-${activeCard.id}`}
+          className={cn(
+            transitionClass,
+            entering ? "scale-x-[0.96] opacity-0" : "scale-x-100 opacity-100",
+            "flex min-w-0 flex-col gap-3.5 rounded-lg bg-background p-4 ring-1 ring-inset ring-border",
+          )}
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-baseline gap-2">
+              <h4 className="text-xs font-medium tracking-tight text-foreground">
+                {activeCard.title}
+              </h4>
+              <span className="font-mono text-[11px] text-muted-foreground">
+                {activeBadges.length}
+              </span>
             </div>
 
-            {activeBadges.length > 0 ? (
-              <ul className="grid grid-cols-1 gap-x-4 gap-y-2.5 sm:grid-cols-2 md:grid-cols-3">
-                {activeBadges.map((badge) => (
-                  <BadgeRow key={badge.id} badge={badge} />
-                ))}
-              </ul>
-            ) : (
-              <p className="text-xs text-muted-foreground">No badges yet.</p>
-            )}
-          </motion.div>
-        ) : (
-          <motion.div
-            key="collapsed-grid"
-            initial={reducedMotion ? false : { opacity: 0, scaleX: 0.98 }}
-            animate={{ opacity: 1, scaleX: 1 }}
-            exit={reducedMotion ? { opacity: 0 } : { opacity: 0, scaleX: 0.98 }}
-            transition={transition}
-            className="grid grid-cols-1 gap-3 md:grid-cols-3"
-          >
-            {CATEGORY_CARDS.map(({ id, category, title }) => {
-              const list = grouped.get(category) ?? [];
-              const preview = list.slice(0, PREVIEW_LIMIT);
-              const hasMore = list.length > PREVIEW_LIMIT;
+            <div className="flex flex-wrap items-center gap-3">
+              {CATEGORY_CARDS.filter((card) => card.id !== activeCard.id).map(
+                (card) => {
+                  const count = grouped.get(card.category)?.length ?? 0;
+                  return (
+                    <button
+                      key={card.id}
+                      type="button"
+                      onClick={() => selectCategory(card.id)}
+                      className="font-mono text-[11px] text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      {card.title} ({count})
+                    </button>
+                  );
+                },
+              )}
+              <button
+                type="button"
+                onClick={() => selectCategory(null)}
+                aria-expanded={true}
+                className="font-mono text-[11px] font-medium text-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                Show less
+              </button>
+            </div>
+          </div>
 
-              return (
-                <div
-                  key={id}
-                  className="flex min-w-0 flex-col justify-between gap-3 rounded-lg bg-background p-3.5 ring-1 ring-inset ring-border"
-                >
-                  <div className="flex flex-col gap-3">
-                    <div className="flex items-baseline justify-between gap-2">
-                      <h4 className="text-xs font-medium tracking-tight text-foreground">
-                        {title}
-                      </h4>
-                      <span className="font-mono text-[11px] text-muted-foreground">
-                        {list.length}
-                      </span>
-                    </div>
+          {activeBadges.length > 0 ? (
+            <ul className="grid grid-cols-1 gap-x-4 gap-y-2.5 sm:grid-cols-2 md:grid-cols-3">
+              {activeBadges.map((badge) => (
+                <BadgeRow key={badge.id} badge={badge} />
+              ))}
+            </ul>
+          ) : (
+            <p className="text-xs text-muted-foreground">No badges yet.</p>
+          )}
+        </div>
+      ) : (
+        <div
+          key="collapsed-grid"
+          className={cn(
+            transitionClass,
+            entering ? "scale-x-[0.98] opacity-0" : "scale-x-100 opacity-100",
+            "grid grid-cols-1 gap-3 md:grid-cols-3",
+          )}
+        >
+          {CATEGORY_CARDS.map(({ id, category, title }) => {
+            const list = grouped.get(category) ?? [];
+            const preview = list.slice(0, PREVIEW_LIMIT);
+            const hasMore = list.length > PREVIEW_LIMIT;
 
-                    {preview.length > 0 ? (
-                      <ul className="flex flex-col gap-2.5">
-                        {preview.map((badge) => (
-                          <BadgeRow key={badge.id} badge={badge} />
-                        ))}
-                      </ul>
-                    ) : (
-                      <p className="text-xs text-muted-foreground">
-                        No badges yet.
-                      </p>
-                    )}
+            return (
+              <div
+                key={id}
+                className="flex min-w-0 flex-col justify-between gap-3 rounded-lg bg-background p-3.5 ring-1 ring-inset ring-border"
+              >
+                <div className="flex flex-col gap-3">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <h4 className="text-xs font-medium tracking-tight text-foreground">
+                      {title}
+                    </h4>
+                    <span className="font-mono text-[11px] text-muted-foreground">
+                      {list.length}
+                    </span>
                   </div>
 
-                  {hasMore ? (
-                    <button
-                      type="button"
-                      onClick={() => setActiveCategory(id)}
-                      aria-expanded={false}
-                      className="self-start font-mono text-[11px] text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                    >
-                      View all ({list.length})
-                    </button>
-                  ) : null}
+                  {preview.length > 0 ? (
+                    <ul className="flex flex-col gap-2.5">
+                      {preview.map((badge) => (
+                        <BadgeRow key={badge.id} badge={badge} />
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="text-xs text-muted-foreground">
+                      No badges yet.
+                    </p>
+                  )}
                 </div>
-              );
-            })}
-          </motion.div>
-        )}
-      </AnimatePresence>
+
+                {hasMore ? (
+                  <button
+                    type="button"
+                    onClick={() => selectCategory(id)}
+                    aria-expanded={false}
+                    className="self-start font-mono text-[11px] text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    View all ({list.length})
+                  </button>
+                ) : null}
+              </div>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }
