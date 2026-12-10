@@ -17,7 +17,7 @@ function adapt(
     size?: string | number;
     className?: string;
     "aria-hidden"?: boolean | "true" | "false";
-    focusable?: string | boolean;
+    focusable?: boolean | "true" | "false" | "auto";
   }>,
 ): ComponentType<IconProps> {
   return function AdaptedIcon({ size }: IconProps) {
