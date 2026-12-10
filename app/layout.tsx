@@ -4,8 +4,10 @@ import { FrameGutters } from "@/components/shared/frame-gutters";
 import { SiteHeader } from "@/components/shared/site-header";
 import { ThemeProvider } from "@/components/shared/theme-provider";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { experience } from "@/config/experience";
 import { heroConfig } from "@/config/hero";
 import { siteConfig } from "@/config/site";
+import { skillsConfig } from "@/config/skills";
 import { socialsConfig } from "@/config/socials";
 import { cn } from "@/lib/utils";
 import { Analytics } from "@vercel/analytics/next";
@@ -86,13 +88,11 @@ export const metadata: Metadata = {
     title: siteConfig.meta.title,
     description: siteConfig.meta.description,
     siteName: siteConfig.meta.shortTitle,
-    images: [siteConfig.meta.ogImage],
   },
   twitter: {
     card: "summary_large_image",
     title: siteConfig.meta.title,
     description: siteConfig.meta.description,
-    images: [siteConfig.meta.ogImage.url],
     creator: siteConfig.meta.twitterCreator,
   },
   icons: {
@@ -119,7 +119,18 @@ export const metadata: Metadata = {
   },
 };
 
-const portfolioProfileUrl = "https://portfolios.here/aditya-ojha";
+const primaryExperience = experience[0];
+
+const knowsAbout = [...skillsConfig]
+  .filter((skill) => skill.enabled !== false && skill.category !== "all")
+  .sort((a, b) => a.order - b.order)
+  .map((skill) => skill.name);
+
+const sameAs = socialsConfig.flatMap((profile) =>
+  profile.enabled !== false && profile.action === "external" && profile.href
+    ? [profile.href]
+    : [],
+);
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -130,6 +141,10 @@ const jsonLd = {
       url: siteConfig.meta.url,
       name: siteConfig.meta.title,
       description: siteConfig.meta.description,
+      inLanguage: "en-US",
+      author: {
+        "@id": `${siteConfig.meta.url}/#person`,
+      },
       publisher: {
         "@id": `${siteConfig.meta.url}/#person`,
       },
@@ -139,28 +154,20 @@ const jsonLd = {
       "@id": `${siteConfig.meta.url}/#person`,
       name: siteConfig.personal.fullName,
       url: siteConfig.meta.url,
-      jobTitle: "Product Engineer and SaaS Builder",
+      ...(primaryExperience
+        ? {
+            jobTitle: primaryExperience.role,
+            worksFor: {
+              "@type": "Organization",
+              name: primaryExperience.company,
+              url: primaryExperience.companyUrl,
+            },
+          }
+        : {}),
       description: heroConfig.description,
-      knowsAbout: [
-        "Next.js",
-        "TypeScript",
-        "React",
-        "Prisma",
-        "Tailwind CSS",
-        "Node.js",
-        "PostgreSQL",
-        "AWS",
-      ],
-      sameAs: [
-        ...socialsConfig.flatMap((profile) =>
-          profile.enabled !== false && profile.action === "external" && profile.href
-            ? [profile.href]
-            : [],
-        ),
-        "https://linkedin.com/in/adityakodez",
-        portfolioProfileUrl,
-      ],
-      image: `${siteConfig.meta.url}/profile.png`,
+      knowsAbout,
+      sameAs,
+      image: `${siteConfig.meta.url}${siteConfig.personal.avatar.src}`,
     },
   ],
 };
@@ -185,7 +192,6 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <head>
-        <link rel="me" href={portfolioProfileUrl} />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
