@@ -50,7 +50,7 @@ export const trazoColophonConfig: TrazoColophonConfig = trazoColophon;
 export const siteConfig: PortfolioConfig = {
   meta: {
     url: siteUrl,
-    title: "Suman Dey | Portfolio",
+    title: "Suman Dey | Software Engineer & AI Engineer",
     titleTemplate: "%s | Suman Dey",
     shortTitle: "Suman Dey",
     description:
