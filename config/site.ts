@@ -54,7 +54,7 @@ export const siteConfig: PortfolioConfig = {
     titleTemplate: "%s | Suman Dey",
     shortTitle: "Suman Dey",
     description:
-      "Suman Dey is an AI/ML Intern at MindBrain Innovation Pvt. Ltd. building full-stack web apps, LLM systems, and RAG pipelines in public.",
+      "Explore Suman Dey's portfolio featuring software engineering projects, AI experiments, technical skills, and experience building real-world applications.",
     keywords: [
       "Suman Dey",
       "sumandey7684",

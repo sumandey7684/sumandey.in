@@ -46,7 +46,7 @@ const projectEntries = [
     title: "DeepTrace",
     tagline: "Multi-threaded C++17 deep packet inspection engine and API",
     description:
-      "Multi-threaded C++17 deep packet inspection engine and FastAPI runner for passive TLS SNI and HTTP Host flow classification on offline PCAP files, alongside a fixture-backed React UI shell.",
+      "Multi-threaded C++17 packet inspection engine with a FastAPI runner for TLS SNI and HTTP Host classification on offline PCAP files, plus a React UI.",
     image: "",
     imageAlt: "DeepTrace",
     imageTone: "light",
@@ -63,7 +63,7 @@ const projectEntries = [
     title: "Podcast Buddy",
     tagline: "Automated news-to-podcast generator",
     description:
-      "Next.js and FastAPI platform that fetches breaking news via GNews, summarizes stories with Gemini, scripts two-host dialogue, and assembles playable MP3 episodes with Edge TTS and FFmpeg.",
+      "Next.js and FastAPI news-to-podcast platform using GNews, Gemini summaries, two-host scripts, Edge TTS, and FFmpeg to produce playable MP3 episodes.",
     image: "",
     imageAlt: "Podcast Buddy",
     imageTone: "light",
@@ -80,7 +80,7 @@ const projectEntries = [
     title: "RailGaadi",
     tagline: "Real-time train tracking platform",
     description:
-      "Next.js 14 Indian Railways tracker combining MapLibre GL maps, halt timelines, weather and terrain context, optional Upstash Redis quota caching, and explicit dataSource provenance on every payload.",
+      "Next.js 14 Indian Railways tracker with MapLibre maps, halt timelines, weather and terrain context, optional Upstash Redis caching, and data provenance.",
     image: "",
     imageAlt: "RailGaadi",
     imageTone: "light",
@@ -98,7 +98,7 @@ const projectEntries = [
     title: "PDFly",
     tagline: "Browser-based PDF processing toolkit",
     description:
-      "Statically exported Next.js 16 PDF suite offering 11 browser-executed tools including merge, split, compress, watermark, encrypt, decrypt, and HTML-to-PDF with zero file uploads.",
+      "Static Next.js 16 PDF suite with 11 browser-based tools for merging, splitting, compressing, watermarking, encryption, decryption, and HTML-to-PDF.",
     image: "",
     imageAlt: "PDFly",
     imageTone: "light",
@@ -116,7 +116,7 @@ const projectEntries = [
     title: "ReadmeHub",
     tagline: "Customizable GitHub README generator",
     description:
-      "Client-only React and Vite README builder supporting both repository and GitHub profile READMEs across 15 distinct themes with localStorage draft persistence and instant Markdown export.",
+      "Client-only React and Vite README builder for repository and GitHub profile READMEs, with 15 themes, local draft persistence, and instant Markdown export.",
     image: "",
     imageAlt: "ReadmeHub",
     imageTone: "light",
@@ -134,7 +134,7 @@ const projectEntries = [
     title: "ChatWrapped",
     tagline: "WhatsApp chat analytics dashboard",
     description:
-      "Privacy-first React 18 and Vite analyzer that parses exported WhatsApp .txt and .zip logs locally in the browser to render leaderboards, hourly heatmaps, response-delay metrics, and shareable cards.",
+      "Privacy-first React 18 and Vite analyzer that parses WhatsApp logs locally to show leaderboards, heatmaps, response delays, and shareable cards.",
     image: "",
     imageAlt: "ChatWrapped",
     imageTone: "light",
@@ -152,7 +152,7 @@ const projectEntries = [
     title: "Tale",
     tagline: "Mental wellness web application",
     description:
-      "Statically prerendered React 19 and Vite 7 landing page for an anxiety and panic recovery product, using idle-deferred sections and responsive AVIF/WebP imagery.",
+      "React 19 and Vite 7 landing page for an anxiety and panic recovery product, with idle-deferred sections and responsive AVIF/WebP imagery.",
     image: "",
     imageAlt: "Tale",
     imageTone: "light",
