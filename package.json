@@ -7,12 +7,14 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "db:visitor-counter": "node scripts/init-visitor-counter.mjs",
     "projects:icons": "node --experimental-strip-types scripts/sync-project-icons.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.2.0",
     "@hugeicons/core-free-icons": "^4.3.5",
     "@hugeicons/react": "^1.1.10",
+    "@neondatabase/serverless": "^1.2.2",
     "@tiptap/pm": "3.31.4",
     "@tiptap/react": "3.31.4",
     "@tiptap/starter-kit": "3.31.4",

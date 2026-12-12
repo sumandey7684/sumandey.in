@@ -263,6 +263,7 @@ export function FooterScene({ children }: { children: ReactNode }) {
           className={`${styles.item} mt-4 flex flex-wrap items-center justify-center gap-2`}
           style={{ "--item-delay": "480ms" } as CSSProperties}
         >
+          {children}
           <FooterSocialLinks />
           <FooterAskAIButton onOpen={handleOpenChat} />
         </div>
@@ -303,9 +304,6 @@ export function FooterScene({ children }: { children: ReactNode }) {
           </div>
         </div>
 
-        <div className="absolute inset-x-4 top-1/2 z-10 flex -translate-y-1/2 justify-center">
-          {children}
-        </div>
       </div>
     </footer>
   );

@@ -1,7 +1,7 @@
 import { VisitorCounterOdometer } from "@/components/landing/visitor-counter-odometer";
 
-/* CTA pills over the footer Earth. Kept as a dedicated slot so the footer
-   Suspense boundary can still stream this island independently. */
+/* Kept as a dedicated footer slot so the Suspense boundary can still stream
+   this client island independently. */
 export function VisitorCounter() {
   return <VisitorCounterOdometer />;
 }
