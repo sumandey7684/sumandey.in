@@ -9,7 +9,7 @@ export const contentType = "image/png";
 
 export default async function Image() {
   const artwork = await readFile(
-    path.join(process.cwd(), "public/images/og/home.png"),
+    path.join(process.cwd(), "public/images/og/new.png"),
   );
 
   return new Response(new Uint8Array(artwork), {

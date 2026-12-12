@@ -35,8 +35,7 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/**": ["./lib/fonts/**/*"],
-    "/opengraph-image": ["./public/images/og/home.png"],
-    "/**/opengraph-image": ["./public/images/og/clouds.png", "./public/favicon.svg"],
+    "/opengraph-image": ["./public/images/og/new.png"],
   },
   images: {
     formats: ["image/avif", "image/webp"],

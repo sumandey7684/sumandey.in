@@ -80,10 +80,10 @@ export const siteConfig: PortfolioConfig = {
     category: "technology",
     locale: "en_US",
     ogImage: {
-      url: "/opengraph-image?v=4",
+      url: "/opengraph-image?v=5",
       width: 1200,
       height: 630,
-      alt: "Suman Dey in white serif type over blue dithered clouds, with a blue S mark in the top-right corner",
+      alt: "Suman Dey portfolio graphic with pixel-style Suman Dey lettering, software engineer label, design.code:ship tagline, website, and social handle",
     },
     twitterCreator: "@sumxnnn",
     icon: "/favicon.svg?v=2",

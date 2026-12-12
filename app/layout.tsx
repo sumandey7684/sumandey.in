@@ -88,12 +88,14 @@ export const metadata: Metadata = {
     title: siteConfig.meta.title,
     description: siteConfig.meta.description,
     siteName: siteConfig.meta.shortTitle,
+    images: [siteConfig.meta.ogImage.url],
   },
   twitter: {
     card: "summary_large_image",
     title: siteConfig.meta.title,
     description: siteConfig.meta.description,
     creator: siteConfig.meta.twitterCreator,
+    images: [siteConfig.meta.ogImage.url],
   },
   icons: {
     icon: [

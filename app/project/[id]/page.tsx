@@ -57,7 +57,7 @@ function buildProjectJsonLd(
     name: project.title,
     description: project.description,
     url: projectUrl,
-    image: `${projectUrl}/opengraph-image`,
+    image: `${baseUrl}${siteConfig.meta.ogImage.url}`,
     author: {
       "@id": `${baseUrl}/#person`,
     },
@@ -165,12 +165,14 @@ export async function generateMetadata({
       title,
       description: project.description,
       siteName: siteConfig.meta.shortTitle,
+      images: [siteConfig.meta.ogImage.url],
     },
     twitter: {
       card: "summary_large_image",
       title,
       description: project.description,
       creator: siteConfig.meta.twitterCreator,
+      images: [siteConfig.meta.ogImage.url],
     },
   };
 }
