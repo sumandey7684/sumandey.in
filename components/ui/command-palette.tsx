@@ -194,11 +194,19 @@ export function CommandPalette({
     return () => mql.removeEventListener("change", update);
   }, []);
 
+  /* -- recents ------------------------------------------------------------ */
+  const [recentIds, setRecentIds] = useState<string[]>([]);
+
   /* -- open state (controlled or internal) -------------------------------- */
   const [internalOpen, setInternalOpen] = useState(false);
   const isControlled = openProp !== undefined;
   const openRef = useRef(false);
   const open = isControlled ? openProp : internalOpen;
+
+  /* -- page stack + search ------------------------------------------------ */
+  const [stack, setStack] = useState<string[]>([]);
+  const [query, setQuery] = useState<string>("");
+  const dirRef = useRef<1 | -1>(1);
 
   useEffect(() => {
     openRef.current = open;
@@ -207,20 +215,26 @@ export function CommandPalette({
   const setOpen = useCallback(
     (next: boolean) => {
       if (next && disableOnMobile && isMobileRef.current) return;
+      dirRef.current = 1;
+      setStack([]);
+      setQuery("");
+      if (recents && next) setRecentIds(readRecents(storageKey, maxRecents));
       if (!isControlled) setInternalOpen(next);
       onOpenChange?.(next);
     },
-    [isControlled, onOpenChange, disableOnMobile],
+    [
+      isControlled,
+      onOpenChange,
+      disableOnMobile,
+      recents,
+      storageKey,
+      maxRecents,
+    ],
   );
 
   const toggleOpen = useCallback(() => {
     setOpen(!openRef.current);
   }, [setOpen]);
-
-  /* -- page stack + search ------------------------------------------------ */
-  const [stack, setStack] = useState<string[]>([]);
-  const [query, setQuery] = useState<string>("");
-  const dirRef = useRef<1 | -1>(1);
   /** true = the next list mount appears instantly (open), false = it slides (page change). */
   const skipListAnimRef = useRef(true);
   const inputRef = useRef<HTMLInputElement | null>(null);
@@ -252,9 +266,6 @@ export function CommandPalette({
     }
     return map;
   }, [groups, pages]);
-
-  /* -- recents ------------------------------------------------------------ */
-  const [recentIds, setRecentIds] = useState<string[]>([]);
 
   const recordRecent = useCallback(
     (id: string) => {
@@ -290,14 +301,6 @@ export function CommandPalette({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [hotkey, toggleOpen]);
 
-  /* -- reset the stack + refresh recents on every open --------------------- */
-  useEffect(() => {
-    if (!open) return;
-    dirRef.current = 1;
-    setStack([]);
-    setQuery("");
-    if (recents) setRecentIds(readRecents(storageKey, maxRecents));
-  }, [open, recents, storageKey, maxRecents]);
 
   /* -- keep focus in the input across page changes ------------------------- */
   useEffect(() => {

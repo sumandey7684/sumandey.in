@@ -27,6 +27,8 @@ const eslintConfig = defineConfig([
     ".lint*.out",
     ".tsc*.out",
     ".page*.html",
+    // Standalone demo pages and checked-in third-party runtime assets.
+    "dithered-isometric-scenes/assets/demo/**",
   ]),
 ]);
 

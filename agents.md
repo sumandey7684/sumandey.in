@@ -182,8 +182,8 @@ The home page is a loop, not a hand-written layout.
   `Source code` rounded-full pills with arrow and code doodles, and no prev/next links. No tag or status pills. Keep project copy short.
 
 Activity sits directly after About and shows GitHub and LeetCode subsections,
-each with a stats row and a shared heatmap. `lib/github-activity.ts` and
-`lib/leetcode-activity.ts` fetch server-side with a one-hour revalidate.
+each with a stats row and a shared heatmap. `lib/github-activity.ts` fetches
+with a 15-minute revalidate; `lib/leetcode-activity.ts` uses one hour.
 Missing credentials, placeholder usernames, or failed reports show an
 unavailable message, never invented data.
 

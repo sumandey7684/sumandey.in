@@ -183,11 +183,18 @@ export function PromptBar<TContextData = unknown, TSkillData = unknown>({
     if (controlledSkill === undefined) setSelectedSkill(next);
     onSkillChange?.(next);
   }, [controlledSkill, onSkillChange]);
-  const chips: PromptChip[] = useMemo(() => [
-    ...(skill ? [{ key: `skill-${skill.id}`, label: skill.label, icon: skill.icon || <Zap />, remove: () => updateSkill(null), restore: () => updateSkill(skill) }] : []),
-    ...contexts.map((context) => ({ key: `context-${context.id}`, label: context.label, icon: context.icon || <AtSign />, remove: onContextRemove ? () => onContextRemove(context.id) : undefined, restore: () => onContextAdd?.(context) })),
-    ...attachments.map((file) => ({ key: `file-${file.name}-${file.size}-${file.lastModified}`, label: file.name, icon: <FileText />, remove: () => setAttachments((current) => current.filter((item) => item !== file)), restore: () => setAttachments((current) => current.includes(file) ? current : [...current, file]) })),
-  ], [skill, updateSkill, contexts, onContextRemove, onContextAdd, attachments]);
+  const chips: PromptChip[] = useMemo(() => {
+    const applySkill = (next: PromptBarSkill<TSkillData> | null) => {
+      if (controlledSkill === undefined) setSelectedSkill(next);
+      onSkillChange?.(next);
+    };
+
+    return [
+      ...(skill ? [{ key: `skill-${skill.id}`, label: skill.label, icon: skill.icon || <Zap />, remove: () => applySkill(null), restore: () => applySkill(skill) }] : []),
+      ...contexts.map((context) => ({ key: `context-${context.id}`, label: context.label, icon: context.icon || <AtSign />, remove: onContextRemove ? () => onContextRemove(context.id) : undefined, restore: () => onContextAdd?.(context) })),
+      ...attachments.map((file) => ({ key: `file-${file.name}-${file.size}-${file.lastModified}`, label: file.name, icon: <FileText />, remove: () => setAttachments((current) => current.filter((item) => item !== file)), restore: () => setAttachments((current) => current.includes(file) ? current : [...current, file]) })),
+    ];
+  }, [skill, controlledSkill, onSkillChange, contexts, onContextRemove, onContextAdd, attachments]);
   const editor = useEditor({
     immediatelyRender: false,
     extensions: [StarterKit.configure({
