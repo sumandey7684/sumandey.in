@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from "react";
 import dynamic from "next/dynamic";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { GeminiBrandIcon } from "@/components/ai/provider-icons";
 import { SiteSticker } from "@/components/shared/site-sticker";
 import { footerClientConfig as footerConfig } from "@/config/site-client";
@@ -86,11 +87,37 @@ function FooterSocialLinks() {
   );
 }
 
+const askAiPhrases = [
+  "Chat with AI...",
+  "Talk to AI...",
+  "Ask Anything...",
+  "AI Assistant...",
+  "Meet the AI...",
+  "Explore with AI...",
+  "Think with AI...",
+  "Discover with AI...",
+] as const;
+
 function FooterAskAIButton({ onOpen }: { onOpen: () => void }) {
+  const reducedMotion = useReducedMotion();
+  const [phraseIndex, setPhraseIndex] = useState(0);
+
+  useEffect(() => {
+    if (reducedMotion) return;
+
+    const interval = window.setInterval(() => {
+      setPhraseIndex((current) => (current + 1) % askAiPhrases.length);
+    }, 2800);
+
+    return () => window.clearInterval(interval);
+  }, [reducedMotion]);
+
+  const phrase = reducedMotion ? "Ask AI" : askAiPhrases[phraseIndex];
+
   return (
     <button
       type="button"
-      aria-label="Ask AI about Suman"
+      aria-label="Ask AI"
       onClick={(event) => {
         event.stopPropagation();
         onOpen();
@@ -98,7 +125,27 @@ function FooterAskAIButton({ onOpen }: { onOpen: () => void }) {
       className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full bg-secondary px-3 text-xs font-medium text-muted-foreground ring-1 ring-inset ring-border transition-colors duration-200 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-200 motion-safe:hover:scale-[1.03]"
     >
       <GeminiBrandIcon className="size-4" />
-      <span>Ask AI</span>
+      <span
+        aria-hidden="true"
+        className="relative inline-grid min-w-[7.75rem] overflow-hidden"
+      >
+        {reducedMotion ? (
+          <span className="col-start-1 row-start-1">{phrase}</span>
+        ) : (
+          <AnimatePresence initial={false} mode="wait">
+            <motion.span
+              key={phrase}
+              initial={{ opacity: 0, y: 5, filter: "blur(4px)" }}
+              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+              exit={{ opacity: 0, y: -5, filter: "blur(4px)" }}
+              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+              className="col-start-1 row-start-1 whitespace-nowrap"
+            >
+              {phrase}
+            </motion.span>
+          </AnimatePresence>
+        )}
+      </span>
     </button>
   );
 }
