@@ -11,6 +11,26 @@ export interface AnalyticsMetricPoint {
   pageviews: number;
 }
 
+export type AnalyticsBreakdownDimension =
+  | "requestPath"
+  | "referrerHostname"
+  | "deviceType"
+  | "country";
+
+export type AnalyticsBreakdownRow<D extends AnalyticsBreakdownDimension> = {
+  [K in D]: string;
+} & {
+  visitors: number;
+  pageviews: number;
+};
+
+export interface AnalyticsBreakdowns {
+  pages: AnalyticsBreakdownRow<"requestPath">[];
+  referrers: AnalyticsBreakdownRow<"referrerHostname">[];
+  devices: AnalyticsBreakdownRow<"deviceType">[];
+  countries: AnalyticsBreakdownRow<"country">[];
+}
+
 export interface AnalyticsSnapshot {
   rangeDays: AnalyticsRangeDays;
   timezone: "UTC";
@@ -25,6 +45,7 @@ export interface AnalyticsSnapshot {
     pageviews: number;
   };
   daily: AnalyticsMetricPoint[];
+  breakdowns: AnalyticsBreakdowns;
 }
 
 export class AnalyticsConfigurationError extends Error {
@@ -193,6 +214,27 @@ function parseAggregateRows(payload: unknown) {
   });
 }
 
+function parseBreakdownRows<D extends AnalyticsBreakdownDimension>(
+  payload: unknown,
+  dimension: D,
+): AnalyticsBreakdownRow<D>[] {
+  const root = asRecord(payload);
+  if (!Array.isArray(root.data)) throw new VercelAnalyticsError(502);
+
+  return root.data.map((row) => {
+    const data = asRecord(row);
+    if (typeof data[dimension] !== "string") {
+      throw new VercelAnalyticsError(502);
+    }
+
+    return {
+      [dimension]: data[dimension],
+      visitors: asNonNegativeInteger(data.visitors),
+      pageviews: asNonNegativeInteger(data.pageviews),
+    } as AnalyticsBreakdownRow<D>;
+  });
+}
+
 function getDateKeys(sinceDate: Date, rangeDays: AnalyticsRangeDays) {
   return Array.from({ length: rangeDays }, (_, index) => {
     const date = new Date(sinceDate);
@@ -208,14 +250,49 @@ async function fetchSnapshot(
   const dates = getRangeDates(rangeDays);
   const countQuery = buildQuery(config, dates, {});
   const aggregateQuery = buildQuery(config, dates, { by: "day" });
+  const breakdownQuery = (dimension: AnalyticsBreakdownDimension) =>
+    buildQuery(config, dates, { by: dimension, limit: "10" });
 
-  const [countPayload, aggregatePayload] = await Promise.all([
+  const [
+    countPayload,
+    aggregatePayload,
+    pagesPayload,
+    referrersPayload,
+    devicesPayload,
+    countriesPayload,
+  ] = await Promise.all([
     fetchVercel("visits/count", countQuery, config.token),
     fetchVercel("visits/aggregate", aggregateQuery, config.token),
+    fetchVercel(
+      "visits/aggregate",
+      breakdownQuery("requestPath"),
+      config.token,
+    ),
+    fetchVercel(
+      "visits/aggregate",
+      breakdownQuery("referrerHostname"),
+      config.token,
+    ),
+    fetchVercel(
+      "visits/aggregate",
+      breakdownQuery("deviceType"),
+      config.token,
+    ),
+    fetchVercel(
+      "visits/aggregate",
+      breakdownQuery("country"),
+      config.token,
+    ),
   ]);
 
   const totals = parseTotals(countPayload);
   const aggregateRows = parseAggregateRows(aggregatePayload);
+  const breakdowns: AnalyticsBreakdowns = {
+    pages: parseBreakdownRows(pagesPayload, "requestPath"),
+    referrers: parseBreakdownRows(referrersPayload, "referrerHostname"),
+    devices: parseBreakdownRows(devicesPayload, "deviceType"),
+    countries: parseBreakdownRows(countriesPayload, "country"),
+  };
   const rowsByDate = new Map(aggregateRows.map((row) => [row.date, row]));
   const daily = getDateKeys(dates.sinceDate, rangeDays).map((date) => {
     const row = rowsByDate.get(date);
@@ -243,6 +320,7 @@ async function fetchSnapshot(
       pageviews: today.pageviews,
     },
     daily,
+    breakdowns,
   };
 }
 
