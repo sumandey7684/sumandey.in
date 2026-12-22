@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { getAnalyticsAuthResponse } from "@/lib/analytics/auth";
 
 // Lightweight, best-effort token-bucket rate limiting for API routes.
 // This runs per function instance (module-level state is not shared across
@@ -44,8 +45,20 @@ function allowRequest(ip: string): boolean {
   return false;
 }
 
-export function proxy(request: NextRequest) {
-  if (!request.nextUrl.pathname.startsWith("/api/")) {
+export async function proxy(request: NextRequest) {
+  const pathname = request.nextUrl.pathname;
+  const isAnalyticsPath =
+    pathname === "/admin/analytics" ||
+    pathname.startsWith("/admin/analytics/") ||
+    pathname === "/api/admin/analytics" ||
+    pathname.startsWith("/api/admin/analytics/");
+
+  if (isAnalyticsPath) {
+    const authResponse = await getAnalyticsAuthResponse(request);
+    if (authResponse) return authResponse;
+  }
+
+  if (!pathname.startsWith("/api/")) {
     return NextResponse.next();
   }
 
@@ -65,5 +78,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/api/:path*"],
+  matcher: ["/api/:path*", "/admin/analytics/:path*"],
 };
