@@ -34,6 +34,24 @@ await sql`
   ON CONFLICT (id) DO NOTHING
 `;
 
+await sql`
+  CREATE TABLE IF NOT EXISTS portfolio_visitor_events (
+    id BIGSERIAL PRIMARY KEY,
+    visitor_hash TEXT NOT NULL,
+    visited_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  )
+`;
+
+await sql`
+  CREATE INDEX IF NOT EXISTS portfolio_visitor_events_visitor_time_idx
+    ON portfolio_visitor_events (visitor_hash, visited_at)
+`;
+
+await sql`
+  CREATE INDEX IF NOT EXISTS portfolio_visitor_events_time_idx
+    ON portfolio_visitor_events (visited_at)
+`;
+
 const rows = await sql`
   SELECT count
   FROM portfolio_visitor_counter

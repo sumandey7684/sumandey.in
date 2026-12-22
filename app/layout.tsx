@@ -10,7 +10,7 @@ import { siteConfig } from "@/config/site";
 import { skillsConfig } from "@/config/skills";
 import { socialsConfig } from "@/config/socials";
 import { cn } from "@/lib/utils";
-import { Analytics } from "@vercel/analytics/next";
+
 import { Metadata, Viewport } from "next";
 import Script from "next/script";
 import {
@@ -251,7 +251,7 @@ export default function RootLayout({
             {modal}
           </TooltipProvider>
         </ThemeProvider>
-        <Analytics />
+
       </body>
     </html>
   );
