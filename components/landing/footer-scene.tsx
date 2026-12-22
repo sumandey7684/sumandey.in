@@ -127,7 +127,7 @@ function FooterAskAIButton({ onOpen }: { onOpen: () => void }) {
       <GeminiBrandIcon className="size-4" />
       <span
         aria-hidden="true"
-        className="relative inline-grid min-w-[7.75rem] overflow-hidden"
+        className="relative inline-grid overflow-hidden"
       >
         {reducedMotion ? (
           <span className="col-start-1 row-start-1">{phrase}</span>
