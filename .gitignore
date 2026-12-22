@@ -45,7 +45,6 @@ build-error.log
 .vercel
 
 # local package-manager workspace marker
-pnpm-workspace.yaml
 
 # typescript
 *.tsbuildinfo

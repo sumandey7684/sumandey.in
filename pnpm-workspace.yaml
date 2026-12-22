@@ -1,0 +1,9 @@
+allowBuilds:
+  core-js: false
+patchedDependencies:
+  next-themes@0.4.6: patches/next-themes@0.4.6.patch
+permissions:
+  posthog-js:
+    skills: false
+  trazo-stickers:
+    skills: false

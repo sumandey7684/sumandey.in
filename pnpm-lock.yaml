@@ -5,7 +5,7 @@ settings:
   excludeLinksFromLockfile: false
 
 patchedDependencies:
-  next-themes@0.4.6: 8bd3888ffd19a7e700b2d38b282b6631b469b82e46de71e0aecc0ffc4b9ccd1c
+  next-themes@0.4.6: 79dbb5ee81ec89ea063a3541341f7ecce9d9498449999e62df144e332bfef4a8
 
 importers:
 
@@ -79,7 +79,7 @@ importers:
         version: 6.0.0(@types/react@19.3.3)(react@19.3.1)(supports-color@7.2.0)
       next-themes:
         specifier: ^0.4.6
-        version: 0.4.6(patch_hash=8bd3888ffd19a7e700b2d38b282b6631b469b82e46de71e0aecc0ffc4b9ccd1c)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 0.4.6(patch_hash=79dbb5ee81ec89ea063a3541341f7ecce9d9498449999e62df144e332bfef4a8)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       radix-ui:
         specifier: ^1.4.3
         version: 1.8.3(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -8242,7 +8242,7 @@ snapshots:
       - '@types/react'
       - supports-color
 
-  next-themes@0.4.6(patch_hash=8bd3888ffd19a7e700b2d38b282b6631b469b82e46de71e0aecc0ffc4b9ccd1c)(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
+  next-themes@0.4.6(patch_hash=79dbb5ee81ec89ea063a3541341f7ecce9d9498449999e62df144e332bfef4a8)(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)

@@ -12,6 +12,7 @@ import { socialsConfig } from "@/config/socials";
 import { cn } from "@/lib/utils";
 import { Analytics } from "@vercel/analytics/next";
 import { Metadata, Viewport } from "next";
+import Script from "next/script";
 import {
   DM_Sans,
   Geist_Mono,
@@ -134,6 +135,27 @@ const sameAs = socialsConfig.flatMap((profile) =>
     : [],
 );
 
+const themeInitScript = `
+(function () {
+  var root = document.documentElement;
+  var theme = "system";
+
+  try {
+    theme = localStorage.getItem("theme") || theme;
+  } catch (_) {}
+
+  if (theme === "system") {
+    theme = window.matchMedia("(prefers-color-scheme: dark)").matches
+      ? "dark"
+      : "light";
+  }
+
+  root.classList.remove("light", "dark");
+  root.classList.add(theme);
+  root.style.colorScheme = theme === "light" || theme === "dark" ? theme : "";
+})();
+`;
+
 const jsonLd = {
   "@context": "https://schema.org",
   "@graph": [
@@ -202,6 +224,9 @@ export default function RootLayout({
       <body
         className={`${geistMono.variable} antialiased`}
       >
+        <Script id="theme-init" strategy="beforeInteractive">
+          {themeInitScript}
+        </Script>
         <noscript>
           <style>{`.no-js-visible { opacity: 1 !important; transform: none !important; filter: none !important; stroke-dashoffset: 0 !important; stroke-dasharray: none !important; }`}</style>
         </noscript>
