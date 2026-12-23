@@ -22,9 +22,9 @@ function renderCertificationItem(item: Certification) {
               <Image
                 src={item.iconSrc}
                 alt={`${item.domain} logo`}
-                width={28}
-                height={18}
-                className="max-h-[18px] max-w-7 object-contain transition-opacity group-hover:opacity-80"
+                width={36.4}
+                height={23.4}
+                className="max-h-[23.4px] max-w-[36.4px] object-contain transition-opacity group-hover:opacity-80"
               />
             ) : (
               item.icon && (
