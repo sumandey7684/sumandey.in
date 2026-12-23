@@ -42,6 +42,8 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       { hostname: "assets.leetcode.com" },
       { hostname: "leetcode.com" },
+      { hostname: "subhasishrath.in" },
+      { hostname: "shreyakumar.vercel.app" },
     ],
   },
   experimental: {

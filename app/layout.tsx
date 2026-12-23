@@ -12,7 +12,7 @@ import { socialsConfig } from "@/config/socials";
 import { cn } from "@/lib/utils";
 
 import { Metadata, Viewport } from "next";
-import Script from "next/script";
+
 import {
   DM_Sans,
   Geist_Mono,
@@ -217,6 +217,10 @@ export default function RootLayout({
     >
       <head>
         <script
+          id="theme-init"
+          dangerouslySetInnerHTML={{ __html: themeInitScript }}
+        />
+        <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
@@ -224,9 +228,7 @@ export default function RootLayout({
       <body
         className={`${geistMono.variable} antialiased`}
       >
-        <Script id="theme-init" strategy="beforeInteractive">
-          {themeInitScript}
-        </Script>
+
         <noscript>
           <style>{`.no-js-visible { opacity: 1 !important; transform: none !important; filter: none !important; stroke-dashoffset: 0 !important; stroke-dasharray: none !important; }`}</style>
         </noscript>

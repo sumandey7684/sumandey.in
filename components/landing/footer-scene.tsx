@@ -6,16 +6,33 @@ import {
   useEffect,
   useRef,
   useState,
+  useSyncExternalStore,
   type CSSProperties,
   type ReactNode,
 } from "react";
 import dynamic from "next/dynamic";
+import Image from "next/image";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { GeminiBrandIcon } from "@/components/ai/provider-icons";
 import { SiteSticker } from "@/components/shared/site-sticker";
 import { footerClientConfig as footerConfig } from "@/config/site-client";
 import X from "@/public/x-icon";
 import styles from "./footer-scene.module.css";
+
+const footerFriends = [
+  {
+    name: "Subhasish",
+    href: "https://subhasishrath.in/",
+    favicon: "https://subhasishrath.in/profile.png",
+    fallback: "S",
+  },
+  {
+    name: "Shreya",
+    href: "https://shreyakumar.vercel.app/",
+    favicon: "https://shreyakumar.vercel.app/favicon.ico?favicon.0b3bf435.ico",
+    fallback: "S",
+  },
+] as const;
 
 const footerSocialLinks = [
   {
@@ -61,6 +78,40 @@ function LinkedInIcon({ className }: { className?: string }) {
   );
 }
 
+function FooterFriends() {
+  return (
+    <div className="inline-flex h-9 max-w-full items-center gap-2 rounded-full bg-secondary px-3 text-xs font-medium text-muted-foreground ring-1 ring-inset ring-border">
+      <span className="whitespace-nowrap">Some Cool Friends I Am Lucky to Have</span>
+      <span className="inline-flex shrink-0 items-center gap-1.5">
+        {footerFriends.map((friend) => (
+          <a
+            key={friend.name}
+            href={friend.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`${friend.name}'s portfolio`}
+            className="inline-flex size-5 items-center justify-center overflow-hidden rounded-full bg-muted text-[10px] font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <Image
+              src={friend.favicon}
+              alt=""
+              width={20}
+              height={20}
+              onError={(event) => {
+                event.currentTarget.style.display = "none";
+                event.currentTarget.nextElementSibling?.removeAttribute("hidden");
+              }}
+            />
+            <span aria-hidden="true" hidden>
+              {friend.fallback}
+            </span>
+          </a>
+        ))}
+      </span>
+    </div>
+  );
+}
+
 function FooterSocialLinks() {
   return (
     <div className="inline-flex h-9 items-center gap-0.5 rounded-full bg-secondary px-2 ring-1 ring-inset ring-border">
@@ -98,19 +149,28 @@ const askAiPhrases = [
   "Discover with AI...",
 ] as const;
 
+const subscribeToHydration = () => () => {};
+const getClientHydration = () => true;
+const getServerHydration = () => false;
+
 function FooterAskAIButton({ onOpen }: { onOpen: () => void }) {
-  const reducedMotion = useReducedMotion();
+  const reducedMotion = useReducedMotion() ?? false;
+  const hydrated = useSyncExternalStore(
+    subscribeToHydration,
+    getClientHydration,
+    getServerHydration,
+  );
   const [phraseIndex, setPhraseIndex] = useState(0);
 
   useEffect(() => {
-    if (reducedMotion) return;
+    if (!hydrated || reducedMotion) return;
 
     const interval = window.setInterval(() => {
       setPhraseIndex((current) => (current + 1) % askAiPhrases.length);
     }, 2800);
 
     return () => window.clearInterval(interval);
-  }, [reducedMotion]);
+  }, [hydrated, reducedMotion]);
 
   const phrase = reducedMotion ? "Ask AI" : askAiPhrases[phraseIndex];
 
@@ -129,7 +189,11 @@ function FooterAskAIButton({ onOpen }: { onOpen: () => void }) {
         aria-hidden="true"
         className="relative inline-grid overflow-hidden"
       >
-        {reducedMotion ? (
+        {!hydrated ? (
+          <span className="col-start-1 row-start-1 whitespace-nowrap">
+            {askAiPhrases[0]}
+          </span>
+        ) : reducedMotion ? (
           <span className="col-start-1 row-start-1">{phrase}</span>
         ) : (
           <AnimatePresence initial={false} mode="wait">
@@ -313,6 +377,13 @@ export function FooterScene({ children }: { children: ReactNode }) {
           {children}
           <FooterSocialLinks />
           <FooterAskAIButton onOpen={handleOpenChat} />
+        </div>
+        <div
+          data-reveal=""
+          className={`${styles.item} mt-4 flex items-center justify-center`}
+          style={{ "--item-delay": "640ms" } as CSSProperties}
+        >
+          <FooterFriends />
         </div>
       </div>
 
