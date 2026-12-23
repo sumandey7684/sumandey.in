@@ -26,4 +26,8 @@ export const sectionNotes: Partial<Record<SectionId, SectionNoteConfig>> = {
     text: "Books I keep\ncoming back to",
     side: "right",
   },
+  certifications: {
+    text: "Things I've learned and built on",
+    side: "right",
+  },
 };

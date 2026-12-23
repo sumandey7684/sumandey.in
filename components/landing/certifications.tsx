@@ -2,6 +2,7 @@ import { ArrowUpRight } from "@/components/shared/site-icons";
 import { ExpandableGrid } from "@/components/landing/expandable-grid";
 import { siteConfig } from "@/config/site";
 import type { Certification } from "@/config/types";
+import Image from "next/image";
 import Link from "next/link";
 
 const DEFAULT_VISIBLE_ITEMS = 4;
@@ -17,11 +18,21 @@ function renderCertificationItem(item: Certification) {
       >
         <div className="relative z-10 flex min-w-0 flex-1 items-center gap-4">
           <div className="relative flex size-10 shrink-0 items-center justify-center rounded-sm transition-colors">
-            {item.icon && (
-              <item.icon
-                size={18}
-                className="text-muted-foreground transition-colors group-hover:text-foreground"
+            {item.iconSrc ? (
+              <Image
+                src={item.iconSrc}
+                alt={`${item.domain} logo`}
+                width={28}
+                height={18}
+                className="max-h-[18px] max-w-7 object-contain transition-opacity group-hover:opacity-80"
               />
+            ) : (
+              item.icon && (
+                <item.icon
+                  size={18}
+                  className="text-muted-foreground transition-colors group-hover:text-foreground"
+                />
+              )
             )}
             <div className="pointer-events-none absolute inset-0 rounded-sm ring-1 ring-inset ring-muted-foreground/5" />
           </div>

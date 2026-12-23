@@ -432,6 +432,7 @@ export interface Certification {
   domain: string;
   date?: string;
   icon?: LinkCardIcon;
+  iconSrc?: string;
 }
 
 export interface SiteNavigationItem {
