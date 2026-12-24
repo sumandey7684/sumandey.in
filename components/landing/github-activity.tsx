@@ -75,6 +75,7 @@ export function GithubActivity() {
           imageAlt="GitHub 2026 year wrap"
           imageHeight={1536}
           imageScale={0.78}
+          imageFrameInset={19}
           imageSrc="/year-wrap/github.png"
           imageWidth={882}
         />

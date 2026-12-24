@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import styles from "./year-wrap-button.module.css";
 import {
   useEffect,
   useId,
@@ -13,6 +14,8 @@ interface YearWrapButtonProps {
   imageAlt: string;
   imageHeight: number;
   imageScale?: number;
+  imageFrameInset?: number;
+  glassFrame?: boolean;
   imageSrc: string;
   imageWidth: number;
 }
@@ -21,16 +24,29 @@ export function YearWrapButton({
   imageAlt,
   imageHeight,
   imageScale,
+  imageFrameInset,
+  glassFrame,
   imageSrc,
   imageWidth,
 }: YearWrapButtonProps) {
   const [open, setOpen] = useState(false);
-  const imageStyle: CSSProperties | undefined = imageScale
+  const hasInsetFrame = imageScale !== undefined && imageFrameInset !== undefined;
+  const hasGlassFrame = hasInsetFrame || glassFrame === true;
+  const scale = imageScale ?? 1;
+  const inset = imageFrameInset ?? 0;
+  const imageStyle: CSSProperties | undefined =
+    imageScale !== undefined && !hasInsetFrame
+      ? {
+          width: `${imageWidth * scale}px`,
+          height: "auto",
+          maxWidth: `calc((100vw - 1rem) * ${scale})`,
+          maxHeight: `calc((100vh - 1rem) * ${scale})`,
+        }
+      : undefined;
+  const frameStyle: CSSProperties | undefined = hasInsetFrame
     ? {
-        width: `${imageWidth * imageScale}px`,
-        height: "auto",
-        maxWidth: `calc((100vw - 1rem) * ${imageScale})`,
-        maxHeight: `calc((100vh - 1rem) * ${imageScale})`,
+        height: `min(${imageHeight * scale + inset * 2}px, calc((100vh - 1rem) * ${scale} + ${inset * 2}px))`,
+        aspectRatio: "9 / 16",
       }
     : undefined;
   const dialogId = `year-wrap-dialog-${useId()}`;
@@ -84,7 +100,14 @@ export function YearWrapButton({
             role="dialog"
             aria-modal="true"
             aria-labelledby={titleId}
-            className="relative max-h-[calc(100vh-0.5rem)] max-w-[calc(100vw-0.5rem)] overflow-auto rounded-xl border border-border/70 bg-background/95 p-2 shadow-2xl"
+            className={
+              hasGlassFrame
+                ? hasInsetFrame
+                  ? `${styles.glassDialog} relative max-h-[calc(100vh-0.5rem)] max-w-[calc(100vw-0.5rem)] overflow-auto rounded-xl bg-background/75 p-[19px] shadow-2xl backdrop-blur-[6px]`
+                  : `${styles.glassDialog} relative max-h-[calc(100vh-0.5rem)] max-w-[calc(100vw-0.5rem)] overflow-auto rounded-xl bg-background/75 p-2 shadow-2xl backdrop-blur-[6px]`
+                : "relative max-h-[calc(100vh-0.5rem)] max-w-[calc(100vw-0.5rem)] overflow-auto rounded-xl border border-border/70 bg-background/95 p-2 shadow-2xl"
+            }
+            style={frameStyle}
             onClick={(event) => event.stopPropagation()}
           >
             <h2 id={titleId} className="sr-only">
@@ -103,9 +126,17 @@ export function YearWrapButton({
               alt={imageAlt}
               width={imageWidth}
               height={imageHeight}
-              sizes="(max-width: 640px) calc(100vw - 1rem), 1000px"
+              sizes={
+                hasInsetFrame
+                  ? "(max-width: 640px) 78vw, 50vw"
+                  : "(max-width: 640px) calc(100vw - 1rem), 1000px"
+              }
               style={imageStyle}
-              className="h-auto max-h-[calc(100vh-1rem)] w-auto max-w-[calc(100vw-1rem)] rounded-lg object-contain"
+              className={
+                hasInsetFrame
+                  ? "h-full w-full rounded-lg object-contain"
+                  : "h-auto max-h-[calc(100vh-1rem)] w-auto max-w-[calc(100vw-1rem)] rounded-lg object-contain"
+              }
             />
           </div>
         </div>

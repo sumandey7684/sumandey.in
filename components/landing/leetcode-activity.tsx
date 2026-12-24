@@ -13,6 +13,8 @@ type YearWrapConfig = {
   imageAlt: string;
   imageHeight: number;
   imageScale?: number;
+  imageFrameInset?: number;
+  glassFrame?: boolean;
   imageSrc: string;
   imageWidth: number;
 };
@@ -145,6 +147,7 @@ async function LeetcodeActivityContent() {
             imageAlt: "LeetCode 2026 year wrap",
             imageHeight: 1596,
             imageScale: 0.78,
+            imageFrameInset: 19,
             imageSrc: "/year-wrap/leetcode.png",
             imageWidth: 906,
           }}
@@ -157,6 +160,7 @@ async function LeetcodeActivityContent() {
           yearWrap={{
             imageAlt: "TakeUForward 2026 year wrap",
             imageHeight: 882,
+            glassFrame: true,
             imageSrc: "/year-wrap/tuf.png",
             imageWidth: 706,
           }}
