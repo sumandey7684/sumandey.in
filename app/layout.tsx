@@ -12,6 +12,7 @@ import { socialsConfig } from "@/config/socials";
 import { cn } from "@/lib/utils";
 
 import { Metadata, Viewport } from "next";
+import Script from "next/script";
 
 import {
   DM_Sans,
@@ -253,7 +254,11 @@ export default function RootLayout({
             {modal}
           </TooltipProvider>
         </ThemeProvider>
-
+        <Script
+          async
+          src="https://bestportfolio.in/badge.js"
+          data-portfolio="suman-dey"
+        />
       </body>
     </html>
   );
