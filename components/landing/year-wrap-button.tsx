@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { createPortal } from "react-dom";
 import styles from "./year-wrap-button.module.css";
 import {
   useEffect,
@@ -45,7 +46,7 @@ export function YearWrapButton({
       : undefined;
   const frameStyle: CSSProperties | undefined = hasInsetFrame
     ? {
-        height: `min(${imageHeight * scale + inset * 2}px, calc((100vh - 1rem) * ${scale} + ${inset * 2}px))`,
+        height: `min(${imageHeight * scale + inset * 2}px, calc((100dvh - 1rem) * ${scale} + ${inset * 2}px))`,
         aspectRatio: "9 / 16",
       }
     : undefined;
@@ -90,9 +91,10 @@ export function YearWrapButton({
         Year Wrap 2026
       </button>
 
-      {open ? (
-        <div
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/45 p-2 backdrop-blur-[2px]"
+      {open && typeof document !== "undefined"
+        ? createPortal(
+            <div
+              className={`${styles.backdrop} fixed inset-0 z-[100] flex items-center justify-center bg-black/45 backdrop-blur-[2px]`}
           onClick={handleBackdropClick}
         >
           <div
@@ -103,8 +105,8 @@ export function YearWrapButton({
             className={
               hasGlassFrame
                 ? hasInsetFrame
-                  ? `${styles.glassDialog} relative max-h-[calc(100vh-0.5rem)] max-w-[calc(100vw-0.5rem)] overflow-auto rounded-xl bg-background/75 p-[19px] shadow-2xl backdrop-blur-[6px]`
-                  : `${styles.glassDialog} relative max-h-[calc(100vh-0.5rem)] max-w-[calc(100vw-0.5rem)] overflow-auto rounded-xl bg-background/75 p-2 shadow-2xl backdrop-blur-[6px]`
+                  ? `${styles.glassDialog} ${styles.portraitDialog} relative rounded-xl bg-background/75 p-[19px] shadow-2xl backdrop-blur-[6px]`
+                  : `${styles.glassDialog} relative rounded-xl bg-background/75 p-2 shadow-2xl backdrop-blur-[6px]`
                 : "relative max-h-[calc(100vh-0.5rem)] max-w-[calc(100vw-0.5rem)] overflow-auto rounded-xl border border-border/70 bg-background/95 p-2 shadow-2xl"
             }
             style={frameStyle}
@@ -117,7 +119,7 @@ export function YearWrapButton({
               type="button"
               aria-label="Close year wrap"
               onClick={() => setOpen(false)}
-              className="absolute right-3 top-3 z-10 inline-flex size-7 items-center justify-center rounded-full bg-background/85 text-lg leading-none text-foreground shadow-sm ring-1 ring-border/70 transition-colors hover:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className={`${styles.closeButton} absolute right-3 top-3 z-10 inline-flex size-7 items-center justify-center rounded-full bg-background/85 text-lg leading-none text-foreground shadow-sm ring-1 ring-border/70 transition-colors hover:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring`}
             >
               <span aria-hidden="true">×</span>
             </button>
@@ -135,12 +137,14 @@ export function YearWrapButton({
               className={
                 hasInsetFrame
                   ? "h-full w-full rounded-lg object-contain"
-                  : "h-auto max-h-[calc(100vh-1rem)] w-auto max-w-[calc(100vw-1rem)] rounded-lg object-contain"
+                  : `${styles.naturalImage} rounded-lg`
               }
             />
           </div>
-        </div>
-      ) : null}
+        </div>,
+            document.body,
+          )
+        : null}
     </>
   );
 }

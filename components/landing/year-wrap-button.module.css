@@ -1,7 +1,49 @@
+.backdrop {
+  padding-top: max(0.5rem, env(safe-area-inset-top));
+  padding-right: max(0.5rem, env(safe-area-inset-right));
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+  padding-left: max(0.5rem, env(safe-area-inset-left));
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
 .glassDialog {
+  box-sizing: border-box;
+  max-width: 100%;
+  max-height: 100%;
+  min-width: 0;
   border: 1px solid rgba(0, 0, 0, 0.28);
+  overflow: auto;
+  overscroll-behavior: contain;
   transition: border-color 300ms ease-out, background-color 300ms ease-out,
     box-shadow 300ms ease-out;
+}
+
+.portraitDialog {
+  width: auto;
+  max-width: 100%;
+  max-height: 100%;
+  aspect-ratio: 9 / 16;
+}
+
+.naturalImage {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: calc(100dvh - 2rem);
+  object-fit: contain;
+}
+
+.closeButton {
+  touch-action: manipulation;
+}
+
+@media (pointer: coarse) {
+  .closeButton {
+    min-width: 44px;
+    min-height: 44px;
+  }
 }
 
 :global(html.dark) .glassDialog {
