@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { FaGithub } from "react-icons/fa6";
 import { Heatmap } from "@/components/shared/heatmap";
 import { SideNote } from "@/components/shared/side-note";
+import { YearWrapButton } from "@/components/landing/year-wrap-button";
 import { getGithubActivity } from "@/lib/github-activity";
 
 function Stat({ label, value }: { label: string; value: number }) {
@@ -70,6 +71,13 @@ export function GithubActivity() {
       >
         <FaGithub className="size-4 shrink-0" aria-hidden="true" />
         <span>GitHub</span>
+        <YearWrapButton
+          imageAlt="GitHub 2026 year wrap"
+          imageHeight={1536}
+          imageScale={0.78}
+          imageSrc="/year-wrap/github.png"
+          imageWidth={882}
+        />
       </h3>
       <Suspense
         fallback={

@@ -1,0 +1,9 @@
+.glassDialog {
+  border: 1px solid rgba(0, 0, 0, 0.28);
+  transition: border-color 300ms ease-out, background-color 300ms ease-out,
+    box-shadow 300ms ease-out;
+}
+
+:global(html.dark) .glassDialog {
+  border-color: rgba(255, 255, 255, 0.32);
+}

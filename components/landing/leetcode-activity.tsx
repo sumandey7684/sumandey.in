@@ -7,6 +7,15 @@ import { LeetcodeBadges } from "@/components/landing/leetcode-badges";
 import { mergeActivityDays } from "@/lib/activity-utils";
 import { getLeetcodeActivity } from "@/lib/leetcode-activity";
 import { getTufActivity } from "@/lib/tuf-activity";
+import { YearWrapButton } from "@/components/landing/year-wrap-button";
+
+type YearWrapConfig = {
+  imageAlt: string;
+  imageHeight: number;
+  imageScale?: number;
+  imageSrc: string;
+  imageWidth: number;
+};
 
 function Stat({ label, value }: { label: string; value: number }) {
   return (
@@ -51,17 +60,20 @@ function StatCard({
   icon,
   stats,
   unavailableMessage,
+  yearWrap,
 }: {
   title: string;
   icon: ReactNode;
   stats: Array<{ label: string; value: number }> | null;
   unavailableMessage: string;
+  yearWrap: YearWrapConfig;
 }) {
   return (
     <div className="flex min-w-0 flex-col gap-2">
       <h3 className="flex items-center gap-1.5 text-sm font-medium tracking-tight text-foreground">
         {icon}
         <span>{title}</span>
+        <YearWrapButton {...yearWrap} />
       </h3>
       {stats ? (
         <div className="grid grid-cols-2 gap-px overflow-hidden rounded-lg bg-border sm:grid-cols-3">
@@ -129,12 +141,25 @@ async function LeetcodeActivityContent() {
           icon={<SiLeetcode className="size-4 shrink-0" aria-hidden="true" />}
           stats={leetcodeStats}
           unavailableMessage="LeetCode data is unavailable right now."
+          yearWrap={{
+            imageAlt: "LeetCode 2026 year wrap",
+            imageHeight: 1596,
+            imageScale: 0.78,
+            imageSrc: "/year-wrap/leetcode.png",
+            imageWidth: 906,
+          }}
         />
         <StatCard
           title="TakeUForward"
           icon={<TufLogo />}
           stats={tufStats}
           unavailableMessage="TakeUForward data is unavailable right now."
+          yearWrap={{
+            imageAlt: "TakeUForward 2026 year wrap",
+            imageHeight: 882,
+            imageSrc: "/year-wrap/tuf.png",
+            imageWidth: 706,
+          }}
         />
       </div>
       <div className="relative flex flex-col gap-2 bg-background scroll-mt-20">

@@ -1,7 +1,7 @@
 .capsule {
   position: relative;
   border-radius: 9999px;
-  background-color: color-mix(in oklch, var(--background) 28%, transparent);
+  background-color: color-mix(in oklch, var(--background) 20%, transparent);
   -webkit-backdrop-filter: blur(16px) saturate(160%);
   backdrop-filter: blur(16px) saturate(160%);
   box-shadow:
@@ -35,7 +35,7 @@
 }
 
 :global(.dark) .capsule {
-  background-color: color-mix(in oklch, var(--background) 22%, transparent);
+  background-color: color-mix(in oklch, var(--background) 15%, transparent);
   -webkit-backdrop-filter: blur(16px) saturate(165%);
   backdrop-filter: blur(16px) saturate(165%);
   box-shadow:
