@@ -96,7 +96,7 @@ function VisitorsChart({ data }: { data: AnalyticsData["daily"] }) {
   return (
     <div className="text-blue-500 dark:text-blue-300">
       <svg
-        className="h-[220px] w-full overflow-visible sm:h-[280px]"
+        className="h-[220px] w-full overflow-visible sm:h-[280px] lg:h-[180px]"
         preserveAspectRatio="none"
         viewBox={`0 0 ${width} ${height}`}
         role="img"
@@ -270,8 +270,8 @@ export function AnalyticsWidget() {
             />
           </dl>
 
-          <div className="mx-4 mt-3 overflow-hidden rounded-2xl sm:mx-6 border border-border bg-card">
-            <div className="min-w-0 px-5 py-5 sm:px-7 sm:py-6 lg:min-h-[360px]">
+          <div className="mx-4 mt-3 overflow-hidden rounded-2xl sm:mx-6 border border-border bg-card lg:h-[321.75px]">
+            <div className="min-w-0 px-5 py-5 sm:px-7 sm:py-6 lg:h-full lg:min-h-0 lg:py-[18px]">
               <p className="text-sm text-muted-foreground">Visitors, last 7 days</p>
               <p className="mt-2 text-3xl font-medium tracking-tight text-foreground tabular-nums sm:text-4xl">
                 {formatNumber(totals)}
