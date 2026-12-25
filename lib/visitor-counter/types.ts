@@ -1,6 +1,6 @@
 export interface NeonAnalyticsPoint {
   date: string;
-  views: number;
+  visitors: number;
 }
 
 export interface NeonLatestVisit {

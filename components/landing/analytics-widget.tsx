@@ -16,9 +16,7 @@ const dateFormatter = new Intl.DateTimeFormat("en-US", {
   day: "numeric",
   timeZone: "Asia/Kolkata",
 });
-const relativeFormatter = new Intl.RelativeTimeFormat("en", {
-  numeric: "auto",
-});
+
 
 function formatNumber(value: number) {
   return numberFormatter.format(value);
@@ -28,15 +26,6 @@ function formatDate(value: string) {
   return dateFormatter.format(new Date(`${value}T00:00:00+05:30`));
 }
 
-function formatRelativeTime(value: string) {
-  const elapsedSeconds = (Date.now() - new Date(value).getTime()) / 1000;
-  if (elapsedSeconds < 60) return relativeFormatter.format(-Math.max(1, Math.floor(elapsedSeconds)), "second");
-  const elapsedMinutes = elapsedSeconds / 60;
-  if (elapsedMinutes < 60) return relativeFormatter.format(-Math.floor(elapsedMinutes), "minute");
-  const elapsedHours = elapsedMinutes / 60;
-  if (elapsedHours < 24) return relativeFormatter.format(-Math.floor(elapsedHours), "hour");
-  return relativeFormatter.format(-Math.floor(elapsedHours / 24), "day");
-}
 
 async function fetchAnalytics(signal: AbortSignal) {
   const response = await fetch("/api/analytics?range=7", {
@@ -59,70 +48,82 @@ async function fetchAnalytics(signal: AbortSignal) {
   return (await response.json()) as AnalyticsData;
 }
 
-const worldPaths = [
-  "M5 30 10 27 14 28 17 25 22 26 25 30 30 31 33 36 31 40 27 39 25 43 21 42 18 38 14 38 11 34 7 34Z",
-  "M27 43 32 42 35 45 37 51 35 56 32 59 30 55 31 50 28 47Z",
-  "M47 27 52 25 57 27 61 25 67 27 70 30 75 29 80 32 88 31 95 35 93 40 88 39 84 42 79 40 75 44 71 43 69 47 64 46 61 42 57 42 54 38 49 38Z",
-  "M55 47 61 46 65 49 67 55 64 58 63 64 59 69 56 66 57 60 53 56Z",
-  "M76 66 81 65 85 68 88 72 86 78 82 77 79 73 75 71Z",
-  "M42 22 45 20 48 22 47 25 44 25Z",
-] as const;
+function smoothPath(points: Array<{ x: number; y: number }>) {
+  if (points.length < 2) return "";
+
+  let path = `M${points[0].x},${points[0].y}`;
+  for (let index = 0; index < points.length - 1; index += 1) {
+    const current = points[index];
+    const next = points[index + 1];
+    const previous = points[index - 1] ?? current;
+    const following = points[index + 2] ?? next;
+    const controlOneX = current.x + (next.x - previous.x) / 6;
+    const controlOneY = current.y + (next.y - previous.y) / 6;
+    const controlTwoX = next.x - (following.x - current.x) / 6;
+    const controlTwoY = next.y - (following.y - current.y) / 6;
+    path += ` C${controlOneX},${controlOneY} ${controlTwoX},${controlTwoY} ${next.x},${next.y}`;
+  }
+  return path;
+}
 
 function VisitorsChart({ data }: { data: AnalyticsData["daily"] }) {
   const width = 620;
-  const height = 260;
-  const paddingX = 12;
-  const paddingY = 22;
-  const values = data.map((point) => point.views);
+  const height = 270;
+  const paddingX = 10;
+  const chartTop = 34;
+  const chartBottom = 238;
+  const values = data.map((point) => point.visitors);
   const maxValue = Math.max(...values, 1);
   const usableWidth = width - paddingX * 2;
-  const usableHeight = height - paddingY * 2;
+  const usableHeight = chartBottom - chartTop;
   const points = data.map((point, index) => {
     const x =
       data.length === 1
         ? width / 2
         : paddingX + (index / (data.length - 1)) * usableWidth;
-    const y = height - paddingY - (point.views / maxValue) * usableHeight;
+    const y = chartBottom - (point.visitors / maxValue) * usableHeight;
     return { x, y, point };
   });
-  const linePath = points
-    .map(({ x, y }, index) => `${index === 0 ? "M" : "L"}${x},${y}`)
-    .join(" ");
-  const areaPath = `${linePath} L${points.at(-1)?.x ?? paddingX},${height - paddingY} L${paddingX},${height - paddingY} Z`;
-  const labelIndexes = [0, Math.floor((data.length - 1) / 2), data.length - 1];
-  const labelSet = new Set(labelIndexes);
+  const linePath = smoothPath(points);
+  const areaPath = `${linePath} L${points.at(-1)?.x ?? paddingX},${chartBottom} L${paddingX},${chartBottom} Z`;
+  const labelIndexes = new Set([0, Math.floor((data.length - 1) / 2), data.length - 1]);
   const peak = points.reduce(
-    (highest, point) =>
-      point.point.views > highest.point.views ? point : highest,
-    points[0] ?? { x: paddingX, y: height - paddingY, point: { date: "", views: 0 } },
+    (highest, point) => (point.point.visitors > highest.point.visitors ? point : highest),
+    points[0] ?? { x: paddingX, y: chartBottom, point: { date: "", visitors: 0 } },
   );
   const latest = points.at(-1);
 
   return (
     <div className="text-blue-500 dark:text-blue-300">
       <svg
-        className="h-auto w-full overflow-visible"
+        className="h-[220px] w-full overflow-visible sm:h-[280px]"
+        preserveAspectRatio="none"
         viewBox={`0 0 ${width} ${height}`}
         role="img"
-        aria-label="Daily page views for the last 7 days"
+        aria-label="Daily unique visitors for the last 7 days"
       >
         <defs>
-          <pattern id="analytics-widget-dots" width="9" height="9" patternUnits="userSpaceOnUse">
-            <circle cx="1.5" cy="1.5" r="1" fill="currentColor" opacity="0.48" />
+          <pattern id="analytics-widget-dots" width="8" height="8" patternUnits="userSpaceOnUse">
+            <rect x="1" y="1" width="2.2" height="2.2" rx="0.35" fill="currentColor" opacity="0.66" />
+            <rect x="5" y="5" width="2.2" height="2.2" rx="0.35" fill="currentColor" opacity="0.38" />
           </pattern>
+          <linearGradient id="analytics-widget-area" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="currentColor" stopOpacity="0.08" />
+            <stop offset="1" stopColor="currentColor" stopOpacity="0.015" />
+          </linearGradient>
         </defs>
         <line
           x1={paddingX}
           x2={width - paddingX}
-          y1={paddingY}
-          y2={paddingY}
+          y1={chartTop}
+          y2={chartTop}
           stroke="currentColor"
           strokeDasharray="1 7"
           strokeLinecap="round"
-          strokeOpacity="0.2"
+          strokeOpacity="0.18"
         />
-        <path d={areaPath} fill="currentColor" fillOpacity="0.045" />
-        <path d={areaPath} fill="url(#analytics-widget-dots)" opacity="0.72" />
+        <path d={areaPath} fill="url(#analytics-widget-area)" />
+        <path d={areaPath} fill="url(#analytics-widget-dots)" opacity="0.86" />
         <path
           d={linePath}
           fill="none"
@@ -131,32 +132,50 @@ function VisitorsChart({ data }: { data: AnalyticsData["daily"] }) {
           strokeLinejoin="round"
           strokeWidth="2.5"
         />
-        {latest && (
+        {points.map(({ x, y, point }) => (
           <circle
-            cx={latest.x}
-            cy={latest.y}
-            r="5"
+            key={point.date}
+            cx={x}
+            cy={y}
+            r="3.1"
             fill="currentColor"
             stroke="var(--card)"
-            strokeWidth="2"
+            strokeWidth="1.6"
           />
-        )}
-        {peak && (
+        ))}
+        <text
+          x={Math.min(Math.max(peak.x, 34), width - 34)}
+          y={Math.max(peak.y - 12, 16)}
+          fill="currentColor"
+          fontSize="12"
+          fontWeight="500"
+          textAnchor={peak.x > width - 64 ? "end" : "middle"}
+        >
+          {formatNumber(peak.point.visitors)}
+        </text>
+        {latest && (
           <text
-            x={Math.min(Math.max(peak.x, 34), width - 34)}
-            y={Math.max(peak.y - 12, 12)}
+            x={Math.min(Math.max(latest.x - 5, 52), width - 12)}
+            y={Math.min(latest.y - 12, chartBottom - 8)}
             fill="currentColor"
             fontSize="12"
-            fontWeight="500"
-            textAnchor={peak.x > width - 64 ? "end" : "middle"}
+            textAnchor="end"
           >
-            {formatNumber(peak.point.views)}
+            {formatNumber(latest.point.visitors)} today
           </text>
         )}
+        <line
+          x1={paddingX}
+          x2={width - paddingX}
+          y1={chartBottom}
+          y2={chartBottom}
+          stroke="currentColor"
+          strokeOpacity="0.1"
+        />
       </svg>
-      <div className="flex justify-between px-1 text-[10px] tabular-nums text-muted-foreground">
+      <div className="flex justify-between px-0.5 text-[10px] tabular-nums text-muted-foreground">
         {data.map((point, index) =>
-          labelSet.has(index) ? (
+          labelIndexes.has(index) ? (
             <span key={point.date}>{formatDate(point.date)}</span>
           ) : (
             <span key={point.date} aria-hidden="true" />
@@ -167,72 +186,13 @@ function VisitorsChart({ data }: { data: AnalyticsData["daily"] }) {
   );
 }
 
-function LatestVisitMap({ visit }: { visit: AnalyticsData["latestVisit"] }) {
-  const hasCoordinates =
-    visit?.latitude !== null &&
-    visit?.latitude !== undefined &&
-    visit?.longitude !== null &&
-    visit?.longitude !== undefined;
-  const marker = hasCoordinates
-    ? {
-        x: 50 + (visit.longitude! / 180) * 44,
-        y: 50 - (visit.latitude! / 90) * 40,
-      }
-    : null;
-  const location = visit
-    ? [visit.city, visit.region, visit.country].filter(Boolean).join(", ") || "Approximate location unavailable"
-    : "No visit location available";
-
-  return (
-    <div className="flex min-h-full flex-col">
-      <div className="relative mt-5 min-h-52 flex-1 overflow-hidden rounded-lg bg-background/20 px-1 py-5 sm:min-h-60">
-        <svg
-          className="h-full min-h-48 w-full text-foreground/25"
-          viewBox="0 0 100 100"
-          role="img"
-          aria-label="Dotted world map showing the latest visit"
-        >
-          {worldPaths.map((path) => (
-            <path
-              key={path}
-              d={path}
-              fill="none"
-              stroke="currentColor"
-              strokeDasharray="0.8 2.2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth="2.2"
-            />
-          ))}
-          {marker && (
-            <g
-              className="text-blue-500 dark:text-blue-300"
-              transform={`translate(${marker.x} ${marker.y})`}
-            >
-              <circle r="3.4" fill="var(--card)" stroke="currentColor" strokeWidth="0.8" />
-              <circle r="1.6" fill="currentColor" />
-            </g>
-          )}
-        </svg>
-      </div>
-      <div className="mt-4 space-y-1">
-        <p className="text-xl font-medium tracking-tight text-foreground">
-          {location}
-        </p>
-        <p className="text-sm text-muted-foreground">
-          {visit ? formatRelativeTime(visit.visitedAt) : "Awaiting location data"}
-        </p>
-      </div>
-    </div>
-  );
-}
 
 function Metric({ label, value, unavailable = false }: { label: string; value: string; unavailable?: boolean }) {
   return (
-    <div className="min-w-0 px-5 py-4 sm:px-7 sm:py-5">
-      <dt className="text-sm text-muted-foreground">{label}</dt>
+    <div className="min-w-0 px-4 py-3 sm:px-5">
+      <dt className="text-xs text-muted-foreground sm:text-sm">{label}</dt>
       <dd
-        className={`mt-2 tabular-nums tracking-tight ${unavailable ? "text-sm text-muted-foreground" : "text-2xl font-medium text-foreground sm:text-3xl"}`}
+        className={`mt-1 tabular-nums tracking-tight ${unavailable ? "text-xs text-muted-foreground" : "text-xl font-medium text-foreground sm:text-2xl"}`}
         title={unavailable ? "The lifetime counter is unavailable" : undefined}
       >
         {value}
@@ -263,11 +223,14 @@ export function AnalyticsWidget() {
 
   const totals = useMemo(() => {
     if (state.status !== "ready") return 0;
-    return state.data.daily.reduce((total, point) => total + point.views, 0);
+    return state.data.daily.reduce((total, point) => total + point.visitors, 0);
   }, [state]);
 
   return (
-    <section aria-labelledby="analytics-widget-title" className="border-t border-dashed pt-6">
+    <section
+      aria-labelledby="analytics-widget-title"
+      className="border-t border-dashed pt-6"
+    >
       <h2 id="analytics-widget-title" className="section-heading">
         Visitors
       </h2>
@@ -296,8 +259,8 @@ export function AnalyticsWidget() {
       )}
 
       {state.status === "ready" && (
-        <div className="mx-6 mt-4 overflow-hidden rounded-2xl border border-border bg-card">
-          <dl className="grid grid-cols-1 divide-y divide-border sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+        <>
+          <dl className="mx-4 mt-4 grid grid-cols-3 sm:mx-6 divide-x divide-border rounded-xl border border-border bg-card">
             <Metric label="Visitors" value={formatNumber(state.data.uniqueVisitors)} />
             <Metric label="Today" value={formatNumber(state.data.todayVisitors)} />
             <Metric
@@ -307,26 +270,18 @@ export function AnalyticsWidget() {
             />
           </dl>
 
-          <div className="grid grid-cols-1 border-t border-border lg:grid-cols-[1.05fr_0.95fr]">
-            <div className="min-w-0 px-5 py-5 sm:px-7 sm:py-6">
-              <div className="flex items-baseline justify-between gap-4">
-                <div>
-                  <p className="text-sm text-muted-foreground">Views, last 7 days</p>
-                  <p className="mt-2 text-3xl font-medium tracking-tight text-foreground tabular-nums sm:text-4xl">
-                    {formatNumber(totals)}
-                  </p>
-                </div>
-              </div>
-              <div className="mt-6">
+          <div className="mx-4 mt-3 overflow-hidden rounded-2xl sm:mx-6 border border-border bg-card">
+            <div className="min-w-0 px-5 py-5 sm:px-7 sm:py-6 lg:min-h-[360px]">
+              <p className="text-sm text-muted-foreground">Visitors, last 7 days</p>
+              <p className="mt-2 text-3xl font-medium tracking-tight text-foreground tabular-nums sm:text-4xl">
+                {formatNumber(totals)}
+              </p>
+              <div className="mt-4">
                 <VisitorsChart data={state.data.daily} />
               </div>
             </div>
-            <div className="min-w-0 border-t border-border px-5 py-5 sm:px-7 sm:py-6 lg:border-l lg:border-t-0">
-              <p className="text-sm text-muted-foreground">Latest visit</p>
-              <LatestVisitMap visit={state.data.latestVisit} />
-            </div>
           </div>
-        </div>
+        </>
       )}
     </section>
   );

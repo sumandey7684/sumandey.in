@@ -155,7 +155,7 @@ export async function readNeonAnalytics(
     query`
       SELECT
         (visited_at AT TIME ZONE ${analyticsTimezone})::DATE::TEXT AS date,
-        COUNT(*)::BIGINT AS views
+        COUNT(DISTINCT visitor_hash)::BIGINT AS visitors
       FROM portfolio_visitor_events
       WHERE visited_at >= ${since}
         AND visited_at < ${until}
@@ -182,8 +182,8 @@ export async function readNeonAnalytics(
   }>)[0];
   const rowsByDate = new Map(
     (
-      dailyRows as Array<{ date: string; views: number | string | bigint }>
-    ).map((row) => [row.date, toSafeCount(row.views)]),
+      dailyRows as Array<{ date: string; visitors: number | string | bigint }>
+    ).map((row) => [row.date, toSafeCount(row.visitors)]),
   );
   const daily = Array.from({ length: rangeDays }, (_, index) => {
     const date = new Date(since);
@@ -194,7 +194,7 @@ export async function readNeonAnalytics(
       month: "2-digit",
       day: "2-digit",
     }).format(date);
-    return { date: key, views: rowsByDate.get(key) ?? 0 };
+    return { date: key, visitors: rowsByDate.get(key) ?? 0 };
   });
 
   const latest = (latestRows as Array<{
