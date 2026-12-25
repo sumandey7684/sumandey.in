@@ -22,7 +22,7 @@ const securityHeaders = [
       "default-src 'self'",
       `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} https://va.vercel-scripts.com https://bestportfolio.in`,
       "style-src 'self' 'unsafe-inline'",
-      "img-src 'self' data: blob: https://flagcdn.com https://assets.leetcode.com https://leetcode.com https://bestportfolio.in",
+      "img-src 'self' data: blob: https://flagcdn.com https://assets.leetcode.com https://leetcode.com https://bestportfolio.in https://akoder.xyz",
       "font-src 'self' data:",
       "connect-src 'self' https://api.github.com https://va.vercel-scripts.com https://vitals.vercel-insights.com https://bestportfolio.in",
       "frame-ancestors 'self'",
@@ -44,6 +44,7 @@ const nextConfig: NextConfig = {
       { hostname: "leetcode.com" },
       { hostname: "subhasishrath.in" },
       { hostname: "shreyakumar.vercel.app" },
+      { hostname: "akoder.xyz" },
     ],
   },
   experimental: {

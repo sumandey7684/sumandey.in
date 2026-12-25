@@ -15,7 +15,10 @@ import Image from "next/image";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { GeminiBrandIcon } from "@/components/ai/provider-icons";
 import { SiteSticker } from "@/components/shared/site-sticker";
-import { footerClientConfig as footerConfig } from "@/config/site-client";
+import {
+  bannerClientConfig,
+  footerClientConfig as footerConfig,
+} from "@/config/site-client";
 import X from "@/public/x-icon";
 import styles from "./footer-scene.module.css";
 
@@ -33,6 +36,11 @@ const footerFriends = [
     fallback: "S",
   },
 ] as const;
+
+const footerInspiration = {
+  href: "https://akoder.xyz/",
+  favicon: "https://akoder.xyz/favicon.ico",
+} as const;
 
 const footerSocialLinks = [
   {
@@ -112,6 +120,56 @@ function FooterFriends() {
   );
 }
 
+function FooterInspiration() {
+  const [faviconFailed, setFaviconFailed] = useState(false);
+
+  return (
+    <a
+      href={footerInspiration.href}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="Taken inspiration from akoder.xyz"
+      className="inline-flex h-8 max-w-full items-center gap-2 rounded-full bg-secondary px-2.5 text-xs font-medium text-muted-foreground ring-1 ring-inset ring-border transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+    >
+      {faviconFailed ? (
+        <span
+          aria-hidden="true"
+          className="inline-flex size-4 shrink-0 items-center justify-center rounded-sm bg-muted text-[10px] font-semibold"
+        >
+          A
+        </span>
+      ) : (
+        <Image
+          src={footerInspiration.favicon}
+          alt=""
+          width={16}
+          height={16}
+          unoptimized
+          onError={() => setFaviconFailed(true)}
+          className="size-4 shrink-0 rounded-sm"
+          aria-hidden="true"
+        />
+      )}
+      <span className="truncate">Taken inspiration</span>
+    </a>
+  );
+}
+
+function FooterSource() {
+  return (
+    <a
+      href={bannerClientConfig.openSourceUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="View source code on GitHub"
+      className="inline-flex h-8 max-w-full items-center gap-1.5 rounded-full bg-secondary px-2.5 text-xs font-medium text-muted-foreground ring-1 ring-inset ring-border transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+    >
+      <GitHubIcon className="size-3.5" />
+      <span>Source</span>
+    </a>
+  );
+}
+
 function FooterSocialLinks() {
   return (
     <div className="inline-flex h-9 items-center gap-0.5 rounded-full bg-secondary px-2 ring-1 ring-inset ring-border">
@@ -152,6 +210,16 @@ const askAiPhrases = [
 const subscribeToHydration = () => () => {};
 const getClientHydration = () => true;
 const getServerHydration = () => false;
+
+function FooterMeta({ lastUpdated }: { lastUpdated: string }) {
+  return (
+    <div className={`${styles.item} mt-6 flex w-full justify-end`}>
+      <p className="font-mono text-[10px] tracking-[0.06em] text-muted-foreground">
+        Last updated {lastUpdated}
+      </p>
+    </div>
+  );
+}
 
 function FooterAskAIButton({ onOpen }: { onOpen: () => void }) {
   const reducedMotion = useReducedMotion() ?? false;
@@ -228,7 +296,13 @@ const FooterEarth = dynamic(
   { ssr: false },
 );
 
-export function FooterScene({ children }: { children: ReactNode }) {
+export function FooterScene({
+  children,
+  lastUpdated,
+}: {
+  children: ReactNode;
+  lastUpdated: string;
+}) {
   const stackRef = useRef<HTMLDivElement>(null);
   const earthStageRef = useRef<HTMLDivElement>(null);
   const earthParallaxRef = useRef<HTMLDivElement>(null);
@@ -380,11 +454,16 @@ export function FooterScene({ children }: { children: ReactNode }) {
         </div>
         <div
           data-reveal=""
-          className={`${styles.item} mt-4 flex items-center justify-center`}
+          className={`${styles.item} mt-4 flex flex-col items-center justify-center gap-3`}
           style={{ "--item-delay": "640ms" } as CSSProperties}
         >
           <FooterFriends />
+          <div className="flex max-w-full flex-wrap items-center justify-center gap-2">
+            <FooterInspiration />
+            <FooterSource />
+          </div>
         </div>
+        <FooterMeta lastUpdated={lastUpdated} />
       </div>
 
       {chatMounted ? (
