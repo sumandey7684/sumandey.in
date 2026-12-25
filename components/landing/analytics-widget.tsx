@@ -271,7 +271,7 @@ export function AnalyticsWidget() {
           </dl>
 
           <div className="mx-4 mt-3 overflow-hidden rounded-2xl sm:mx-6 border border-border bg-card">
-            <div className="min-w-0 px-5 py-5 sm:px-7 sm:py-6 lg:min-h-0 lg:py-0">
+            <div className="min-w-0 px-5 py-5 sm:px-7 sm:py-6 lg:min-h-[360px]">
               <p className="text-sm text-muted-foreground">Visitors, last 7 days</p>
               <p className="mt-2 text-3xl font-medium tracking-tight text-foreground tabular-nums sm:text-4xl">
                 {formatNumber(totals)}
