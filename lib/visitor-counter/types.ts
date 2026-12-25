@@ -18,6 +18,7 @@ export interface NeonAnalyticsSnapshot {
   since: string;
   until: string;
   uniqueVisitors: number;
+  rangeVisitors: number;
   lifetimeVisits: number | null;
   todayVisitors: number;
   daily: NeonAnalyticsPoint[];

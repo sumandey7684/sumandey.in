@@ -148,7 +148,12 @@ export async function readNeonAnalytics(
       SELECT
         COUNT(DISTINCT visitor_hash)::BIGINT AS unique_visitors,
         COUNT(DISTINCT visitor_hash) FILTER (
+          WHERE visited_at >= ${since}
+            AND visited_at < ${until}
+        )::BIGINT AS range_visitors,
+        COUNT(DISTINCT visitor_hash) FILTER (
           WHERE visited_at >= ${todayStart}
+            AND visited_at < ${until}
         )::BIGINT AS today_visitors
       FROM portfolio_visitor_events
     `,
@@ -178,6 +183,7 @@ export async function readNeonAnalytics(
 
   const totals = (totalsRows as Array<{
     unique_visitors?: number | string | bigint;
+    range_visitors?: number | string | bigint;
     today_visitors?: number | string | bigint;
   }>)[0];
   const rowsByDate = new Map(
@@ -231,6 +237,7 @@ export async function readNeonAnalytics(
     since: since.toISOString(),
     until: until.toISOString(),
     uniqueVisitors: toSafeCount(totals?.unique_visitors),
+    rangeVisitors: toSafeCount(totals?.range_visitors),
     todayVisitors: toSafeCount(totals?.today_visitors),
     daily,
     latestVisit,

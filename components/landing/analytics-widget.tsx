@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import type { NeonAnalyticsSnapshot } from "@/lib/visitor-counter/types";
 
 type AnalyticsData = NeonAnalyticsSnapshot;
@@ -221,10 +221,6 @@ export function AnalyticsWidget() {
     return () => controller.abort();
   }, [reloadKey]);
 
-  const totals = useMemo(() => {
-    if (state.status !== "ready") return 0;
-    return state.data.daily.reduce((total, point) => total + point.visitors, 0);
-  }, [state]);
 
   return (
     <section
@@ -274,7 +270,7 @@ export function AnalyticsWidget() {
             <div className="min-w-0 px-5 py-5 sm:px-7 sm:py-6 lg:min-h-[360px]">
               <p className="text-sm text-muted-foreground">Visitors, last 7 days</p>
               <p className="mt-2 text-3xl font-medium tracking-tight text-foreground tabular-nums sm:text-4xl">
-                {formatNumber(totals)}
+                {formatNumber(state.data.rangeVisitors)}
               </p>
               <div className="mt-4">
                 <VisitorsChart data={state.data.daily} />
