@@ -43,6 +43,15 @@ await sql`
 `;
 
 await sql`
+  ALTER TABLE portfolio_visitor_events
+    ADD COLUMN IF NOT EXISTS location_city TEXT,
+    ADD COLUMN IF NOT EXISTS location_region TEXT,
+    ADD COLUMN IF NOT EXISTS location_country TEXT,
+    ADD COLUMN IF NOT EXISTS latitude DOUBLE PRECISION,
+    ADD COLUMN IF NOT EXISTS longitude DOUBLE PRECISION
+`;
+
+await sql`
   CREATE INDEX IF NOT EXISTS portfolio_visitor_events_visitor_time_idx
     ON portfolio_visitor_events (visitor_hash, visited_at)
 `;
