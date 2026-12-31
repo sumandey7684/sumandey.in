@@ -197,6 +197,10 @@
   padding-inline: 10.8px;
 }
 
+.headerReveal:has(.searchUtility) {
+  gap: 0;
+}
+
 @media (hover: hover) and (pointer: fine) {
   .tab:hover,
   .utility:hover,
