@@ -75,6 +75,11 @@ export default function Home() {
   const visibleSections = siteConfig.sectionOrder.filter(
     (id) => siteConfig.sectionFlags[id],
   );
+  const sectionLabels: Partial<Record<SectionId, string>> = {
+    projects: "Work",
+    certifications: "Certificates",
+    socials: "Contact",
+  };
 
   return (
     <>
@@ -117,7 +122,7 @@ export default function Home() {
           { id: "hero", label: "Top" },
           ...visibleSections.map((id) => ({
             id,
-            label: `${id.charAt(0).toUpperCase()}${id.slice(1)}`,
+            label: sectionLabels[id] ?? `${id.charAt(0).toUpperCase()}${id.slice(1)}`,
           })),
         ]}
       />

@@ -20,6 +20,7 @@ import {
   type CommandPalettePage,
 } from "@/components/ui/command-palette";
 import { bookshelfConfig } from "@/config/books";
+import { siteConfig } from "@/config/site";
 import { bannerClientConfig, siteUrl } from "@/config/site-client";
 import { playCopySound } from "@/lib/copy-sound";
 
@@ -38,6 +39,26 @@ export function SiteCommandPalette({
 
   const groups = useMemo<CommandPaletteGroup[]>(() => {
     const go = (href: string) => () => router.push(href);
+    const scrollToSection = (id: string) => () => {
+      const target = document.getElementById(id);
+      if (!target) return;
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      target.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+    };
+    const sectionLabels: Record<string, string> = {
+      projects: "Work",
+      certifications: "Certificates",
+      socials: "Socials",
+    };
+    const sections = siteConfig.sectionOrder
+      .filter((id) => siteConfig.sectionFlags[id] && id !== "bookshelf")
+      .map((id) => ({
+        id: `go-section-${id}`,
+        label: sectionLabels[id] ?? id.charAt(0).toUpperCase() + id.slice(1),
+        icon: id === "projects" ? <FolderOpen className="size-4" /> : <Link className="size-4" />,
+        keywords: [id, sectionLabels[id] ?? id],
+        onSelect: scrollToSection(id),
+      }));
 
     return [
       {
@@ -50,6 +71,7 @@ export function SiteCommandPalette({
             keywords: ["landing", "start", "top"],
             onSelect: go("/"),
           },
+          ...sections,
           {
             id: "go-bookshelf",
             label: bookshelfConfig.title,

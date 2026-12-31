@@ -703,3 +703,29 @@ code[data-theme*=" "] span,
 .skip-to-content:focus {
   top: 0;
 }
+
+@supports (view-transition-name: root) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+
+  ::view-transition-new(root) {
+    clip-path: circle(0 at var(--theme-transition-x, 50%) var(--theme-transition-y, 0));
+    animation: theme-reveal 420ms var(--motion-ease-standard) forwards;
+  }
+}
+
+@keyframes theme-reveal {
+  to {
+    clip-path: circle(150vmax at var(--theme-transition-x, 50%) var(--theme-transition-y, 0));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none !important;
+  }
+}

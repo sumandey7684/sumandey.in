@@ -4,10 +4,17 @@ import { HeaderActions } from "@/components/shared/header-actions";
 import { Logo } from "@/components/shared/logo";
 import { siteNavigationItems, isNavigationItemActive } from "@/components/shared/site-navigation";
 import { navigationConfig } from "@/config/navigation";
+import { siteConfig } from "@/config/site";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import styles from "./site-header.module.css";
+
+const sectionShortcuts = [
+  { id: "projects", label: "Work" },
+  { id: "certifications", label: "Certificates" },
+  { id: "socials", label: "Contact" },
+] as const;
 
 export function SiteHeader() {
   const pathname = usePathname();
@@ -78,6 +85,26 @@ export function SiteHeader() {
                 </Link>
               );
             })}
+            <div className="hidden items-center gap-1 xl:flex">
+              {sectionShortcuts
+                .filter((item) => siteConfig.sectionFlags[item.id])
+                .map((item) => (
+                  <a
+                    key={item.id}
+                    href={`#${item.id}`}
+                    className={styles.tab}
+                    onClick={(event) => {
+                      const target = document.getElementById(item.id);
+                      if (!target) return;
+                      event.preventDefault();
+                      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+                      target.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+                    }}
+                  >
+                    <span className={styles.label}>{item.label}</span>
+                  </a>
+                ))}
+            </div>
           </div>
         </nav>
         <HeaderActions />

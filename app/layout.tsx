@@ -2,6 +2,7 @@ import { BottomNav } from "@/components/landing/bottom-nav";
 import { BackToTop } from "@/components/shared/back-to-top";
 import { FrameGutters } from "@/components/shared/frame-gutters";
 import { SiteHeader } from "@/components/shared/site-header";
+import { SeasonalCanvas } from "@/components/shared/seasonal-canvas";
 import { ThemeProvider } from "@/components/shared/theme-provider";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { experience } from "@/config/experience";
@@ -239,6 +240,7 @@ export default function RootLayout({
               Skip to main content
             </a>
             <div data-site-chrome="" className="contents">
+              <SeasonalCanvas />
               <SiteHeader />
               <FrameGutters />
             </div>

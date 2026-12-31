@@ -164,6 +164,7 @@ function GitHubNavLink() {
 export function HeaderActions() {
   const { setTheme, resolvedTheme } = useTheme();
   const themeAudioRef = useRef<HTMLAudioElement>(null);
+  const themeButtonRef = useRef<HTMLButtonElement | null>(null);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [paletteMounted, setPaletteMounted] = useState(false);
 
@@ -174,9 +175,28 @@ export function HeaderActions() {
     }
   };
 
-  const toggleTheme = useCallback(() => {
+  const toggleTheme = useCallback((origin?: HTMLElement | null) => {
     playThemeAudio();
     const nextTheme = resolvedTheme === "dark" ? "light" : "dark";
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const transitionDocument = document as Document & {
+      startViewTransition?: (update: () => void) => { finished: Promise<void> };
+    };
+
+    if (!reducedMotion && transitionDocument.startViewTransition) {
+      const rect = (origin ?? themeButtonRef.current)?.getBoundingClientRect();
+      if (rect) {
+        document.documentElement.style.setProperty("--theme-transition-x", `${rect.left + rect.width / 2}px`);
+        document.documentElement.style.setProperty("--theme-transition-y", `${rect.top + rect.height / 2}px`);
+      }
+      const transition = transitionDocument.startViewTransition(() => setTheme(nextTheme));
+      transition.finished.finally(() => {
+        document.documentElement.style.removeProperty("--theme-transition-x");
+        document.documentElement.style.removeProperty("--theme-transition-y");
+      });
+      return;
+    }
+
     setTheme(nextTheme);
   }, [resolvedTheme, setTheme]);
 
@@ -246,7 +266,8 @@ export function HeaderActions() {
               type="button"
               aria-label={bannerClientConfig.themeToggleLabel}
               className={`${styles.utility} cursor-pointer`}
-              onClick={() => toggleTheme()}
+              ref={themeButtonRef}
+              onClick={(event) => toggleTheme(event.currentTarget)}
             >
               <span className={styles.utilityFace}>
                 <Sun className="size-[14.4px] rotate-0 scale-100 transition-transform duration-300 dark:-rotate-90 dark:scale-0 motion-reduce:transition-none" />
