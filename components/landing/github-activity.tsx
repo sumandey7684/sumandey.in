@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { Suspense } from "react";
 import { FaGithub } from "react-icons/fa6";
 import { Heatmap } from "@/components/shared/heatmap";
@@ -15,6 +16,58 @@ function Stat({ label, value }: { label: string; value: number }) {
         {value.toLocaleString("en-US")}
       </span>
     </div>
+  );
+}
+
+const githubAchievements = [
+  {
+    name: "Pull Shark",
+    level: 1,
+    image: "/images/github-achievements/pull-shark-default.png",
+  },
+  {
+    name: "Pair Extraordinaire",
+    level: 1,
+    image: "/images/github-achievements/pair-extraordinaire-default.png",
+  },
+  {
+    name: "YOLO",
+    level: 1,
+    image: "/images/github-achievements/yolo-default.png",
+  },
+  {
+    name: "Quickdraw",
+    level: 2,
+    image: "/images/github-achievements/quickdraw-default.png",
+  },
+] as const;
+
+function GithubAchievements() {
+  return (
+    <section aria-labelledby="github-achievements-heading" className="border-t border-dashed pt-5">
+      <h4
+        id="github-achievements-heading"
+        className="text-sm font-medium tracking-tight text-foreground"
+      >
+        GitHub Achievements
+      </h4>
+      <div className="mt-4 grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-4 sm:gap-x-6">
+        {githubAchievements.map((achievement) => (
+          <div key={achievement.name} className="flex min-w-0 flex-col items-center gap-2 text-center">
+            <Image
+              src={achievement.image}
+              alt={`${achievement.name} achievement`}
+              width={64}
+              height={64}
+              className="size-16 rounded-full object-contain"
+            />
+            <span className="text-xs font-medium text-muted-foreground">
+              {achievement.name}{achievement.level > 1 ? ` X${achievement.level}` : ""}
+            </span>
+          </div>
+        ))}
+      </div>
+    </section>
   );
 }
 
@@ -58,6 +111,7 @@ async function GithubActivityContent() {
           layout="monthly"
         />
       </div>
+      <GithubAchievements />
     </div>
   );
 }
