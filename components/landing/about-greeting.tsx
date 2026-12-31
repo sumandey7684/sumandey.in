@@ -20,6 +20,19 @@ function getPeriod(): keyof AboutGreetings {
   return "evening";
 }
 
+function isNewYearWeek() {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Asia/Kolkata",
+    year: "numeric",
+    month: "numeric",
+    day: "numeric",
+  }).formatToParts(new Date());
+  const year = Number(parts.find((part) => part.type === "year")?.value);
+  const month = Number(parts.find((part) => part.type === "month")?.value);
+  const day = Number(parts.find((part) => part.type === "day")?.value);
+  return year === 2027 && month === 1 && day >= 1 && day <= 7;
+}
+
 // Keep the server and first browser render identical until local time is known.
 const getServerSnapshot = () => null;
 
@@ -31,5 +44,8 @@ export function AboutGreeting({
   greetings: AboutGreetings;
 }) {
   const period = useSyncExternalStore(subscribe, getPeriod, getServerSnapshot);
-  return period ? greetings[period] : fallback;
+  const newYearWeek = useSyncExternalStore(subscribe, isNewYearWeek, () => false);
+  return period
+    ? `${greetings[period]}${newYearWeek ? " (Happy New Year)" : ""}`
+    : fallback;
 }
