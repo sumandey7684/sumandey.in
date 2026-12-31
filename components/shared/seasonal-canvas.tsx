@@ -4,23 +4,35 @@ import { useEffect, useRef } from "react";
 
 type Season = "snow" | "fireworks" | null;
 
+type FireworkColor = "gold" | "indigo";
+
 type Rocket = {
   x: number;
   y: number;
   targetY: number;
   velocity: number;
-  hue: number;
+  color: FireworkColor;
 };
 
 type Particle = {
   x: number;
   y: number;
+  previousX: number;
+  previousY: number;
   vx: number;
   vy: number;
   life: number;
   maxLife: number;
-  hue: number;
+  color: FireworkColor;
   size: number;
+};
+
+type Flash = {
+  x: number;
+  y: number;
+  life: number;
+  maxLife: number;
+  color: FireworkColor;
 };
 
 function currentSeason(): Season {
@@ -68,6 +80,8 @@ export function SeasonalCanvas() {
     let visible = !document.hidden;
     const rockets: Rocket[] = [];
     const particles: Particle[] = [];
+    const flashes: Flash[] = [];
+    const maxParticles = window.innerWidth < 640 ? 520 : 900;
     const snow = Array.from({ length: 42 }, () => ({
       x: Math.random(),
       y: Math.random(),
@@ -89,31 +103,38 @@ export function SeasonalCanvas() {
 
     const launch = () => {
       rockets.push({
-        x: randomBetween(width * 0.2, width * 0.8),
+        x: randomBetween(width * 0.14, width * 0.86),
         y: height + 8,
-        targetY: randomBetween(height * 0.16, height * 0.46),
-        velocity: randomBetween(380, 540),
-        hue: randomBetween(195, 225),
+        targetY: randomBetween(height * 0.14, height * 0.5),
+        velocity: randomBetween(390, 560),
+        color: Math.random() > 0.5 ? "gold" : "indigo",
       });
     };
 
-    const burst = (rocket: Rocket) => {
-      const count = Math.floor(randomBetween(30, 44));
-      for (let index = 0; index < count; index += 1) {
-        const angle = (Math.PI * 2 * index) / count + randomBetween(-0.08, 0.08);
-        const speed = randomBetween(70, 150);
+    const burstAt = (x: number, y: number, color: FireworkColor = Math.random() > 0.5 ? "gold" : "indigo") => {
+      const count = Math.floor(randomBetween(44, 62));
+      const available = Math.max(0, maxParticles - particles.length);
+      const particleCount = Math.min(count, available);
+      flashes.push({ x, y, life: 0.28, maxLife: 0.28, color });
+      for (let index = 0; index < particleCount; index += 1) {
+        const angle = (Math.PI * 2 * index) / particleCount + randomBetween(-0.06, 0.06);
+        const speed = randomBetween(82, 190) * (0.88 + Math.random() * 0.24);
         particles.push({
-          x: rocket.x,
-          y: rocket.y,
+          x,
+          y,
+          previousX: x,
+          previousY: y,
           vx: Math.cos(angle) * speed,
           vy: Math.sin(angle) * speed,
-          life: randomBetween(0.95, 1.5),
-          maxLife: 1.5,
-          hue: rocket.hue + randomBetween(-12, 12),
-          size: randomBetween(1.2, 2.1),
+          life: randomBetween(1.1, 1.85),
+          maxLife: 1.85,
+          color,
+          size: randomBetween(1.15, 2.35),
         });
       }
     };
+
+    const burst = (rocket: Rocket) => burstAt(rocket.x, rocket.y, rocket.color);
 
     const drawSnow = (delta: number) => {
       context.fillStyle = "rgb(255 255 255 / 0.34)";
@@ -141,9 +162,11 @@ export function SeasonalCanvas() {
         const rocket = rockets[index];
         const previousY = rocket.y;
         rocket.y -= rocket.velocity * delta;
-        context.strokeStyle = `rgb(145 205 255 / 0.62)`;
+        context.strokeStyle = rocket.color === "gold"
+          ? "rgb(255 211 92 / 0.78)"
+          : "rgb(129 118 255 / 0.78)";
         context.beginPath();
-        context.moveTo(rocket.x, previousY + 6);
+        context.moveTo(rocket.x, previousY + 8);
         context.lineTo(rocket.x, rocket.y);
         context.stroke();
         if (rocket.y <= rocket.targetY) {
@@ -153,6 +176,26 @@ export function SeasonalCanvas() {
       }
 
       context.globalCompositeOperation = "lighter";
+      for (let index = flashes.length - 1; index >= 0; index -= 1) {
+        const flash = flashes[index];
+        flash.life -= delta;
+        if (flash.life <= 0) {
+          flashes.splice(index, 1);
+          continue;
+        }
+        const radius = 5 + (1 - flash.life / flash.maxLife) * 18;
+        const alpha = Math.max(0, flash.life / flash.maxLife);
+        const gradient = context.createRadialGradient(flash.x, flash.y, 0, flash.x, flash.y, radius);
+        const color = flash.color === "gold" ? "255, 216, 112" : "151, 139, 255";
+        gradient.addColorStop(0, `rgb(255 255 245 / ${alpha})`);
+        gradient.addColorStop(0.18, `rgb(${color} / ${alpha * 0.95})`);
+        gradient.addColorStop(1, `rgb(${color} / 0)`);
+        context.fillStyle = gradient;
+        context.beginPath();
+        context.arc(flash.x, flash.y, radius, 0, Math.PI * 2);
+        context.fill();
+      }
+
       for (let index = particles.length - 1; index >= 0; index -= 1) {
         const particle = particles[index];
         particle.life -= delta;
@@ -160,12 +203,22 @@ export function SeasonalCanvas() {
           particles.splice(index, 1);
           continue;
         }
+        particle.previousX = particle.x;
+        particle.previousY = particle.y;
         particle.x += particle.vx * delta;
         particle.y += particle.vy * delta;
-        particle.vy += 78 * delta;
-        const alpha = Math.max(0, particle.life / particle.maxLife) * 0.9;
-        context.fillStyle = `hsla(${particle.hue} 92% 76% / ${alpha})`;
-        context.fillRect(particle.x, particle.y, particle.size, particle.size);
+        particle.vx *= 1 - delta * 0.18;
+        particle.vy += 92 * delta;
+        const alpha = Math.max(0, particle.life / particle.maxLife);
+        const color = particle.color === "gold" ? "255, 211, 92" : "129, 118, 255";
+        context.strokeStyle = `rgb(${color} / ${alpha * 0.58})`;
+        context.lineWidth = particle.size * 0.72;
+        context.beginPath();
+        context.moveTo(particle.previousX, particle.previousY);
+        context.lineTo(particle.x, particle.y);
+        context.stroke();
+        context.fillStyle = `rgb(${color} / ${alpha})`;
+        context.fillRect(particle.x - particle.size / 2, particle.y - particle.size / 2, particle.size, particle.size);
       }
       context.globalCompositeOperation = "source-over";
     };
@@ -178,6 +231,11 @@ export function SeasonalCanvas() {
       if (season === "snow") drawSnow(delta);
       else drawFireworks(delta, now);
       animationFrame = window.requestAnimationFrame(draw);
+    };
+
+    const onPointerDown = (event: PointerEvent) => {
+      if (season !== "fireworks" || (event.pointerType === "mouse" && event.button !== 0)) return;
+      burstAt(event.clientX, event.clientY);
     };
 
     const onVisibilityChange = () => {
@@ -193,12 +251,14 @@ export function SeasonalCanvas() {
 
     resize();
     window.addEventListener("resize", resize, { passive: true });
+    window.addEventListener("pointerdown", onPointerDown, { passive: true });
     document.addEventListener("visibilitychange", onVisibilityChange);
     animationFrame = window.requestAnimationFrame(draw);
 
     return () => {
       window.cancelAnimationFrame(animationFrame);
       window.removeEventListener("resize", resize);
+      window.removeEventListener("pointerdown", onPointerDown);
       document.removeEventListener("visibilitychange", onVisibilityChange);
       context.clearRect(0, 0, width, height);
     };
