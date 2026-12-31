@@ -235,14 +235,25 @@ export function SeasonalCanvas() {
       if (!visible) return;
       const delta = Math.min((now - lastTime) / 1000, 0.04);
       lastTime = now;
-      context.clearRect(0, 0, width, height);
-      if (season === "snow") drawSnow(delta);
-      else drawFireworks(delta, now);
-      animationFrame = window.requestAnimationFrame(draw);
+      try {
+        context.clearRect(0, 0, width, height);
+        if (season === "snow") drawSnow(delta);
+        else drawFireworks(delta, now);
+      } catch {
+        // Keep one malformed draw operation from stopping the animation loop.
+        context.globalCompositeOperation = "source-over";
+      } finally {
+        animationFrame = window.requestAnimationFrame(draw);
+      }
     };
 
     const onPointerDown = (event: PointerEvent) => {
-      if (season !== "fireworks" || (event.pointerType === "mouse" && event.button !== 0)) return;
+      if (
+        season !== "fireworks" ||
+        (event.pointerType === "mouse" && (!event.isPrimary || event.button !== 0))
+      ) {
+        return;
+      }
       burstAt(event.clientX, event.clientY);
     };
 
@@ -258,6 +269,13 @@ export function SeasonalCanvas() {
     };
 
     resize();
+    if (season === "fireworks") {
+      burstAt(
+        randomBetween(width * 0.2, width * 0.8),
+        randomBetween(height * 0.2, height * 0.5),
+      );
+      launch();
+    }
     window.addEventListener("resize", resize, { passive: true });
     window.addEventListener("pointerdown", onPointerDown, { passive: true });
     document.addEventListener("visibilitychange", onVisibilityChange);
