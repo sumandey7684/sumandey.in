@@ -163,8 +163,8 @@ export function SeasonalCanvas() {
         const previousY = rocket.y;
         rocket.y -= rocket.velocity * delta;
         context.strokeStyle = rocket.color === "gold"
-          ? "rgb(255 211 92 / 0.78)"
-          : "rgb(129 118 255 / 0.78)";
+          ? "rgba(255, 211, 92, 0.78)"
+          : "rgba(129, 118, 255, 0.78)";
         context.beginPath();
         context.moveTo(rocket.x, previousY + 8);
         context.lineTo(rocket.x, rocket.y);
@@ -185,12 +185,18 @@ export function SeasonalCanvas() {
         }
         const radius = 5 + (1 - flash.life / flash.maxLife) * 18;
         const alpha = Math.max(0, flash.life / flash.maxLife);
-        const gradient = context.createRadialGradient(flash.x, flash.y, 0, flash.x, flash.y, radius);
-        const color = flash.color === "gold" ? "255, 216, 112" : "151, 139, 255";
-        gradient.addColorStop(0, `rgb(255 255 245 / ${alpha})`);
-        gradient.addColorStop(0.18, `rgb(${color} / ${alpha * 0.95})`);
-        gradient.addColorStop(1, `rgb(${color} / 0)`);
-        context.fillStyle = gradient;
+        const color = flash.color === "gold"
+          ? [255, 216, 112]
+          : [151, 139, 255];
+        try {
+          const gradient = context.createRadialGradient(flash.x, flash.y, 0, flash.x, flash.y, radius);
+          gradient.addColorStop(0, `rgba(255, 255, 245, ${alpha})`);
+          gradient.addColorStop(0.18, `rgba(${color.join(", ")}, ${alpha * 0.95})`);
+          gradient.addColorStop(1, `rgba(${color.join(", ")}, 0)`);
+          context.fillStyle = gradient;
+        } catch {
+          context.fillStyle = `rgba(255, 255, 245, ${alpha})`;
+        }
         context.beginPath();
         context.arc(flash.x, flash.y, radius, 0, Math.PI * 2);
         context.fill();
@@ -210,14 +216,16 @@ export function SeasonalCanvas() {
         particle.vx *= 1 - delta * 0.18;
         particle.vy += 92 * delta;
         const alpha = Math.max(0, particle.life / particle.maxLife);
-        const color = particle.color === "gold" ? "255, 211, 92" : "129, 118, 255";
-        context.strokeStyle = `rgb(${color} / ${alpha * 0.58})`;
+        const color = particle.color === "gold"
+          ? [255, 211, 92]
+          : [129, 118, 255];
+        context.strokeStyle = `rgba(${color.join(", ")}, ${alpha * 0.58})`;
         context.lineWidth = particle.size * 0.72;
         context.beginPath();
         context.moveTo(particle.previousX, particle.previousY);
         context.lineTo(particle.x, particle.y);
         context.stroke();
-        context.fillStyle = `rgb(${color} / ${alpha})`;
+        context.fillStyle = `rgba(${color.join(", ")}, ${alpha})`;
         context.fillRect(particle.x - particle.size / 2, particle.y - particle.size / 2, particle.size, particle.size);
       }
       context.globalCompositeOperation = "source-over";
