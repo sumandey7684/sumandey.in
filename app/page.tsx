@@ -5,7 +5,6 @@ import { Certifications } from "@/components/landing/certifications";
 import { Footer } from "@/components/landing/footer";
 import { Hero } from "@/components/landing/hero";
 import { Activity } from "@/components/landing/activity";
-
 import { Experience } from "@/components/landing/experience";
 import { Education } from "@/components/landing/education";
 import { ProfileBanner } from "@/components/landing/profile-banner";
