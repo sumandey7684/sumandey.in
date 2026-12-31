@@ -4,7 +4,7 @@ export const education = {
   logo: "/education/tat_logo-removebg.png",
   duration: "2023–2027",
   location: "Bhubaneswar, Odisha, India",
-  cgpa: "7.56",
+  cgpa: "7.90",
   coursework: [
     "Data Structures and Algorithms",
     "Database Management Systems",
