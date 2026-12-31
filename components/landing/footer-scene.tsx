@@ -128,9 +128,10 @@ function FooterInspiration() {
       href={footerInspiration.href}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label="Taken inspiration from akoder.xyz"
+      aria-label="Inspired by akoder.xyz"
       className="inline-flex h-8 max-w-full items-center gap-2 rounded-full bg-secondary px-2.5 text-xs font-medium text-muted-foreground ring-1 ring-inset ring-border transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
+      <span className="truncate">Inspired By</span>
       {faviconFailed ? (
         <span
           aria-hidden="true"
@@ -150,7 +151,6 @@ function FooterInspiration() {
           aria-hidden="true"
         />
       )}
-      <span className="truncate">Taken inspiration</span>
     </a>
   );
 }
@@ -215,7 +215,7 @@ function FooterMeta({ lastUpdated }: { lastUpdated: string }) {
   return (
     <div className={`${styles.item} mt-6 flex w-full justify-end`}>
       <p className="font-mono text-[10px] tracking-[0.06em] text-muted-foreground">
-        Last updated {lastUpdated}
+        Last Updated on {lastUpdated}
       </p>
     </div>
   );
