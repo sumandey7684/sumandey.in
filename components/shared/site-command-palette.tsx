@@ -48,6 +48,7 @@ export function SiteCommandPalette({
     const sectionLabels: Record<string, string> = {
       projects: "Work",
       certifications: "Certificates",
+      skills: "Stack",
       socials: "Socials",
     };
     const sections = siteConfig.sectionOrder

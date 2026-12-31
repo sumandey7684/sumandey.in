@@ -78,7 +78,7 @@ export default function Home() {
   const sectionLabels: Partial<Record<SectionId, string>> = {
     projects: "Work",
     certifications: "Certificates",
-    socials: "Contact",
+    skills: "Stack",
   };
 
   return (
