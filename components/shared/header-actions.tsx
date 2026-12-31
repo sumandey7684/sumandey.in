@@ -8,13 +8,13 @@ import {
 } from "@/components/ui/tooltip";
 import dynamic from "next/dynamic";
 import { bannerClientConfig } from "@/config/site-client";
-import { Moon, Search, Sun } from "@/components/shared/site-icons";
+
 import { useTheme } from "next-themes";
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type SVGProps } from "react";
 import { navigationConfig } from "@/config/navigation";
 import { FaGithub } from "react-icons/fa6";
-import { SiteSticker } from "@/components/shared/site-sticker";
+
 import styles from "./site-header.module.css";
 
 const SiteCommandPalette = dynamic(
@@ -28,20 +28,39 @@ const SiteCommandPalette = dynamic(
 const GITHUB_STARS_CACHE_KEY = "gh-stars-cache";
 const GITHUB_STARS_TTL_MS = 10 * 60 * 1000;
 
+function SearchIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" {...props}>
+      <circle cx="10.75" cy="10.75" r="6.25" stroke="currentColor" strokeWidth="1.8" />
+      <path d="m15.4 15.4 4.1 4.1" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function SunIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" {...props}>
+      <circle cx="12" cy="12" r="3.4" fill="currentColor" />
+      <path d="M12 3.4v2M12 18.6v2M3.4 12h2M18.6 12h2M5.92 5.92l1.42 1.42M16.66 16.66l1.42 1.42M18.08 5.92l-1.42 1.42M7.34 16.66l-1.42 1.42" stroke="currentColor" strokeWidth="1.45" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function MoonSparkleIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" {...props}>
+      <path d="M15.85 4.35a7.4 7.4 0 1 0 3.8 12.95A7.65 7.65 0 0 1 15.85 4.35Z" fill="currentColor" />
+      <path d="m18.45 4.5.55 1.55 1.5.55-1.5.55-.55 1.55-.55-1.55-1.5-.55 1.5-.55.55-1.55Z" fill="currentColor" />
+    </svg>
+  );
+}
+
 function GitHubStarIcon() {
   return (
     <span aria-hidden="true" className="relative block size-[16.2px] shrink-0 perspective-near">
       <span className="relative block size-full transform-3d motion-safe:transition-transform motion-safe:duration-500 motion-safe:ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-safe:pointer-fine:group-hover:rotate-x-12 motion-safe:pointer-fine:group-hover:rotate-y-180 motion-safe:group-focus-visible:rotate-x-12 motion-safe:group-focus-visible:rotate-y-180">
         <span className="absolute inset-0 backface-hidden">
           <FaGithub className="block size-full" focusable="false" />
-        </span>
-        <span className="absolute inset-0 rotate-y-180 backface-hidden">
-          <SiteSticker
-            name="starfish"
-            size={16.2}
-            loading="lazy"
-            style={{ display: "block" }}
-          />
         </span>
       </span>
     </span>
@@ -239,7 +258,7 @@ export function HeaderActions() {
   return (
     <>
       <div
-        className={`${styles.headerReveal} no-js-visible pointer-events-auto flex shrink-0 items-center`}
+        className={`${styles.headerReveal} no-js-visible pointer-events-auto flex shrink-0 items-center gap-2`}
       >
         <Tooltip>
           <TooltipTrigger asChild>
@@ -252,7 +271,7 @@ export function HeaderActions() {
               }}
               className={`${styles.utility} ${styles.searchUtility} cursor-pointer`}
             >
-              <span className={styles.utilityFace}><Search className="size-[14.4px]" /></span>
+              <span className={styles.utilityFace}><SearchIcon className="size-[21px]" /></span>
             </button>
           </TooltipTrigger>
           <TooltipContent>
@@ -270,8 +289,8 @@ export function HeaderActions() {
               onClick={(event) => toggleTheme(event.currentTarget)}
             >
               <span className={styles.utilityFace}>
-                <Sun className="size-[14.4px] rotate-0 scale-100 transition-transform duration-300 dark:-rotate-90 dark:scale-0 motion-reduce:transition-none" />
-                <Moon className="absolute size-[14.4px] rotate-90 scale-0 transition-transform duration-300 dark:rotate-0 dark:scale-100 motion-reduce:transition-none" />
+                <SunIcon className="size-[19px] rotate-0 scale-100 transition-transform duration-300 dark:-rotate-90 dark:scale-0 motion-reduce:transition-none" />
+                <MoonSparkleIcon className="absolute size-[20px] rotate-90 scale-0 transition-transform duration-300 dark:rotate-0 dark:scale-100 motion-reduce:transition-none" />
               </span>
             </button>
           </TooltipTrigger>
