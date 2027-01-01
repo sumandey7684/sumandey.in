@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useMemo, useState } from "react";
 import { FaGithub } from "react-icons/fa6";
+import { AnimatedDropdownMenu } from "@/components/ui/animated-dropdown-menu";
 import { Heatmap } from "@/components/shared/heatmap";
 import { SideNote } from "@/components/shared/side-note";
 import { YearWrapButton } from "@/components/landing/year-wrap-button";
@@ -134,15 +135,12 @@ export function GithubActivityClient({ activities }: { activities: GithubActivit
             imageWidth={882}
           />
         ) : null}
-        <label className="sr-only" htmlFor="github-year-select">GitHub activity year</label>
-        <select
-          id="github-year-select"
+        <AnimatedDropdownMenu
+          aria-label="GitHub activity year"
           value={selectedYear}
-          onChange={(event) => setSelectedYear(Number(event.target.value) as GithubActivityYear)}
-          className="h-6 rounded-full border border-border bg-secondary px-2 text-[10px] font-medium text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          {YEARS.map((year) => <option key={year} value={year}>{year}</option>)}
-        </select>
+          options={YEARS.map((year) => ({ value: year, label: String(year) }))}
+          onChange={setSelectedYear}
+        />
       </h3>
 
       <div className="flex flex-col gap-4 px-4 pb-4 sm:px-6">
