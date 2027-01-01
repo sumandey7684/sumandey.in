@@ -94,12 +94,9 @@ export function HeroFluidDither({ className }: { className?: string }) {
     const context = canvas.getContext("2d");
     if (!context) return;
 
-    const reducedMotion = {
-          get matches() {
-            return process.env.NODE_ENV === "production" &&
-              window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-          },
-        };
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+        const shouldReduceMotion = () =>
+          process.env.NODE_ENV === "production" && reducedMotion.matches;
     let palette: Uint32Array | null = null;
     let cols = 0;
     let rows = 0;
@@ -137,7 +134,7 @@ export function HeroFluidDither({ className }: { className?: string }) {
     let pendingPaletteRead = false;
     let visible = true;
     let elapsed = 0;
-    let appearElapsed = reducedMotion.matches ? APPEAR_DURATION : 0;
+    let appearElapsed = shouldReduceMotion() ? APPEAR_DURATION : 0;
     let lastTimestamp = 0;
     let lastDrawTimestamp = 0;
     let lastDrawDuration = 0;
@@ -470,7 +467,7 @@ export function HeroFluidDither({ className }: { className?: string }) {
 
     const tick = (timestamp: number) => {
       frameId = 0;
-      if (!visible || document.hidden || reducedMotion.matches) {
+      if (!visible || document.hidden || shouldReduceMotion()) {
         lastTimestamp = 0;
         lastDrawTimestamp = 0;
         return;
@@ -510,7 +507,7 @@ export function HeroFluidDither({ className }: { className?: string }) {
       if (!hovering && !appearing) {
         ambientTimer = window.setTimeout(() => {
           ambientTimer = 0;
-          if (visible && !document.hidden && !reducedMotion.matches && !frameId) {
+          if (visible && !document.hidden && !shouldReduceMotion() && !frameId) {
             frameId = window.requestAnimationFrame(tick);
           }
         }, minInterval);
@@ -523,14 +520,14 @@ export function HeroFluidDither({ className }: { className?: string }) {
       if (ambientTimer) {
         window.clearTimeout(ambientTimer);
         ambientTimer = 0;
-        if (visible && !document.hidden && !reducedMotion.matches && !frameId) {
+        if (visible && !document.hidden && !shouldReduceMotion() && !frameId) {
           frameId = window.requestAnimationFrame(tick);
         }
       }
     };
 
     const syncPlayback = () => {
-      if (reducedMotion.matches) {
+      if (shouldReduceMotion()) {
         stopLoop();
         pointerStrength = 0;
         appearElapsed = APPEAR_DURATION;
@@ -558,7 +555,7 @@ export function HeroFluidDither({ className }: { className?: string }) {
     };
 
     const handlePointerMove = (event: PointerEvent) => {
-      if (reducedMotion.matches || event.pointerType !== "mouse") return;
+      if (shouldReduceMotion() || event.pointerType !== "mouse") return;
       if (canvasCssWidth <= 0) {
         const rect = canvas.getBoundingClientRect();
         canvasCssLeft = rect.left;
@@ -579,7 +576,7 @@ export function HeroFluidDither({ className }: { className?: string }) {
       const { width, height } = entry.contentRect;
       if (width <= 0 || height <= 0) return;
       resizeFromDimensions(width, height);
-      if (reducedMotion.matches || !frameId) {
+      if (shouldReduceMotion() || !frameId) {
         syncPlayback();
       }
     });
@@ -596,7 +593,7 @@ export function HeroFluidDither({ className }: { className?: string }) {
 
     const themeObserver = new MutationObserver(() => {
       pendingPaletteRead = true;
-      if (reducedMotion.matches && !frameId) {
+      if (shouldReduceMotion() && !frameId) {
         frameId = window.requestAnimationFrame(() => {
           frameId = 0;
           draw(elapsed);

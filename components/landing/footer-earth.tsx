@@ -79,12 +79,9 @@ export function FooterEarth() {
         packColor(readColor(canvas, `--footer-earth-${name}`)),
       ),
     );
-    const reducedMotion = {
-          get matches() {
-            return process.env.NODE_ENV === "production" &&
-              window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-          },
-        };
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+        const shouldReduceMotion = () =>
+          process.env.NODE_ENV === "production" && reducedMotion.matches;
     let frame = 0;
     let visible = false;
     let lastFrame = 0;
@@ -179,7 +176,7 @@ export function FooterEarth() {
 
     const updateOrbit = () => {
       if (!orbit) return;
-      if (reducedMotion.matches) {
+      if (shouldReduceMotion()) {
         orbit.pause();
         orbit.currentTime = 0;
       } else if (visible && !document.hidden) {
@@ -261,7 +258,7 @@ export function FooterEarth() {
       draw();
     };
     const tick = (time: number) => {
-      if (!visible || document.hidden || reducedMotion.matches) {
+      if (!visible || document.hidden || shouldReduceMotion()) {
         frame = 0;
         lastFrame = 0;
         return;
@@ -278,7 +275,7 @@ export function FooterEarth() {
       if (frame) cancelAnimationFrame(frame);
       frame = 0;
       lastFrame = 0;
-      if (visible && !document.hidden && !reducedMotion.matches) frame = requestAnimationFrame(tick);
+      if (visible && !document.hidden && !shouldReduceMotion()) frame = requestAnimationFrame(tick);
       else draw();
     };
     const intersection = new IntersectionObserver(([entry]) => {
