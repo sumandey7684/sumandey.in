@@ -109,6 +109,12 @@ export function GithubActivityClient({ activities }: { activities: GithubActivit
     () => getMonthSummaries(activity.days, selectedYear),
     [activity.days, selectedYear],
   );
+  const currentKolkataDate = getKolkataDate();
+  const currentKolkataYear = Number(currentKolkataDate.slice(0, 4));
+  const visibleMonthCount =
+    selectedYear === currentKolkataYear
+      ? Number(currentKolkataDate.slice(5, 7))
+      : 12;
 
   return (
     <>
@@ -162,7 +168,7 @@ export function GithubActivityClient({ activities }: { activities: GithubActivit
             Monthly activity
           </h4>
           <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-6">
-            {monthSummaries.map((month) => (
+            {monthSummaries.slice(0, visibleMonthCount).map((month) => (
               <div key={month.label} className="rounded-md border border-border/70 bg-background px-2.5 py-2">
                 <div className="font-mono text-[10px] text-muted-foreground">{month.label}</div>
                 <div className="mt-1 text-xs font-medium text-foreground">
