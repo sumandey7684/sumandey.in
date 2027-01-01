@@ -12,6 +12,7 @@ import { skillsConfig } from "@/config/skills";
 import { socialsConfig } from "@/config/socials";
 import { cn } from "@/lib/utils";
 
+import { MotionProvider } from "@/components/shared/motion-provider";
 import { Metadata, Viewport } from "next";
 import Script from "next/script";
 
@@ -234,8 +235,9 @@ export default function RootLayout({
         <noscript>
           <style>{`.no-js-visible { opacity: 1 !important; transform: none !important; filter: none !important; stroke-dashoffset: 0 !important; stroke-dasharray: none !important; }`}</style>
         </noscript>
-        <ThemeProvider>
-          <TooltipProvider>
+        <MotionProvider>
+          <ThemeProvider>
+            <TooltipProvider>
             <a href="#main-content" className="skip-to-content">
               Skip to main content
             </a>
@@ -254,8 +256,9 @@ export default function RootLayout({
               </div>
             </div>
             {modal}
-          </TooltipProvider>
-        </ThemeProvider>
+            </TooltipProvider>
+          </ThemeProvider>
+        </MotionProvider>
         <Script
           async
           src="https://bestportfolio.in/badge.js"

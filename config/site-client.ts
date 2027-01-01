@@ -36,7 +36,7 @@ export const bannerClientConfig: PortfolioConfig["banner"] = {
 };
 
 export const footerClientConfig: FooterConfig = {
-  quote: "Talk is cheap. Show me the code.",
+  quote: '"Talk is cheap. Show me the code."',
   attribution: "Linus Torvalds",
   credit: "Made with <3 and lots of coffee.",
   artwork: {
