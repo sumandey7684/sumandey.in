@@ -34,7 +34,9 @@ export function BackToTop() {
       type="button"
       aria-label={navigationConfig.backToTop}
       onClick={() => {
-        const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const reduced =
+                  process.env.NODE_ENV === "production" &&
+                  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
       }}
       className="fixed bottom-[max(1.5rem,env(safe-area-inset-bottom))] right-6 z-[60] flex size-11 items-center justify-center rounded-full bg-transparent text-muted-foreground opacity-100 hover:bg-transparent hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"

@@ -197,7 +197,9 @@ export function HeaderActions() {
   const toggleTheme = useCallback((origin?: HTMLElement | null) => {
     playThemeAudio();
     const nextTheme = resolvedTheme === "dark" ? "light" : "dark";
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reducedMotion =
+          process.env.NODE_ENV === "production" &&
+          window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const transitionDocument = document as Document & {
       startViewTransition?: (update: () => void) => { finished: Promise<void> };
     };

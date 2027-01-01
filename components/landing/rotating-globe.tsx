@@ -120,7 +120,8 @@ export function RotatingGlobe({ isHovered: externalHover, className }: RotatingG
   const [internalHover, setInternalHover] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(() => {
     if (typeof window === "undefined") return false
-    return window.matchMedia("(prefers-reduced-motion:reduce)");
+    return process.env.NODE_ENV === "production" &&
+          window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   });
   const isHovered = externalHover ?? internalHover;
 
@@ -139,7 +140,8 @@ export function RotatingGlobe({ isHovered: externalHover, className }: RotatingG
   useEffect(() => {
     const query = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-    const onChange = (event: MediaQueryListEvent) => setReducedMotion(event.matches);
+    const onChange = (event: MediaQueryListEvent) =>
+          setReducedMotion(process.env.NODE_ENV === "production" && event.matches);
     query.addEventListener("change", onChange);
 
     return () => query.removeEventListener("change", onChange);

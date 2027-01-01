@@ -120,7 +120,8 @@ export function LeetcodeBadges({ badges }: { badges: LeetcodeBadge[] }) {
 
     if (
       typeof window === "undefined" ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      (process.env.NODE_ENV === "production" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches)
     ) {
       setEntering(false);
       return;

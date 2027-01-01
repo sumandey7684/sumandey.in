@@ -47,16 +47,16 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .word,
-  .item,
-  .earthStage {
+  :global(:root:not([data-motion-mode="development"])) .word,
+  :global(:root:not([data-motion-mode="development"])) .item,
+  :global(:root:not([data-motion-mode="development"])) .earthStage {
     opacity: 1 !important;
     transform: none !important;
     filter: none !important;
     transition: none !important;
   }
 
-  .earthParallax {
+  :global(:root:not([data-motion-mode="development"])) .earthParallax {
     transform: none !important;
     transition: none !important;
   }

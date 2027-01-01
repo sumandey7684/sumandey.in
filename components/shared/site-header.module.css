@@ -318,12 +318,24 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .label,
-  .tile,
-  .utilityFace,
-  .githubFace,
-  .tile > svg,
-  .tile > img {
+  :global(:root:not([data-motion-mode="development"])) .label,
+  :global(:root:not([data-motion-mode="development"])) .tile,
+  :global(:root:not([data-motion-mode="development"])) .utilityFace,
+  :global(:root:not([data-motion-mode="development"])) .githubFace,
+  :global(:root:not([data-motion-mode="development"])) .tile > svg,
+  :global(:root:not([data-motion-mode="development"])) .tile > img {
     transition: none;
   }
+}
+
+:global(:root[data-motion-mode="development"]) .headerReveal {
+  animation:
+    header-rise 280ms var(--motion-ease-standard) backwards,
+    header-fade 180ms var(--motion-ease-standard) backwards;
+}
+
+:global(:root[data-motion-mode="development"]) .menuItemReveal {
+  animation:
+    menu-item-rise 240ms var(--motion-ease-standard) var(--item-delay, 0ms) backwards,
+    header-fade 180ms var(--motion-ease-standard) var(--item-delay, 0ms) backwards;
 }

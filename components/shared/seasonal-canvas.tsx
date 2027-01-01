@@ -64,7 +64,11 @@ export function SeasonalCanvas() {
 
     const season = currentSeason();
     canvas.dataset.season = season ?? "off";
-    if (!season || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (
+      !season ||
+      (process.env.NODE_ENV === "production" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+    ) {
       return;
     }
 

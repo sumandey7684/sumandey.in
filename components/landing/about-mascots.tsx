@@ -288,7 +288,7 @@ export function AboutMascots() {
     const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     const target = buttons.current[0]?.parentElement;
-    if (!finePointer.matches || reduced.matches || !target) return;
+    if (!finePointer.matches || (process.env.NODE_ENV === "production" && reduced.matches) || !target) return;
 
     let frame = 0;
     let listening = false;
@@ -355,7 +355,7 @@ export function AboutMascots() {
         return updated;
       });
 
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (process.env.NODE_ENV === "production" && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       next();
       return;
     }

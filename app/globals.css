@@ -526,7 +526,7 @@ body:has([data-project-page]) [data-site-surface] {
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .preview-pane {
+    :root:not([data-motion-mode="development"]) .preview-pane {
       transition: none;
     }
   }
@@ -661,9 +661,9 @@ code[data-theme*=" "] span,
 
 /* Reduced motion preference */
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
+  :root:not([data-motion-mode="development"]) *,
+  :root:not([data-motion-mode="development"]) *::before,
+  :root:not([data-motion-mode="development"]) *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
@@ -673,7 +673,7 @@ code[data-theme*=" "] span,
   /* Entrance reveals (`lib/motion.ts`) are inline styles written by Motion, so
      the rules above never reach them. Pin the resolved state instead: an
      `!important` declaration outranks an inline style. */
-  [data-reveal] {
+  :root:not([data-motion-mode="development"]) [data-reveal] {
     opacity: 1 !important;
     transform: none !important;
     filter: none !important;
@@ -681,7 +681,7 @@ code[data-theme*=" "] span,
 
   /* The signature draws itself on scroll. Reduced motion shows the finished
      stroke immediately, including before hydration. */
-  .signature-path {
+  :root:not([data-motion-mode="development"]) .signature-path {
     stroke-dasharray: none !important;
     stroke-dashoffset: 0 !important;
     opacity: 1 !important;
@@ -724,8 +724,8 @@ code[data-theme*=" "] span,
 }
 
 @media (prefers-reduced-motion: reduce) {
-  ::view-transition-old(root),
-  ::view-transition-new(root) {
+  :root:not([data-motion-mode="development"]) ::view-transition-old(root),
+  :root:not([data-motion-mode="development"]) ::view-transition-new(root) {
     animation: none !important;
   }
 }

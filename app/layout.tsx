@@ -209,6 +209,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      data-motion-mode={process.env.NODE_ENV === "development" ? "development" : "production"}
       className={cn(
         "bg-background font-sans",
         DmSans.variable,

@@ -130,7 +130,9 @@ export function SiteHeader() {
                       const target = document.getElementById(item.id);
                       if (!target) return;
                       event.preventDefault();
-                      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+                      const reduced =
+                                              process.env.NODE_ENV === "production" &&
+                                              window.matchMedia("(prefers-reduced-motion: reduce)").matches;
                       target.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
                     }}
                   >

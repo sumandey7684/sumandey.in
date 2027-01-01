@@ -79,7 +79,12 @@ export function FooterEarth() {
         packColor(readColor(canvas, `--footer-earth-${name}`)),
       ),
     );
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const reducedMotion = {
+          get matches() {
+            return process.env.NODE_ENV === "production" &&
+              window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          },
+        };
     let frame = 0;
     let visible = false;
     let lastFrame = 0;

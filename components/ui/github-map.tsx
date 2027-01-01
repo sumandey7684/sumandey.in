@@ -575,7 +575,8 @@ function GitHubCalendarView({
     if (
       !animateOnScroll ||
       typeof IntersectionObserver === "undefined" ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      (process.env.NODE_ENV === "production" &&
+              window.matchMedia("(prefers-reduced-motion: reduce)").matches) ||
       node.getBoundingClientRect().top < window.innerHeight
     ) {
       phaseRef.current = "idle";

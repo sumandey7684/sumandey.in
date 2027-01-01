@@ -17,7 +17,7 @@ export function Signature({ className, viewport }: SignatureProps) {
     if (!node) return;
     if (
       typeof IntersectionObserver === "undefined" ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      process.env.NODE_ENV === "production" && window.matchMedia("(prefers-reduced-motion: reduce)").matches
     ) {
       const id = window.requestAnimationFrame(() => setDrawn(true));
       return () => window.cancelAnimationFrame(id);

@@ -132,7 +132,7 @@ export function DiwaliScene() {
   }, [shouldMount, sceneState]);
 
   function celebrate(element: HTMLElement) {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (process.env.NODE_ENV === "production" && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const bounds = element.getBoundingClientRect();
     setBurst({
       id: Date.now(),

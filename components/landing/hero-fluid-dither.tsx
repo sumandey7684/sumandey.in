@@ -94,7 +94,12 @@ export function HeroFluidDither({ className }: { className?: string }) {
     const context = canvas.getContext("2d");
     if (!context) return;
 
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const reducedMotion = {
+          get matches() {
+            return process.env.NODE_ENV === "production" &&
+              window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          },
+        };
     let palette: Uint32Array | null = null;
     let cols = 0;
     let rows = 0;

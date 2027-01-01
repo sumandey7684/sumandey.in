@@ -84,7 +84,7 @@ export function VisitorCounterOdometer() {
 
       const prefersReducedMotion = window.matchMedia(
         "(prefers-reduced-motion: reduce)",
-      ).matches;
+      ).matches && process.env.NODE_ENV === "production";
       if (prefersReducedMotion) {
         setDisplayedCount(count);
         return;
