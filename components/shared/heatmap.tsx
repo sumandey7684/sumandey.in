@@ -173,12 +173,16 @@ export function Heatmap({
   label,
   showCounts = true,
   layout = "continuous",
+  calendarYear,
+  endDate,
 }: {
   days: HeatmapDay[];
   weeks?: number;
   label: string;
   showCounts?: boolean;
   layout?: "continuous" | "monthly";
+  calendarYear?: number;
+  endDate?: string;
 }) {
   const instanceId = useId();
   const tooltipId = `${instanceId}-tip`;
@@ -284,7 +288,12 @@ export function Heatmap({
         if (!latest || day.date > latest) latest = day.date;
       }
 
-      const end = toUtcDate(latest ?? new Date().toISOString().slice(0, 10));
+      const end = toUtcDate(
+        endDate ??
+          (calendarYear
+            ? `${calendarYear}-12-31`
+            : latest ?? new Date().toISOString().slice(0, 10)),
+      );
       const lastWeekSunday = addUtcDays(end, -end.getUTCDay());
       const gridStart = addUtcDays(lastWeekSunday, -(normalizedWeeks - 1) * 7);
       const endKey = formatUtc(end);
@@ -299,10 +308,10 @@ export function Heatmap({
       const computedMonthGroups =
         layout === "monthly"
           ? Array.from({ length: 12 }, (_, offset) => {
-              const endYear = end.getUTCFullYear();
-              const endMonth = end.getUTCMonth();
+              const endYear = calendarYear ?? end.getUTCFullYear();
+              const endMonth = calendarYear ? offset : end.getUTCMonth();
               const monthStart = new Date(
-                Date.UTC(endYear, endMonth - (11 - offset), 1),
+                Date.UTC(endYear, calendarYear ? endMonth : endMonth - (11 - offset), 1),
               );
               const year = monthStart.getUTCFullYear();
               const month = monthStart.getUTCMonth();
@@ -411,7 +420,7 @@ export function Heatmap({
         datedCells: computedDatedCells,
         months: computedMonths,
       };
-    }, [days, weeks, layout]);
+    }, [calendarYear, days, endDate, layout, weeks]);
 
   const safeActiveIndex =
     activeIndex !== null && activeIndex >= 0 && activeIndex < datedCells.length

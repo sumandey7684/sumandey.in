@@ -8,6 +8,9 @@ export type GithubActivity = {
   days: { date: string; value: number }[];
 };
 
+export type GithubActivityYear = 2025 | 2026 | 2027;
+export type GithubActivityByYear = Record<GithubActivityYear, GithubActivity>;
+
 /**
  * Matches AGENTS.md: GitHub contributions use a 15-minute revalidation
  * interval with a stable GraphQL body (no per-render timestamps).
@@ -21,7 +24,7 @@ export const GITHUB_ACTIVITY_REVALIDATE_SECONDS = 900;
  * and opted-in private/restricted contributions. It is not
  * `totalCommitContributions`.
  */
-export const GITHUB_ACTIVITY_QUERY = `
+export const GITHUB_ACTIVITY_YEARS_QUERY = `
   query ($login: String!) {
     user(login: $login) {
       repositories(
@@ -35,14 +38,27 @@ export const GITHUB_ACTIVITY_QUERY = `
           stargazerCount
         }
       }
-      contributionsCollection {
+      year2025: contributionsCollection(from: "2025-01-01T00:00:00Z", to: "2025-12-31T23:59:59Z") {
         contributionCalendar {
           totalContributions
           weeks {
-            contributionDays {
-              date
-              contributionCount
-            }
+            contributionDays { date contributionCount }
+          }
+        }
+      }
+      year2026: contributionsCollection(from: "2026-01-01T00:00:00Z", to: "2026-12-31T23:59:59Z") {
+        contributionCalendar {
+          totalContributions
+          weeks {
+            contributionDays { date contributionCount }
+          }
+        }
+      }
+      year2027: contributionsCollection(from: "2027-01-01T00:00:00Z", to: "2027-12-31T23:59:59Z") {
+        contributionCalendar {
+          totalContributions
+          weeks {
+            contributionDays { date contributionCount }
           }
         }
       }
@@ -50,28 +66,37 @@ export const GITHUB_ACTIVITY_QUERY = `
   }
 `;
 
+export const GITHUB_ACTIVITY_QUERY = GITHUB_ACTIVITY_YEARS_QUERY;
+
 type ContributionDay = {
   date: string;
   contributionCount: number;
 };
 
-export type GithubActivityGraphQLResponse = {
+type GithubYearCalendar = {
+  totalContributions: number;
+  weeks: { contributionDays: ContributionDay[] }[];
+};
+
+type GithubRepositories = {
+  totalCount: number;
+  nodes: ({ stargazerCount: number } | null)[] | null;
+};
+
+export type GithubActivityYearsGraphQLResponse = {
   errors?: unknown[];
   data?: {
     user?: {
-      repositories?: {
-        totalCount: number;
-        nodes: ({ stargazerCount: number } | null)[] | null;
-      } | null;
-      contributionsCollection?: {
-        contributionCalendar?: {
-          totalContributions: number;
-          weeks: { contributionDays: ContributionDay[] }[];
-        } | null;
-      } | null;
+      repositories?: GithubRepositories | null;
+      contributionsCollection?: { contributionCalendar?: GithubYearCalendar | null } | null;
+      year2025?: { contributionCalendar?: GithubYearCalendar | null } | null;
+      year2026?: { contributionCalendar?: GithubYearCalendar | null } | null;
+      year2027?: { contributionCalendar?: GithubYearCalendar | null } | null;
     } | null;
   };
 };
+
+export type GithubActivityGraphQLResponse = GithubActivityYearsGraphQLResponse;
 
 export function currentStreak(days: { date: string; value: number }[]): number {
   if (days.length === 0) return 0;
@@ -156,23 +181,16 @@ export function resolveTotalContributions(
   return days.reduce((sum, day) => sum + day.value, 0);
 }
 
-export function parseGithubActivityResponse(
-  json: GithubActivityGraphQLResponse,
+function buildActivityFromCalendar(
+  calendar: GithubYearCalendar,
+  repositories: GithubRepositories,
   username: string,
-): GithubActivity | null {
-  if (json.errors?.length) {
-    return null;
-  }
-
-  const user = json.data?.user;
-  const calendar = user?.contributionsCollection?.contributionCalendar;
-  const repositories = user?.repositories;
-  if (!calendar?.weeks?.length || !repositories) {
-    return null;
-  }
-
-  const days = buildHeatmapDays(calendar.weeks);
-  const totalStars = (repositories.nodes ?? []).reduce((sum, node) => {
+  year?: GithubActivityYear,
+): GithubActivity {
+  const days = buildHeatmapDays(calendar.weeks, 366).filter(
+    (day) => !year || day.date.startsWith(`${year}-`),
+  );
+  const totalStars = (repositories?.nodes ?? []).reduce((sum, node) => {
     if (
       !node ||
       typeof node.stargazerCount !== "number" ||
@@ -193,14 +211,52 @@ export function parseGithubActivityResponse(
 
   return {
     username,
-    totalContributions: resolveTotalContributions(
-      calendar.totalContributions,
-      days,
-    ),
+    totalContributions: resolveTotalContributions(calendar.totalContributions, days),
     currentStreak: currentStreak(days),
     longestStreak: longestStreak(days),
     publicRepos,
     totalStars,
     days,
   };
+}
+
+export function parseGithubActivityYearsResponse(
+  json: GithubActivityYearsGraphQLResponse,
+  username: string,
+): GithubActivityByYear | null {
+  if (json.errors?.length) return null;
+
+  const user = json.data?.user;
+  const repositories = user?.repositories;
+  const calendar2025 = user?.year2025?.contributionCalendar;
+  const calendar2026 = user?.year2026?.contributionCalendar;
+  const calendar2027 = user?.year2027?.contributionCalendar;
+  if (
+    !repositories ||
+    !calendar2025?.weeks?.length ||
+    !calendar2026?.weeks?.length ||
+    !calendar2027?.weeks?.length
+  ) {
+    return null;
+  }
+
+  return {
+    2025: buildActivityFromCalendar(calendar2025, repositories, username, 2025),
+    2026: buildActivityFromCalendar(calendar2026, repositories, username, 2026),
+    2027: buildActivityFromCalendar(calendar2027, repositories, username, 2027),
+  };
+}
+
+export function parseGithubActivityResponse(
+  json: GithubActivityGraphQLResponse,
+  username: string,
+): GithubActivity | null {
+  if (json.errors?.length) return null;
+
+  const user = json.data?.user;
+  const repositories = user?.repositories;
+  const calendar = user?.contributionsCollection?.contributionCalendar;
+  if (!repositories || !calendar?.weeks?.length) return null;
+
+  return buildActivityFromCalendar(calendar, repositories, username);
 }
