@@ -98,7 +98,7 @@ export const siteConfig: PortfolioConfig = {
       icons: [
         {
           src: "/favicon.ico?v=2",
-          sizes: "any",
+          sizes: "48x48",
           type: "image/x-icon",
         },
         {
